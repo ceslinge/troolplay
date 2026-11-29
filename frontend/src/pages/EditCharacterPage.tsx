@@ -33,6 +33,9 @@ function EditForm({ character }: { character: Character }) {
   const navigate = useNavigate()
   const [draft, setDraft] = useState<Draft>(() => fromCharacter(character))
   const [hangouts, setHangouts] = useState<HangoutDraft[]>(() => toHangoutDrafts(character))
+  // La fiche telle qu'enregistrée : tant qu'on s'en écarte, les boutons restent à l'écran.
+  const [initial] = useState(() => JSON.stringify([fromCharacter(character), toHangoutDrafts(character)]))
+  const dirty = JSON.stringify([draft, hangouts]) !== initial
   const toast = useToast()
 
   const save = useMutation({
@@ -137,7 +140,8 @@ function EditForm({ character }: { character: Character }) {
         <h2 className={styles.question}>Où le croiser</h2>
         <HangoutsEditor value={hangouts} onChange={setHangouts} error={hangoutError} known={known} />
       </Sheet>
-      <div className={styles.nav}>
+      <div className={`${styles.nav} ${dirty ? 'save-bar' : ''}`}>
+        {dirty && <p className={`hint ${styles.unsaved}`}>Modifications pas encore enregistrées</p>}
         <Link to={`/personnages/${character.id}`} className={`${buttons.button} ${buttons.secondary} ${buttons.onWood}`}>
           Annuler
         </Link>

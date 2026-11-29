@@ -437,7 +437,8 @@ function Editor({ initial, characters, defaultCharacter, onCreated }: EditorProp
           />
         </Disclosure>
 
-        <div className={styles.footer}>
+        {/* Publiée, une histoire ne s'enregistre plus seule : ses corrections attendent le bouton. */}
+        <div className={`${styles.footer} ${published && dirty ? 'save-bar' : ''}`}>
           <p className={styles.status} aria-live="polite">
             {statusText(status, published, savedAt)}
           </p>
