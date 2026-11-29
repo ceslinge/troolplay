@@ -19,31 +19,6 @@
   padding: 2rem;
 }
 
-.portrait {
-  position: relative;
-  flex: none;
-}
-
-.avatar {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  width: 7.5rem;
-  height: 7.5rem;
-  border-radius: 4px;
-  background: var(--bois);
-  color: var(--laiton);
-  font-family: var(--titre);
-  font-weight: 800;
-  font-size: 2.5rem;
-}
-
-.seal {
-  position: absolute;
-  right: -1.25rem;
-  bottom: -1rem;
-}
-
 .identity {
   flex: 1 1 20rem;
   display: flex;

@@ -113,14 +113,8 @@ function CharacterPage() {
       <PageTitle>{c.name}</PageTitle>
       <IgnoredBanner character={c} />
       <Sheet as="section" contentClassName={styles.header} seed={`${c.id}-entete`} age={age}>
-        <div className={styles.portrait}>
-          <span className={styles.avatar} aria-hidden="true">
-            {c.name.slice(0, 2).toUpperCase()}
-          </span>
-          <span className={styles.seal}>
-            <Seal name={c.name} size="lg" />
-          </span>
-        </div>
+        {/* En attendant de vrais portraits (#177), le sceau en grand. */}
+        <Seal character={c} size="xl" />
         <div className={styles.identity}>
           {meta && <span className={styles.meta}>{meta}</span>}
           <h1 className={styles.name}>{c.name}</h1>

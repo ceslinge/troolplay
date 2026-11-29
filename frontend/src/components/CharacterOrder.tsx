@@ -52,7 +52,7 @@ function CharacterOrder({ characters }: Props) {
           <span className={styles.rank} aria-hidden="true">
             {index + 1}
           </span>
-          <Seal name={c.name} />
+          <Seal character={c} />
           <span className={styles.name}>
             {c.name}
             {resting(c) && <span className={styles.state}> ({c.hidden ? 'masqué' : 'en retrait'})</span>}

@@ -29,7 +29,7 @@ function CharacterRail() {
                 aria-current={c.id === active?.id ? 'true' : undefined}
                 onClick={() => setActiveCharacter(c.id)}
               >
-                <Seal name={c.name} size="md" />
+                <Seal character={c} size="md" />
                 <span className={styles.name}>
                   {c.name}
                   {state && <span className={styles.state}> ({state})</span>}

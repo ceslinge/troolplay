@@ -35,7 +35,7 @@ function PlaceCard({ place }: { place: Place }) {
           const facts = [c.class && CLASS_LABELS[c.class], schedule].filter(Boolean).join(' · ')
           return (
             <li key={c.id} className={styles.regular}>
-              <Seal name={c.name} />
+              <Seal character={c} />
               <div className={styles.who}>
                 <Link to={`/personnages/${c.id}`} className={styles.link}>
                   {c.name}

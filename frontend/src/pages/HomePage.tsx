@@ -158,7 +158,7 @@ function HomePage() {
                 <Link to={`/personnages/${c.id}`}>
                   <span className={styles.voiceHook}>« {c.hook} »</span>
                   <span className={styles.voiceWho}>
-                    <Seal name={c.name} />
+                    <Seal character={c} />
                     <span>
                       {c.name}
                       {c.server && <span className={styles.voiceServer}>, {c.server.name}</span>}

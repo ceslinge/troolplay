@@ -22,7 +22,7 @@ function StoryCard({ story, showCharacter = true }: Props) {
       <p className={styles.meta}>
         {showCharacter && story.character && (
           <>
-            <Seal name={story.character.name} />
+            <Seal character={story.character} />
             <Link to={`/personnages/${story.character.id}`} className={styles.character}>
               {story.character.name}
             </Link>

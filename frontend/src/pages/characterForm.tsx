@@ -5,10 +5,12 @@ import Chips, { type ChipOption } from '../components/Chips'
 import Field from '../components/Field'
 import Menu from '../components/Menu'
 import MultiChips from '../components/MultiChips'
+import Seal from '../components/Seal'
 import { CLASS_LABELS } from '../lib/classes'
 import { DAY_OPTIONS, PERIOD_OPTIONS } from '../lib/schedule'
 import { FIELD_TEXTS, STORY_FIELDS, type StoryField } from './characterFields'
 import { serverOptions } from '../lib/games'
+import { FORMS, type SealForm, sealOf, type SealWax, WAXES } from '../lib/seal'
 import { CHARACTER_DRAFT_KEY, forget, readStored, store } from '../lib/storage'
 import styles from './CreateCharacterPage.module.css'
 
@@ -19,7 +21,13 @@ export type Draft = Record<StoryField | 'ooc_note' | 'name' | 'ingame_name' | 'l
   class: CharacterClass | ''
   play_days: number[]
   play_periods: Period[]
+  /** Vides tant qu'on n'a rien choisi : le sceau est alors tiré du nom. */
+  seal_wax: SealWax | ''
+  seal_form: SealForm | ''
 }
+
+/** Les morceaux du formulaire : un par champ, sauf le sceau, qui choisit cire et forme d'un bloc. */
+export type FormPart = Exclude<keyof Draft, 'seal_wax' | 'seal_form'> | 'seal'
 
 const EMPTY: Draft = {
   name: '',
@@ -38,7 +46,21 @@ const EMPTY: Draft = {
   ooc_note: '',
   play_days: [],
   play_periods: [],
+  seal_wax: '',
+  seal_form: '',
 }
+
+const WAX_OPTIONS: ChipOption<SealWax>[] = Object.entries(WAXES).map(([value, wax]) => ({
+  value: value as SealWax,
+  label: wax.label,
+  color: wax.color,
+}))
+
+const FORM_OPTIONS: ChipOption<SealForm>[] = Object.entries(FORMS).map(([value, form]) => ({ value: value as SealForm, label: form.label }))
+
+/** Le sceau tel qu'il sera : choisi, ou tiré du nom en cours de saisie. */
+const sealOfDraft = (draft: Draft) =>
+  sealOf({ name: draft.name.trim(), seal_wax: draft.seal_wax || null, seal_form: draft.seal_form || null })
 
 const GENDERS: ChipOption<Gender>[] = [
   { value: 'feminine', label: 'Féminin' },
@@ -71,7 +93,15 @@ export const dropDraft = () => forget(CHARACTER_DRAFT_KEY)
 
 /** Ce qu'on envoie pour créer : les champs vides restent de côté. */
 export function toCreateRequest(draft: Draft): NewCharacter {
-  const body: NewCharacter = { name: draft.name.trim(), server_id: Number(draft.server_id), gender: draft.gender }
+  // Le sceau part toujours : tiré du nom à la création, il ne changera plus si le nom change.
+  const seal = sealOfDraft(draft)
+  const body: NewCharacter = {
+    name: draft.name.trim(),
+    server_id: Number(draft.server_id),
+    gender: draft.gender,
+    seal_wax: seal.wax,
+    seal_form: seal.form,
+  }
   if (draft.class) body.class = draft.class
   if (draft.level) body.level = Number(draft.level)
   if (draft.play_days.length) body.play_days = draft.play_days
@@ -86,8 +116,11 @@ export function toCreateRequest(draft: Draft): NewCharacter {
 /** Ce qu'on envoie pour modifier : tout, et null pour ce qui a été vidé. */
 export function toUpdateRequest(draft: Draft): CharacterChanges {
   const text = (value: string) => value.trim() || null
+  const seal = sealOfDraft(draft)
   return {
     name: draft.name.trim(),
+    seal_wax: seal.wax,
+    seal_form: seal.form,
     gender: draft.gender,
     class: draft.class || null,
     level: draft.level ? Number(draft.level) : null,
@@ -112,6 +145,8 @@ export function fromCharacter(c: Character): Draft {
     ooc_note: text(c.ooc_note),
     play_days: c.play_days,
     play_periods: c.play_periods,
+    seal_wax: c.seal_wax ?? '',
+    seal_form: c.seal_form ?? '',
     hook: text(c.hook),
     appearance: text(c.appearance),
     personality: text(c.personality),
@@ -151,7 +186,8 @@ type PartsProps = {
 }
 
 /** Chaque morceau du formulaire n'est écrit qu'une fois, et sert aux deux pages et aux deux modes. */
-export function formParts({ draft, set, errors, servers, server, mode, namesakes }: PartsProps): Record<keyof Draft, ReactNode> {
+export function formParts({ draft, set, errors, servers, server, mode, namesakes }: PartsProps): Record<FormPart, ReactNode> {
+  const seal = sealOfDraft(draft)
   return {
     name: (
       <Field label="Nom du personnage" name="name" value={draft.name} onChange={(v) => set('name', v)} required maxLength={40} hint="Tel que les autres l'appelleront." warning={namesakes?.name ? NAME_TAKEN : undefined} error={errors.name} />
@@ -188,6 +224,16 @@ export function formParts({ draft, set, errors, servers, server, mode, namesakes
     ingame_name: (
       <Field label="Nom en jeu" name="ingame_name" value={draft.ingame_name} onChange={(v) => set('ingame_name', v)} maxLength={40} hint="Pour le retrouver : les autres pourront le copier." warning={namesakes?.ingame_name ? INGAME_TAKEN : undefined} error={errors.ingame_name} />
     ),
+    seal: (
+      <div className={styles.sealPicker}>
+        <Seal character={{ name: draft.name.trim(), seal_wax: seal.wax, seal_form: seal.form }} size="xl" />
+        <div className={styles.stack}>
+          <Chips legend="La cire" options={WAX_OPTIONS} value={seal.wax} onChange={(v) => v && set('seal_wax', v)} />
+          <Chips legend="La forme" options={FORM_OPTIONS} value={seal.form} onChange={(v) => v && set('seal_form', v)} />
+          <p className={styles.hint}>Il signe ses histoires et le représente partout. Le bord de la cire vient de son nom : aucun autre n'a le même.</p>
+        </div>
+      </div>
+    ),
     play_days: <MultiChips legend="Joue plutôt le" options={DAY_OPTIONS} value={draft.play_days} onChange={(v) => set('play_days', v)} />,
     play_periods: <MultiChips legend="Plutôt" options={PERIOD_OPTIONS} value={draft.play_periods} onChange={(v) => set('play_periods', v)} />,
     ...Object.fromEntries(
@@ -209,12 +255,13 @@ export function formParts({ draft, set, errors, servers, server, mode, namesakes
         ]
       }),
     ),
-  } as Record<keyof Draft, ReactNode>
+  } as Record<FormPart, ReactNode>
 }
 
 /** Les parties d'une fiche, à la création comme à la modification. */
-export const FORM_GROUPS: { title: string; fields: (keyof Draft)[] }[] = [
+export const FORM_GROUPS: { title: string; fields: FormPart[] }[] = [
   { title: 'Qui est-ce ?', fields: ['name', 'server_id', 'gender'] },
+  { title: 'Son sceau', fields: ['seal'] },
   { title: 'En jeu', fields: ['class', 'level', 'ingame_name', 'play_days', 'play_periods'] },
   { title: 'Son histoire', fields: [...STORY_FIELDS] },
   { title: 'Hors RP', fields: ['ooc_note'] },

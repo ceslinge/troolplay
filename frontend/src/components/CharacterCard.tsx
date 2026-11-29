@@ -19,7 +19,7 @@ function CharacterCard({ character: c }: Props) {
     <Link to={`/personnages/${c.id}`} className={styles.link}>
       <Sheet as="article" seed={`${c.id}-carte`} contentClassName={styles.card}>
         <div className={styles.head}>
-          <Seal name={c.name} />
+          <Seal character={c} />
           <div className={styles.identity}>
             <h3 className={styles.name}>{c.name}</h3>
             {facts && <span className={styles.facts}>{facts}</span>}
