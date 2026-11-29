@@ -101,10 +101,20 @@ L'image (`frontend/public/apercu.png`) se refait avec `npm run preview-image` (d
 
 ## Mettre à jour
 
+Dans `~/troolplay`, sur le serveur :
+
 ```
-git pull
-docker compose -f compose.prod.yaml up -d --build
+./deploy/update.sh
 ```
+
+Le script :
+1. récupère main (`git pull --ff-only` : il s'arrête plutôt que de mélanger si le serveur a des changements à lui) ;
+2. reconstruit et redémarre ce qui a changé (`docker compose … up -d --build --wait`) ;
+3. attend que l'API réponde, une minute au plus. Elle met d'abord la base à jour (`alembic upgrade head`) ;
+4. affiche les migrations passées, ou « Pas de migration » ;
+5. supprime les images des versions précédentes, pour garder de la place sur le disque.
+
+S'il s'arrête sur « L'API ne répond pas », ses journaux disent pourquoi : `docker compose -f compose.prod.yaml logs backend`.
 
 ## Les sauvegardes
 
