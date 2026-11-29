@@ -1,6 +1,6 @@
 import type { CharacterClass, Gender } from './characters'
 import { apiFetch } from './client'
-import type { SealForm, SealWax } from '../lib/seal'
+import type { SealEmblem, SealForm, SealWax } from '../lib/seal'
 import type { Server } from './servers'
 
 export type ContentWarning =
@@ -22,6 +22,7 @@ export type StoryCharacter = {
   avatar: string | null
   seal_wax: SealWax | null
   seal_form: SealForm | null
+  seal_emblem: SealEmblem | null
   server: Server | null
 }
 

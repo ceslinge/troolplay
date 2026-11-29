@@ -17,7 +17,7 @@ from sqlalchemy.orm import Session
 
 from backend.characters.models import Character
 from backend.characters.schemas import CharacterOut
-from backend.characters.seals import SealForm, SealWax
+from backend.characters.seals import SealEmblem, SealForm, SealWax
 from backend.moderation.models import Report
 
 
@@ -54,12 +54,13 @@ def seal_twin(
     name: str | None,
     wax: SealWax | None,
     form: SealForm | None,
+    emblem: SealEmblem | None = None,
     but: int | None = None,
 ) -> str | None:
     """Le nom d'une autre fiche du serveur au même sceau, ou None.
 
-    Même cire, même forme, même initiale : seul le bord de la cire, tiré du nom, les
-    distinguerait, et il ne se voit pas en petit.
+    Même cire, même forme, et même emblème, ou à défaut même initiale : seul le bord de
+    la cire, tiré du nom, les distinguerait, et il ne se voit pas en petit.
     """
     if not name or not name.strip() or wax is None or form is None:
         return None
@@ -72,7 +73,12 @@ def seal_twin(
             Character.id != (but or 0),
             Character.seal_wax == wax,
             Character.seal_form == form,
-            func.left(Character.name, 1) == name.strip()[0],
+            Character.seal_emblem == emblem
+            if emblem
+            else (
+                Character.seal_emblem.is_(None)
+                & (func.left(Character.name, 1) == name.strip()[0])
+            ),
         )
         .order_by(Character.id)
         .limit(1)

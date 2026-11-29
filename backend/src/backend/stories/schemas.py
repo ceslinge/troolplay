@@ -12,7 +12,7 @@ from pydantic import (
 
 from backend.characters.classes import CharacterClass
 from backend.characters.schemas import no_duplicates
-from backend.characters.seals import SealForm, SealWax
+from backend.characters.seals import SealEmblem, SealForm, SealWax
 from backend.fields import filled
 from backend.servers.schemas import ServerOut
 
@@ -54,6 +54,7 @@ class StoryCharacter(BaseModel):
     avatar: str | None
     seal_wax: SealWax | None
     seal_form: SealForm | None
+    seal_emblem: SealEmblem | None
     server: ServerOut | None
 
 

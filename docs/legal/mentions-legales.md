@@ -6,6 +6,8 @@ tRoolPlay est un projet de fan, personnel, non officiel et non commercial. Il n'
 
 Dofus et les noms, lieux et classes de son univers appartiennent à Ankama. Ils sont cités ici seulement pour décrire les personnages des joueurs.
 
+Les emblèmes que les joueurs peuvent graver dans le sceau de leur personnage (classes, nations, symboles, éléments, créatures) appartiennent aussi à Ankama. Crédits : Ankama Games. Ils seront retirés à la première demande d'Ankama.
+
 ## Éditeur
 
 Le site est édité par un particulier, à titre non professionnel. Conformément à la loi, son identité a été communiquée à l'hébergeur, qui la tient à la disposition de la justice.

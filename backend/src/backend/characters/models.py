@@ -15,7 +15,7 @@ from sqlalchemy.dialects.postgresql import ARRAY
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 from backend.characters.classes import CharacterClass
-from backend.characters.seals import SealForm, SealWax
+from backend.characters.seals import EMBLEMS, SealForm, SealWax
 from backend.db import Base, Timestamps, sql_list
 from backend.servers.models import GameServer
 
@@ -36,6 +36,7 @@ class Character(Timestamps, Base):
         CheckConstraint(f"class IN ({sql_list(CharacterClass)})", name="class"),
         CheckConstraint(f"seal_wax IN ({sql_list(SealWax)})", name="seal_wax"),
         CheckConstraint(f"seal_form IN ({sql_list(SealForm)})", name="seal_form"),
+        CheckConstraint(f"seal_emblem IN ({sql_list(EMBLEMS)})", name="seal_emblem"),
         CheckConstraint(
             "play_days <@ ARRAY[1, 2, 3, 4, 5, 6, 7]::smallint[]", name="play_days"
         ),
@@ -62,6 +63,8 @@ class Character(Timestamps, Base):
     # Vides, la cire et la forme sont tirées du nom (#93).
     seal_wax: Mapped[str | None] = mapped_column(String(10))
     seal_form: Mapped[str | None] = mapped_column(String(10))
+    # Vide, le sceau porte l'initiale (#169).
+    seal_emblem: Mapped[str | None] = mapped_column(String(20))
     hook: Mapped[str | None] = mapped_column(String(200))
     appearance: Mapped[str | None] = mapped_column(Text)
     personality: Mapped[str | None] = mapped_column(Text)

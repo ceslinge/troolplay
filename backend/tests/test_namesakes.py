@@ -198,3 +198,24 @@ def test_an_unknown_wax_is_refused(stranger: TestClient, server: GameServer) -> 
     )
 
     assert response.status_code == 422
+
+
+def test_the_same_emblem_is_the_same_seal_whatever_the_initial(
+    me: TestClient, stranger: TestClient, server: GameServer
+) -> None:
+    create(me, server, **KERUBIM, seal_emblem="ecaflip")
+
+    found = check(
+        stranger, server, **(KERUBIM | {"name": "Mirelle"}), seal_emblem="ecaflip"
+    )
+
+    assert found["seal"] == "Kerubim"
+
+
+@pytest.mark.parametrize("asked", [{"seal_emblem": "iop"}, {"seal_emblem": "kama"}, {}])
+def test_another_emblem_or_the_initial_is_another_seal(
+    me: TestClient, stranger: TestClient, server: GameServer, asked: dict
+) -> None:
+    create(me, server, **KERUBIM, seal_emblem="ecaflip")
+
+    assert check(stranger, server, **KERUBIM, **asked)["seal"] is None

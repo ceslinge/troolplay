@@ -43,6 +43,7 @@ Aucune réponse ne contient de `user_id`, ni rien qui permette de relier deux pe
   "avatar": null,
   "seal_wax": "sang",
   "seal_form": "navette",
+  "seal_emblem": "cra",
   "hook": "Si c'est pour l'arc, il n'est pas à vendre.",
   "appearance": "Grande, cape de voyage râpée…",
   "personality": "Polie avec tout le monde, confiante avec personne.",
@@ -81,6 +82,7 @@ Le propriétaire, les modérateurs et les admins reçoivent en plus :
   "avatar": null,
   "seal_wax": "sang",
   "seal_form": "navette",
+  "seal_emblem": "cra",
   "hook": "Si c'est pour l'arc, il n'est pas à vendre.",
   "play_days": [1, 3, 5],
   "play_periods": ["evening"],
@@ -102,6 +104,7 @@ Seuls `name` et `server_id` sont obligatoires à la création. Tout le reste peu
 | `level` | `null` ou un entier à partir de 1 |
 | `seal_wax` | `null` ou une cire : `sang`, `mousse`, `nuit`, `prune`, `miel`, `ardoise`, `rouille`, `lagon`, `or`, `grenat`, `jade`, `encre`. Vide, elle est tirée du nom |
 | `seal_form` | `null` ou une forme : `ronde`, `navette`, `ecu`. Vide, elle est tirée du nom |
+| `seal_emblem` | `null` ou un emblème gravé dans le sceau : une classe (mêmes identifiants que `class`), `amakna`, `bonta`, `brakmar`, `sufokia`, `kama`, `dofus`, `eau`, `feu`, `air`, `terre`, `trool`, `tofu`, `arakne` ou `dragoeuf`. Vide, le sceau porte l'initiale du nom |
 | `avatar` | réservé aux futurs portraits (#177) ; toujours `null` pour l'instant |
 | `hook` | 200 caractères au plus |
 | `appearance`, `personality`, `goals`, `flaws`, `rumors` | 2 000 caractères au plus chacun |
@@ -254,9 +257,9 @@ Erreurs : 401, 403, 404.
 
 ### Deux fiches, un même nom (#122)
 
-`GET /api/characters/namesakes?server_id=…&name=…&ingame_name=…&seal_wax=…&seal_form=…&but=…`, ouvert aux visiteurs (ils remplissent une fiche avant de s'inscrire) : `{"name": bool, "ingame_name": bool, "seal": "Ombrine" | null}`. Les noms sont comparés sans majuscules ni accents, sur le serveur donné, PNJ et la fiche `but` exclus. Pour les noms, la réponse ne dit jamais quelle fiche, ni à qui elle est.
+`GET /api/characters/namesakes?server_id=…&name=…&ingame_name=…&seal_wax=…&seal_form=…&seal_emblem=…&but=…`, ouvert aux visiteurs (ils remplissent une fiche avant de s'inscrire) : `{"name": bool, "ingame_name": bool, "seal": "Ombrine" | null}`. Les noms sont comparés sans majuscules ni accents, sur le serveur donné, PNJ et la fiche `but` exclus. Pour les noms, la réponse ne dit jamais quelle fiche, ni à qui elle est.
 
-`seal` (#170) nomme une fiche visible du serveur qui porte déjà ce sceau : même cire, même forme, même initiale que `name`. Son nom et son sceau sont déjà publics, et une fiche masquée n'est jamais citée. C'est un avertissement, rien n'est bloqué.
+`seal` (#170) nomme une fiche visible du serveur qui porte déjà ce sceau : même cire, même forme, et même `seal_emblem`, ou, sans emblème, même initiale que `name`. Son nom et son sceau sont déjà publics, et une fiche masquée n'est jamais citée. C'est un avertissement, rien n'est bloqué.
 
 Créer ou modifier une fiche dont le nom en jeu est déjà porté sur le serveur ne bloque rien, mais ouvre un dossier pour l'équipe : un signalement `impersonation` avec `automatic: true`, sans auteur, une seule fois par fiche tant qu'il est en attente.
 
@@ -325,7 +328,7 @@ Une histoire appartient à un compte et est signée par un de ses personnages (s
   "id": 12,
   "title": "La nuit où Astrub a brûlé",
   "body": "Le vent tournait. *Encore une nuit sans sommeil*, pensa-t-elle…",
-  "character": { "id": 42, "name": "Maëlis", "gender": "feminine", "class": "cra", "avatar": null, "seal_wax": "sang", "seal_form": "ronde", "server": { "id": 3, "game": "dofus", "name": "Ombre", "classes": ["…"], "closed": false } },
+  "character": { "id": 42, "name": "Maëlis", "gender": "feminine", "class": "cra", "avatar": null, "seal_wax": "sang", "seal_form": "ronde", "seal_emblem": null, "server": { "id": 3, "game": "dofus", "name": "Ombre", "classes": ["…"], "closed": false } },
   "content_warnings": ["death", "violence"],
   "content_note": "Mort d'un personnage aimé",
   "author_note": "Suite de la soirée du 12 à la taverne. Merci à Tobias !",

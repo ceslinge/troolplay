@@ -38,6 +38,7 @@ def test_a_player_character_is_saved_with_its_defaults(
         {"play_periods": ["midi"]},
         {"seal_wax": "turquoise"},
         {"seal_form": "carree"},
+        {"seal_emblem": "bouftou"},
     ],
 )
 def test_invalid_values_are_refused(
