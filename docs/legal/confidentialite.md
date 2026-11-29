@@ -1,7 +1,5 @@
 # Confidentialité
 
-> Brouillon. Les passages entre crochets restent à compléter avant la mise en ligne.
-
 On garde le moins de données possible, et seulement pour faire tourner le site.
 
 ## Qui s'en occupe
@@ -58,4 +56,4 @@ Il faut avoir au moins 18 ans pour créer un compte. Les fiches se lisent sans c
 
 Si cette page change sur un point important, on le signale sur le site.
 
-Dernière mise à jour : [DATE].
+Dernière mise à jour : 29 novembre 2026.
