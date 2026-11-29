@@ -40,8 +40,9 @@ Aucune réponse ne contient de `user_id`, ni rien qui permette de relier deux pe
   "ingame_name": "Maelis-Sombrefeu",
   "class": "cra",
   "level": 142,
-  "avatar": "archere-3",
-  "seal": "fleche-brisee-sang",
+  "avatar": null,
+  "seal_wax": "sang",
+  "seal_form": "navette",
   "hook": "Si c'est pour l'arc, il n'est pas à vendre.",
   "appearance": "Grande, cape de voyage râpée…",
   "personality": "Polie avec tout le monde, confiante avec personne.",
@@ -77,8 +78,9 @@ Le propriétaire, les modérateurs et les admins reçoivent en plus :
   "gender": "feminine",
   "class": "cra",
   "level": 142,
-  "avatar": "archere-3",
-  "seal": "fleche-brisee-sang",
+  "avatar": null,
+  "seal_wax": "sang",
+  "seal_form": "navette",
   "hook": "Si c'est pour l'arc, il n'est pas à vendre.",
   "play_days": [1, 3, 5],
   "play_periods": ["evening"],
@@ -98,7 +100,9 @@ Seuls `name` et `server_id` sont obligatoires à la création. Tout le reste peu
 | `ingame_name` | 40 caractères au plus |
 | `class` | `null` ou une classe du jeu : `feca`, `osamodas`, `enutrof`, `sram`, `xelor`, `ecaflip`, `eniripsa`, `iop`, `cra`, `sadida`, `sacrieur`, `pandawa`, `roublard`, `zobal`, `steamer`, `eliotrope`, `huppermage`, `ouginak`, `forgelance`, `bellaphone`, si elle existe dans le jeu du serveur. Retro n'a que les douze premières, Touch n'a ni `eliotrope`, ni `huppermage`, ni `ouginak`, ni `forgelance`. Vide, elle reste un mystère |
 | `level` | `null` ou un entier à partir de 1 |
-| `avatar`, `seal` | un identifiant de la liste prédéfinie |
+| `seal_wax` | `null` ou une cire : `sang`, `mousse`, `nuit`, `prune`, `miel`, `ardoise`, `rouille`, `lagon`, `or`, `grenat`, `jade`, `encre`. Vide, elle est tirée du nom |
+| `seal_form` | `null` ou une forme : `ronde`, `navette`, `ecu`. Vide, elle est tirée du nom |
+| `avatar` | réservé aux futurs portraits (#177) ; toujours `null` pour l'instant |
 | `hook` | 200 caractères au plus |
 | `appearance`, `personality`, `goals`, `flaws`, `rumors` | 2 000 caractères au plus chacun |
 | `backstory` | 10 000 caractères au plus |
@@ -319,7 +323,7 @@ Une histoire appartient à un compte et est signée par un de ses personnages (s
   "id": 12,
   "title": "La nuit où Astrub a brûlé",
   "body": "Le vent tournait. *Encore une nuit sans sommeil*, pensa-t-elle…",
-  "character": { "id": 42, "name": "Maëlis", "gender": "feminine", "class": "cra", "avatar": null, "seal": null, "server": { "id": 3, "game": "dofus", "name": "Ombre", "classes": ["…"], "closed": false } },
+  "character": { "id": 42, "name": "Maëlis", "gender": "feminine", "class": "cra", "avatar": null, "seal_wax": "sang", "seal_form": "ronde", "server": { "id": 3, "game": "dofus", "name": "Ombre", "classes": ["…"], "closed": false } },
   "content_warnings": ["death", "violence"],
   "content_note": "Mort d'un personnage aimé",
   "author_note": "Suite de la soirée du 12 à la taverne. Merci à Tobias !",

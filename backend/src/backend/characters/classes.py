@@ -80,6 +80,3 @@ CLASSES_BY_GAME: dict[str, frozenset[CharacterClass]] = {
 def is_available(character_class: CharacterClass, game: str) -> bool:
     """La classe existe-t-elle dans ce jeu ?"""
     return character_class in CLASSES_BY_GAME[game]
-
-
-CLASS_VALUES_SQL = ", ".join(f"'{c.value}'" for c in CharacterClass)

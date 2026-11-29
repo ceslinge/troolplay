@@ -102,3 +102,15 @@
 .invite a {
   text-decoration: none;
 }
+
+/* Le choix du sceau : l'aperçu à gauche, les choix à droite ; l'un sous l'autre sur téléphone. */
+.sealPicker {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 1.25rem 2rem;
+}
+
+.sealPicker > :last-child {
+  flex: 1 1 18rem;
+}

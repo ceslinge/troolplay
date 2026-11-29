@@ -16,6 +16,7 @@ import { useMe } from '../lib/useMe'
 import { STORY_FIELDS } from './characterFields'
 import {
   type Draft,
+  type FormPart,
   formParts,
   dropDraft,
   loadDraft,
@@ -35,9 +36,10 @@ import { ofName } from '../lib/text'
  * Les étapes du mode guidé, et les champs que chacune remplit. L'essentiel d'abord (qui, où,
  * quelle classe), l'histoire ensuite. Les questions d'histoire portent leur titre dans leur champ.
  */
-const STEPS: { title?: string; fields: (keyof Draft)[] }[] = [
+const STEPS: { title?: string; fields: FormPart[] }[] = [
   { title: "Comment s'appelle ce personnage, et sur quel serveur ?", fields: ['name', 'server_id'] },
   { title: 'Comment le site doit-il parler de ce personnage ?', fields: ['gender'] },
+  { title: 'Quel sceau signera ses histoires ?', fields: ['seal'] },
   { title: 'Et en jeu ?', fields: ['class', 'level', 'ingame_name', 'play_days', 'play_periods'] },
   ...STORY_FIELDS.map((field) => ({ fields: [field] })),
   { fields: ['ooc_note'] },

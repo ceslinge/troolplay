@@ -12,7 +12,7 @@ function Row({ character }: { character: CharacterSummary }) {
   return (
     <li className={styles.row}>
       <span className={styles.who}>
-        <Seal name={character.name} />
+        <Seal character={character} />
         <Link to={`/personnages/${character.id}`}>{character.name}</Link>
         {character.server && <span className={styles.server}>{character.server.name}</span>}
       </span>

@@ -14,8 +14,9 @@ from sqlalchemy import (
 from sqlalchemy.dialects.postgresql import ARRAY
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
-from backend.characters.classes import CLASS_VALUES_SQL
-from backend.db import Base, Timestamps
+from backend.characters.classes import CharacterClass
+from backend.characters.seals import SealForm, SealWax
+from backend.db import Base, Timestamps, sql_list
 from backend.servers.models import GameServer
 
 
@@ -32,7 +33,9 @@ class Character(Timestamps, Base):
             "gender IN ('feminine', 'masculine', 'neutral')", name="gender"
         ),
         CheckConstraint("level >= 1", name="level"),
-        CheckConstraint(f"class IN ({CLASS_VALUES_SQL})", name="class"),
+        CheckConstraint(f"class IN ({sql_list(CharacterClass)})", name="class"),
+        CheckConstraint(f"seal_wax IN ({sql_list(SealWax)})", name="seal_wax"),
+        CheckConstraint(f"seal_form IN ({sql_list(SealForm)})", name="seal_form"),
         CheckConstraint(
             "play_days <@ ARRAY[1, 2, 3, 4, 5, 6, 7]::smallint[]", name="play_days"
         ),
@@ -56,7 +59,9 @@ class Character(Timestamps, Base):
     class_: Mapped[str | None] = mapped_column("class", String(20))
     level: Mapped[int | None]
     avatar: Mapped[str | None] = mapped_column(String(40))
-    seal: Mapped[str | None] = mapped_column(String(40))
+    # Vides, la cire et la forme sont tirées du nom (#93).
+    seal_wax: Mapped[str | None] = mapped_column(String(10))
+    seal_form: Mapped[str | None] = mapped_column(String(10))
     hook: Mapped[str | None] = mapped_column(String(200))
     appearance: Mapped[str | None] = mapped_column(Text)
     personality: Mapped[str | None] = mapped_column(Text)

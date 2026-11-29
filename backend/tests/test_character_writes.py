@@ -45,12 +45,15 @@ def test_creating_a_full_sheet(me: TestClient, server: GameServer) -> None:
             "hook": "Si c'est pour l'arc, il n'est pas à vendre.",
             "play_days": [1, 3, 5],
             "play_periods": ["evening"],
+            "seal_wax": "jade",
+            "seal_form": "ecu",
         },
     )
 
     body = response.json()
     assert body["class"] == "cra"
     assert body["play_days"] == [1, 3, 5]
+    assert (body["seal_wax"], body["seal_form"]) == ("jade", "ecu")
 
 
 def test_creating_needs_a_session(client: TestClient, server: GameServer) -> None:
@@ -71,6 +74,8 @@ def test_creating_needs_a_session(client: TestClient, server: GameServer) -> Non
         {"play_days": [8]},
         {"play_days": [1, 1]},
         {"hook": "x" * 201},
+        {"seal_wax": "turquoise"},
+        {"seal_form": "carree"},
         {"user_id": 1},
         {"server_id": None},
     ],
@@ -143,7 +148,14 @@ def test_null_empties_an_optional_field(me: TestClient, mine: int) -> None:
 
 
 @pytest.mark.parametrize(
-    "changes", [{"name": None}, {"server_id": None}, {"class": "Crâ"}, {"level": -3}]
+    "changes",
+    [
+        {"name": None},
+        {"server_id": None},
+        {"class": "Crâ"},
+        {"level": -3},
+        {"seal_wax": "turquoise"},
+    ],
 )
 def test_invalid_changes_are_refused(me: TestClient, mine: int, changes: dict) -> None:
     assert me.patch(f"/characters/{mine}", json=changes).status_code == 422

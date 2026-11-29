@@ -1,5 +1,6 @@
 import { apiFetch } from './client'
 import type { Server } from './servers'
+import type { SealForm, SealWax } from '../lib/seal'
 
 export type Hangout = {
   id: number
@@ -45,7 +46,8 @@ export type CharacterSummary = {
   class: CharacterClass | null
   level: number | null
   avatar: string | null
-  seal: string | null
+  seal_wax: SealWax | null
+  seal_form: SealForm | null
   hook: string | null
   play_days: number[]
   play_periods: Period[]
@@ -135,6 +137,8 @@ export type NewCharacter = {
   ooc_note?: string
   play_days?: number[]
   play_periods?: Period[]
+  seal_wax?: SealWax
+  seal_form?: SealForm
 }
 
 export const createCharacter = (body: NewCharacter) =>
@@ -158,6 +162,8 @@ export type CharacterChanges = {
   ooc_note?: string | null
   play_days?: number[]
   play_periods?: Period[]
+  seal_wax?: SealWax | null
+  seal_form?: SealForm | null
   /** Mettre en retrait (true, avec une raison facultative) ou faire revenir (false). */
   inactive?: boolean
   inactive_note?: string | null

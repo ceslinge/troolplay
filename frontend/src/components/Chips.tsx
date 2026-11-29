@@ -5,6 +5,8 @@ export type ChipOption<T extends string | number> = {
   label: string
   /** Texte complet, lu par les lecteurs d'écran quand le libellé est abrégé. */
   title?: string
+  /** Une pastille de cette couleur devant le libellé (les cires du sceau). */
+  color?: string
 }
 
 type Props<T extends string | number> = {
@@ -32,6 +34,7 @@ function Chips<T extends string | number>({ legend, options, value, onChange }: 
               title={option.title}
               onClick={() => onChange(selected ? undefined : option.value)}
             >
+              {option.color && <span className={styles.swatch} style={{ background: option.color }} aria-hidden="true" />}
               {option.label}
             </button>
           )

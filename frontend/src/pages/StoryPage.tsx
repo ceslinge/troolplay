@@ -58,7 +58,7 @@ function Reading({ story }: { story: Story }) {
           <p className={styles.meta}>
             {c ? (
               <>
-                <Seal name={c.name} />
+                <Seal character={c} />
                 <Link to={`/personnages/${c.id}`} className={styles.character}>
                   {c.name}
                 </Link>
@@ -97,6 +97,14 @@ function Reading({ story }: { story: Story }) {
           <section ref={text} className={styles.text} aria-label="L'histoire">
             <StoryText body={story.body} />
           </section>
+        )}
+
+        {/* La signature, comme au bas d'une lettre : le sceau pressé, et le nom. */}
+        {revealed && c && (
+          <p className={styles.signature}>
+            <Seal character={c} size="lg" />
+            <span>{c.name}</span>
+          </p>
         )}
 
         {revealed && story.author_note && (

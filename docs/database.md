@@ -43,7 +43,7 @@ erDiagram
 ## Colonnes
 - **users** : id, email, password_hash, role, email_verified_at, banned_at, banned_until, report_banned_at, created_at
 - **game_servers** : id, game, name, is_active, catalog_name (son nom dans le catalogue, s'il en vient : renommé sur le site, il n'y revient pas en double)
-- **characters** : id, user_id, server_id, is_npc, name, gender, ingame_name, class, level, avatar, seal, hook, appearance, personality, backstory, goals, flaws, rumors, ooc_note, play_days, play_periods, inactive_at, inactive_note, hidden_at, position, created_at, updated_at
+- **characters** : id, user_id, server_id, is_npc, name, gender, ingame_name, class, level, avatar, seal_wax, seal_form, hook, appearance, personality, backstory, goals, flaws, rumors, ooc_note, play_days, play_periods, inactive_at, inactive_note, hidden_at, position, created_at, updated_at
 - **character_hangouts** : id, character_id, area, x, y, label, habits
 - **stories** : id, user_id, character_id, title, body, content_warnings, content_note, author_note, published_at, hidden_at, created_at, updated_at
 - **story_characters** : story_id, character_id, accepted_at, created_at
@@ -74,7 +74,8 @@ Tous ces champs sont facultatifs.
 - `gender` : genre grammatical, `feminine`, `masculine` ou `neutral` par défaut. Il ne sert qu'à accorder les textes du site, les pronoms se précisent dans la fiche.
 - `hook` : la réplique d'accroche, ce que le personnage répond quand on l'aborde.
 - `class` : une classe du jeu, en identifiant (`cra`, `xelor`…), ou NULL. Le nom affiché vit dans le frontend.
-- `seal` : sceau prédéfini, forme et couleur de cire, comme l'avatar.
+- `seal_wax`, `seal_form` : la cire et la forme du sceau (#93), dans les listes de `characters/seals.py`. NULL, elles sont tirées du nom par le site ; le bord de la cire, lui, vient toujours du nom.
+- `avatar` : réservé aux futurs portraits (#177), NULL pour l'instant.
 
 ## Les histoires
 - `published_at` : NULL pour un brouillon. Dépublier la remet à NULL.

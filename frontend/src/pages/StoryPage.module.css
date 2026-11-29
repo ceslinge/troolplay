@@ -30,6 +30,7 @@
 .header,
 .warning,
 .text,
+.signature,
 .note,
 .report {
   width: 100%;
@@ -170,4 +171,15 @@
 .report {
   display: flex;
   flex-direction: column;
+}
+
+.signature {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 0.75rem;
+  margin: 0;
+  font-family: var(--titre);
+  font-style: italic;
+  font-size: 1.125rem;
 }
