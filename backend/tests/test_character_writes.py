@@ -47,6 +47,7 @@ def test_creating_a_full_sheet(me: TestClient, server: GameServer) -> None:
             "play_periods": ["evening"],
             "seal_wax": "jade",
             "seal_form": "ecu",
+            "seal_emblem": "cra",
         },
     )
 
@@ -54,6 +55,7 @@ def test_creating_a_full_sheet(me: TestClient, server: GameServer) -> None:
     assert body["class"] == "cra"
     assert body["play_days"] == [1, 3, 5]
     assert (body["seal_wax"], body["seal_form"]) == ("jade", "ecu")
+    assert body["seal_emblem"] == "cra"
 
 
 def test_creating_needs_a_session(client: TestClient, server: GameServer) -> None:
@@ -76,6 +78,7 @@ def test_creating_needs_a_session(client: TestClient, server: GameServer) -> Non
         {"hook": "x" * 201},
         {"seal_wax": "turquoise"},
         {"seal_form": "carree"},
+        {"seal_emblem": "bouftou"},
         {"user_id": 1},
         {"server_id": None},
     ],
@@ -364,3 +367,10 @@ def test_a_full_account_hears_why_before_the_rate_limit(
     )
 
     assert full.status_code == 409
+
+
+def test_a_seal_can_bear_another_emblem_than_a_class(me: TestClient, mine: int) -> None:
+    response = me.patch(f"/characters/{mine}", json={"seal_emblem": "bonta"})
+
+    assert response.status_code == 200
+    assert response.json()["seal_emblem"] == "bonta"

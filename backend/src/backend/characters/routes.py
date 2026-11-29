@@ -27,7 +27,7 @@ from backend.characters.schemas import (
     Namesakes,
     Period,
 )
-from backend.characters.seals import SealForm, SealWax
+from backend.characters.seals import SealEmblem, SealForm, SealWax
 from backend.db import SessionDep
 from backend.errors import field_error
 from backend.ignores.filters import not_ignored
@@ -172,6 +172,7 @@ def check_namesakes(
     ingame_name: Annotated[str | None, Query(max_length=40)] = None,
     seal_wax: SealWax | None = None,
     seal_form: SealForm | None = None,
+    seal_emblem: SealEmblem | None = None,
     but: int | None = None,
 ) -> Namesakes:
     """Pendant la saisie : ces noms sont-ils déjà portés sur ce serveur (#122) ?
@@ -186,7 +187,7 @@ def check_namesakes(
             session, server_id, Character.ingame_name, ingame_name, but
         )
         is not None,
-        seal=seal_twin(session, server_id, name, seal_wax, seal_form, but),
+        seal=seal_twin(session, server_id, name, seal_wax, seal_form, seal_emblem, but),
     )
 
 

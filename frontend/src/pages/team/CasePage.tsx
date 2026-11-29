@@ -206,7 +206,7 @@ function Case({ target, id }: { target: Target; id: number }) {
 
 /** La copie, lisible : les champs remplis, sans les détails techniques. */
 function snapshotText(snapshot: Record<string, unknown>): string {
-  const skip = new Set(['id', 'server', 'character', 'hangouts', 'is_npc', 'is_mine', 'avatar', 'seal_wax', 'seal_form', 'gender', 'published'])
+  const skip = new Set(['id', 'server', 'character', 'hangouts', 'is_npc', 'is_mine', 'avatar', 'seal_wax', 'seal_form', 'seal_emblem', 'gender', 'published'])
   return Object.entries(snapshot)
     .filter(([key, value]) => !skip.has(key) && value !== null && value !== '' && !(Array.isArray(value) && value.length === 0))
     .map(([key, value]) => `${key} : ${Array.isArray(value) ? value.join(', ') : String(value)}`)

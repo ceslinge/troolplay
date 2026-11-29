@@ -3,9 +3,10 @@
 import re
 from pathlib import Path
 
-from backend.characters.seals import SealForm, SealWax
+from backend.characters.seals import EMBLEMS, OtherEmblem, SealForm, SealWax
 
-FRONTEND = Path(__file__).resolve().parents[2] / "frontend" / "src" / "lib" / "seal.ts"
+SITE = Path(__file__).resolve().parents[2] / "frontend"
+FRONTEND = SITE / "src" / "lib" / "seal.ts"
 
 
 def site_keys(table: str) -> set[str]:
@@ -25,3 +26,13 @@ def test_the_site_has_the_same_waxes() -> None:
 
 def test_the_site_has_the_same_forms() -> None:
     assert site_keys("FORMS") == {f.value for f in SealForm}
+
+
+def test_the_site_has_the_same_other_emblems() -> None:
+    assert site_keys("OTHER_EMBLEMS") == {e.value for e in OtherEmblem}
+
+
+def test_every_emblem_has_its_image_and_every_image_its_emblem() -> None:
+    images = {p.stem for p in (SITE / "public" / "emblemes").glob("*.png")}
+
+    assert images == set(EMBLEMS)

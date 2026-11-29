@@ -83,7 +83,7 @@ function Layout() {
           </div>
           <footer className={styles.footer}>
         <nav className={styles.inner} aria-label="Pied de page">
-          <p className={styles.fan}>Un projet de fan, sans lien avec Ankama.</p>
+          <p className={styles.fan}>Un projet de fan, sans lien avec Ankama. Emblèmes : © Ankama Games.</p>
           <ul className={styles.footerLinks}>
             {Object.values(LEGAL_PAGES).map((page) => (
               <li key={page.path}>

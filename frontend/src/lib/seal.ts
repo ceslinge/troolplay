@@ -1,3 +1,4 @@
+import type { CharacterClass } from '../api/characters'
 import { hashString } from './hash'
 
 /**
@@ -44,12 +45,59 @@ export const FORMS: Record<SealForm, { label: string }> = {
 }
 
 /** Ce qu'il faut pour dessiner un sceau : un personnage, une histoire signée, ou le formulaire en cours. */
-export type SealOwner = { name: string; seal_wax: SealWax | null; seal_form: SealForm | null }
+export type SealOwner = {
+  name: string
+  seal_wax: SealWax | null
+  seal_form: SealForm | null
+  seal_emblem: SealEmblem | null
+}
+
+/** Les emblèmes qui ne sont pas ceux d'une classe (#169). */
+export type OtherEmblem =
+  | 'amakna'
+  | 'bonta'
+  | 'brakmar'
+  | 'sufokia'
+  | 'kama'
+  | 'dofus'
+  | 'eau'
+  | 'feu'
+  | 'air'
+  | 'terre'
+  | 'trool'
+  | 'tofu'
+  | 'arakne'
+  | 'dragoeuf'
+
+/** Dans l'ordre de la liste, groupe par groupe. */
+export const OTHER_EMBLEMS: Record<OtherEmblem, { label: string; group: string }> = {
+  amakna: { label: 'Amakna', group: 'Nations et symboles' },
+  bonta: { label: 'Bonta', group: 'Nations et symboles' },
+  brakmar: { label: 'Brâkmar', group: 'Nations et symboles' },
+  sufokia: { label: 'Sufokia', group: 'Nations et symboles' },
+  kama: { label: 'Kama', group: 'Nations et symboles' },
+  dofus: { label: 'Dofus', group: 'Nations et symboles' },
+  eau: { label: 'Eau', group: 'Éléments' },
+  feu: { label: 'Feu', group: 'Éléments' },
+  air: { label: 'Air', group: 'Éléments' },
+  terre: { label: 'Terre', group: 'Éléments' },
+  trool: { label: 'Trool', group: 'Créatures' },
+  tofu: { label: 'Tofu', group: 'Créatures' },
+  arakne: { label: 'Arakne', group: 'Créatures' },
+  dragoeuf: { label: 'Dragœuf', group: 'Créatures' },
+}
+
+/** Ce qu'on peut graver : l'emblème d'une classe, ou l'un des autres. */
+export type SealEmblem = CharacterClass | OtherEmblem
+
+/** L'image d'un emblème : une silhouette blanche, servie par le site (frontend/public/emblemes). */
+export const emblemUrl = (emblem: SealEmblem) => `/emblemes/${emblem}.png`
 
 const WAX_KEYS = Object.keys(WAXES) as SealWax[]
 const FORM_KEYS = Object.keys(FORMS) as SealForm[]
 
-export type SealChoice = { wax: SealWax; form: SealForm }
+/** Le sceau tel qu'il se voit : sa cire, sa forme, et son emblème (null : l'initiale). */
+export type SealChoice = { wax: SealWax; form: SealForm; emblem: SealEmblem | null }
 
 /** La cire et la forme choisies, ou, à défaut, tirées du nom : chacun a un sceau à lui sans rien choisir. */
 export function sealOf(owner: SealOwner): SealChoice {
@@ -57,6 +105,7 @@ export function sealOf(owner: SealOwner): SealChoice {
   return {
     wax: owner.seal_wax ?? WAX_KEYS[hash % WAX_KEYS.length],
     form: owner.seal_form ?? FORM_KEYS[Math.floor(hash / WAX_KEYS.length) % FORM_KEYS.length],
+    emblem: owner.seal_emblem,
   }
 }
 

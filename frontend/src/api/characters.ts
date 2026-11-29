@@ -1,6 +1,6 @@
 import { apiFetch } from './client'
 import type { Server } from './servers'
-import type { SealChoice, SealForm, SealWax } from '../lib/seal'
+import type { SealChoice, SealEmblem, SealForm, SealWax } from '../lib/seal'
 
 export type Hangout = {
   id: number
@@ -48,6 +48,8 @@ export type CharacterSummary = {
   avatar: string | null
   seal_wax: SealWax | null
   seal_form: SealForm | null
+  /** L'emblème gravé, ou null pour l'initiale (#169). */
+  seal_emblem: SealEmblem | null
   hook: string | null
   play_days: number[]
   play_periods: Period[]
@@ -139,6 +141,7 @@ export type NewCharacter = {
   play_periods?: Period[]
   seal_wax?: SealWax
   seal_form?: SealForm
+  seal_emblem?: SealEmblem
 }
 
 export const createCharacter = (body: NewCharacter) =>
@@ -164,6 +167,7 @@ export type CharacterChanges = {
   play_periods?: Period[]
   seal_wax?: SealWax | null
   seal_form?: SealForm | null
+  seal_emblem?: SealEmblem | null
   /** Mettre en retrait (true, avec une raison facultative) ou faire revenir (false). */
   inactive?: boolean
   inactive_note?: string | null
@@ -210,6 +214,7 @@ export type Namesakes = { name: boolean; ingame_name: boolean; seal: string | nu
 
 export function fetchNamesakes(serverId: number, name: string, ingameName: string, seal: SealChoice, but?: number) {
   const params = new URLSearchParams({ server_id: String(serverId), seal_wax: seal.wax, seal_form: seal.form })
+  if (seal.emblem) params.set('seal_emblem', seal.emblem)
   if (name.trim()) params.set('name', name.trim())
   if (ingameName.trim()) params.set('ingame_name', ingameName.trim())
   if (but) params.set('but', String(but))

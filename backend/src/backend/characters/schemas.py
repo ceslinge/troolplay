@@ -11,7 +11,7 @@ from pydantic import (
 )
 
 from backend.characters.classes import CharacterClass
-from backend.characters.seals import SealForm, SealWax
+from backend.characters.seals import SealEmblem, SealForm, SealWax
 from backend.fields import filled
 from backend.servers.schemas import ServerOut
 
@@ -61,6 +61,7 @@ class CharacterSummary(BaseModel):
     avatar: str | None
     seal_wax: SealWax | None
     seal_form: SealForm | None
+    seal_emblem: SealEmblem | None
     hook: str | None
     play_days: list[int]
     play_periods: list[str]
@@ -137,6 +138,7 @@ class CharacterFields(BaseModel):
     avatar: text(40) = None
     seal_wax: SealWax | None = None
     seal_form: SealForm | None = None
+    seal_emblem: SealEmblem | None = None
     hook: text(200) = None
     appearance: text(2000) = None
     personality: text(2000) = None

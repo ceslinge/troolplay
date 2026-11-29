@@ -4,14 +4,14 @@ import type { Server } from '../api/servers'
 import Chips, { type ChipOption } from '../components/Chips'
 import Field from '../components/Field'
 import fieldStyles from '../components/Field.module.css'
-import Menu from '../components/Menu'
+import Menu, { type MenuOption } from '../components/Menu'
 import MultiChips from '../components/MultiChips'
 import Seal from '../components/Seal'
 import { CLASS_LABELS } from '../lib/classes'
 import { DAY_OPTIONS, PERIOD_OPTIONS } from '../lib/schedule'
 import { FIELD_TEXTS, STORY_FIELDS, type StoryField } from './characterFields'
 import { serverOptions } from '../lib/games'
-import { FORMS, type SealForm, sealOf, type SealWax, WAXES } from '../lib/seal'
+import { FORMS, OTHER_EMBLEMS, type OtherEmblem, type SealEmblem, type SealForm, sealOf, type SealWax, WAXES } from '../lib/seal'
 import { CHARACTER_DRAFT_KEY, forget, readStored, store } from '../lib/storage'
 import styles from './CreateCharacterPage.module.css'
 
@@ -25,10 +25,12 @@ export type Draft = Record<StoryField | 'ooc_note' | 'name' | 'ingame_name' | 'l
   /** Vides tant qu'on n'a rien choisi : le sceau est alors tiré du nom. */
   seal_wax: SealWax | ''
   seal_form: SealForm | ''
+  /** Vide : le sceau porte l'initiale. */
+  seal_emblem: SealEmblem | ''
 }
 
 /** Les morceaux du formulaire : un par champ, sauf le sceau, qui choisit cire et forme d'un bloc. */
-export type FormPart = Exclude<keyof Draft, 'seal_wax' | 'seal_form'> | 'seal'
+export type FormPart = Exclude<keyof Draft, 'seal_wax' | 'seal_form' | 'seal_emblem'> | 'seal'
 
 const EMPTY: Draft = {
   name: '',
@@ -49,6 +51,7 @@ const EMPTY: Draft = {
   play_periods: [],
   seal_wax: '',
   seal_form: '',
+  seal_emblem: '',
 }
 
 const WAX_OPTIONS: ChipOption<SealWax>[] = Object.entries(WAXES).map(([value, wax]) => ({
@@ -61,7 +64,25 @@ const FORM_OPTIONS: ChipOption<SealForm>[] = Object.entries(FORMS).map(([value, 
 
 /** Le sceau tel qu'il sera : choisi, ou tiré du nom en cours de saisie. */
 export const sealOfDraft = (draft: Draft) =>
-  sealOf({ name: draft.name.trim(), seal_wax: draft.seal_wax || null, seal_form: draft.seal_form || null })
+  sealOf({
+    name: draft.name.trim(),
+    seal_wax: draft.seal_wax || null,
+    seal_form: draft.seal_form || null,
+    seal_emblem: draft.seal_emblem || null,
+  })
+
+/** Ce qu'on grave : l'initiale, l'emblème de sa classe en tête, les autres emblèmes par groupe, puis les autres classes. */
+function emblemOptions(own: CharacterClass | ''): MenuOption<SealEmblem | ''>[] {
+  const others = (Object.keys(CLASS_LABELS) as CharacterClass[])
+    .filter((c) => c !== own)
+    .sort((a, b) => CLASS_LABELS[a].localeCompare(CLASS_LABELS[b], 'fr'))
+  return [
+    { value: '', label: 'Son initiale' },
+    ...(own ? [{ value: own, label: CLASS_LABELS[own], group: 'Sa classe' }] : []),
+    ...Object.entries(OTHER_EMBLEMS).map(([value, emblem]) => ({ value: value as OtherEmblem, label: emblem.label, group: emblem.group })),
+    ...others.map((c) => ({ value: c, label: CLASS_LABELS[c], group: own ? 'Les autres classes' : 'Les classes' })),
+  ]
+}
 
 const GENDERS: ChipOption<Gender>[] = [
   { value: 'feminine', label: 'Féminin' },
@@ -103,6 +124,7 @@ export function toCreateRequest(draft: Draft): NewCharacter {
     seal_wax: seal.wax,
     seal_form: seal.form,
   }
+  if (seal.emblem) body.seal_emblem = seal.emblem
   if (draft.class) body.class = draft.class
   if (draft.level) body.level = Number(draft.level)
   if (draft.play_days.length) body.play_days = draft.play_days
@@ -122,6 +144,7 @@ export function toUpdateRequest(draft: Draft): CharacterChanges {
     name: draft.name.trim(),
     seal_wax: seal.wax,
     seal_form: seal.form,
+    seal_emblem: seal.emblem,
     gender: draft.gender,
     class: draft.class || null,
     level: draft.level ? Number(draft.level) : null,
@@ -148,6 +171,7 @@ export function fromCharacter(c: Character): Draft {
     play_periods: c.play_periods,
     seal_wax: c.seal_wax ?? '',
     seal_form: c.seal_form ?? '',
+    seal_emblem: c.seal_emblem ?? '',
     hook: text(c.hook),
     appearance: text(c.appearance),
     personality: text(c.personality),
@@ -227,14 +251,15 @@ export function formParts({ draft, set, errors, servers, server, mode, namesakes
     ),
     seal: (
       <div className={styles.sealPicker}>
-        <Seal character={{ name: draft.name.trim(), seal_wax: seal.wax, seal_form: seal.form }} size="xl" />
+        <Seal character={{ name: draft.name.trim(), seal_wax: seal.wax, seal_form: seal.form, seal_emblem: seal.emblem }} size="xl" />
         <div className={styles.stack}>
           <Chips legend="La cire" options={WAX_OPTIONS} value={seal.wax} onChange={(v) => v && set('seal_wax', v)} />
           <Chips legend="La forme" options={FORM_OPTIONS} value={seal.form} onChange={(v) => v && set('seal_form', v)} />
+          <Menu<SealEmblem | ''> label="Gravé dans la cire" value={draft.seal_emblem} options={emblemOptions(draft.class)} onChange={(v) => set('seal_emblem', v)} />
           <p className={styles.hint}>Il signe ses histoires et le représente partout. Le bord de la cire vient de son nom : aucun autre n'a le même.</p>
           {namesakes?.seal && (
             <p className={fieldStyles.warning} role="status">
-              {namesakes.seal} porte déjà ce sceau sur ce serveur : même cire, même forme, même initiale. C’est permis, mais une autre cire ou une autre forme te distinguerait mieux.
+              {namesakes.seal} porte déjà ce sceau sur ce serveur : même cire, même forme, même motif. C’est permis, mais une autre cire ou une autre forme te distinguerait mieux.
             </p>
           )}
         </div>
@@ -267,8 +292,9 @@ export function formParts({ draft, set, errors, servers, server, mode, namesakes
 /** Les parties d'une fiche, à la création comme à la modification. */
 export const FORM_GROUPS: { title: string; fields: FormPart[] }[] = [
   { title: 'Qui est-ce ?', fields: ['name', 'server_id', 'gender'] },
-  { title: 'Son sceau', fields: ['seal'] },
   { title: 'En jeu', fields: ['class', 'level', 'ingame_name', 'play_days', 'play_periods'] },
+  // Après la classe : son emblème se propose en premier.
+  { title: 'Son sceau', fields: ['seal'] },
   { title: 'Son histoire', fields: [...STORY_FIELDS] },
   { title: 'Hors RP', fields: ['ooc_note'] },
 ]
