@@ -17,18 +17,14 @@ from sqlalchemy import (
 )
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
-from backend.db import Base
+from backend.db import Base, sql_list
 
 TOPICS = ("question", "problem", "bug")
 
 
 class Conversation(Base):
     __tablename__ = "conversations"
-    __table_args__ = (
-        CheckConstraint(
-            "topic IN (" + ", ".join(f"'{t}'" for t in TOPICS) + ")", name="topic"
-        ),
-    )
+    __table_args__ = (CheckConstraint(f"topic IN ({sql_list(TOPICS)})", name="topic"),)
 
     id: Mapped[int] = mapped_column(primary_key=True)
     user_id: Mapped[int] = mapped_column(
