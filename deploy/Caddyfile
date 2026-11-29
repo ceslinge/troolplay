@@ -1,3 +1,9 @@
+# www. renvoie vers le domaine nu, en gardant le reste de l'adresse : une seule adresse
+# pour le site, ses cookies et ses liens. Caddy obtient aussi le certificat de www.
+www.{$SITE_DOMAIN} {
+	redir https://{$SITE_DOMAIN}{uri} permanent
+}
+
 # SITE_DOMAIN : le nom de domaine du site. Caddy obtient et renouvelle seul le certificat HTTPS.
 {$SITE_DOMAIN} {
 	encode zstd gzip

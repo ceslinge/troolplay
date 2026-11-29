@@ -8,7 +8,7 @@ Au démarrage, l'API met la base à jour (`alembic upgrade head`) et ajoute les 
 
 Un VPS sous Debian, avec une adresse IP publique. Les commandes sont à lancer sur le serveur, sauf mention contraire.
 
-1. **Le nom de domaine** : chez le registraire, un enregistrement `A` (et `AAAA` si le serveur a une IPv6) qui pointe le domaine vers l'IP du serveur.
+1. **Le nom de domaine** : chez le registraire, un enregistrement `A` (et `AAAA` si le serveur a une IPv6) qui pointe le domaine vers l'IP du serveur, pour le domaine (`@` chez OVH) **et pour `www`** : Caddy renvoie `www.` vers le domaine nu. Ne pas toucher aux enregistrements `MX` et `TXT`, ceux de la boîte mail.
 
 2. **Se connecter par clé.** Depuis ton ordinateur, si tu n'as pas encore de clé : `ssh-keygen -t ed25519`. Ajoute la clé publique (`~/.ssh/id_ed25519.pub`) à la création du VPS, ou ensuite avec `ssh-copy-id root@<ip>`.
 
