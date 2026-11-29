@@ -15,6 +15,7 @@ from sqlalchemy.orm import Session
 
 from backend.accounts import emails
 from backend.accounts.models import LoginFailure, ThrottleEvent, User
+from backend.accounts.retention import forget_old_traces
 from backend.accounts.roles import capabilities
 from backend.accounts.schemas import (
     AccountDeletionIn,
@@ -65,6 +66,7 @@ def find_user(session: Session, email: str) -> User | None:
 def log_in(
     credentials: LoginIn, request: Request, response: Response, session: SessionDep
 ) -> None:
+    forget_old_traces(session)
     email = credentials.email.lower()
     ip = client_ip(request)
     since = datetime.now(UTC) - FAILURE_WINDOW
