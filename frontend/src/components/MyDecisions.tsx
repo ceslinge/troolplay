@@ -6,6 +6,7 @@ import { DURATION_LABELS, OUTCOME_LABELS } from '../lib/moderation'
 import AccountSection from './AccountSection'
 import MessageForm from './MessageForm'
 import Notice from './Notice'
+import Seal from './Seal'
 import styles from './MyDecisions.module.css'
 
 const CONTEST_MAX = 2000
@@ -71,6 +72,7 @@ function Decision({ decision }: { decision: MyDecision }) {
   return (
     <li className={styles.decision}>
       <p className={styles.what}>
+        <Seal team />
         <strong>{link && decision.target_name ? <Link to={link}>{title(decision)}</Link> : title(decision)}</strong>
         <span className={styles.date}>le {longDate(decision.created_at)}</span>
       </p>

@@ -50,7 +50,8 @@ function Reading({ story }: { story: Story }) {
       <Sheet as="article" seed={`histoire-${story.id}`} contentClassName={styles.sheet}>
         <header className={styles.header}>
           {(!story.published || story.hidden) && (
-            <p className={styles.state}>
+            <p className={`${styles.state} ${story.hidden ? 'sealed' : ''}`}>
+              {story.hidden && <Seal team />}
               {story.hidden ? 'Masquée par la modération : toi seul la vois.' : 'Brouillon : toi seul le vois.'}
             </p>
           )}

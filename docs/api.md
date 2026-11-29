@@ -42,7 +42,7 @@ Aucune réponse ne contient de `user_id`, ni rien qui permette de relier deux pe
   "level": 142,
   "avatar": null,
   "seal_wax": "sang",
-  "seal_form": "navette",
+  "seal_form": "losange",
   "seal_emblem": "cra",
   "hook": "Si c'est pour l'arc, il n'est pas à vendre.",
   "appearance": "Grande, cape de voyage râpée…",
@@ -81,7 +81,7 @@ Le propriétaire, les modérateurs et les admins reçoivent en plus :
   "level": 142,
   "avatar": null,
   "seal_wax": "sang",
-  "seal_form": "navette",
+  "seal_form": "losange",
   "seal_emblem": "cra",
   "hook": "Si c'est pour l'arc, il n'est pas à vendre.",
   "play_days": [1, 3, 5],
@@ -103,7 +103,7 @@ Seuls `name` et `server_id` sont obligatoires à la création. Tout le reste peu
 | `class` | `null` ou une classe du jeu : `feca`, `osamodas`, `enutrof`, `sram`, `xelor`, `ecaflip`, `eniripsa`, `iop`, `cra`, `sadida`, `sacrieur`, `pandawa`, `roublard`, `zobal`, `steamer`, `eliotrope`, `huppermage`, `ouginak`, `forgelance`, `bellaphone`, si elle existe dans le jeu du serveur. Retro n'a que les douze premières, Touch n'a ni `eliotrope`, ni `huppermage`, ni `ouginak`, ni `forgelance`. Vide, elle reste un mystère |
 | `level` | `null` ou un entier à partir de 1 |
 | `seal_wax` | `null` ou une cire : `sang`, `mousse`, `nuit`, `prune`, `miel`, `ardoise`, `rouille`, `lagon`, `or`, `grenat`, `jade`, `encre`. Vide, elle est tirée du nom |
-| `seal_form` | `null` ou une forme : `ronde`, `navette`, `ecu`. Vide, elle est tirée du nom |
+| `seal_form` | `null` ou une forme : `ronde`, `losange`, `ecu`. Vide, elle est tirée du nom |
 | `seal_emblem` | `null` ou un emblème gravé dans le sceau : une classe (mêmes identifiants que `class`), `amakna`, `bonta`, `brakmar`, `sufokia`, `kama`, `dofus`, `eau`, `feu`, `air`, `terre`, `trool`, `tofu`, `arakne` ou `dragoeuf`. Vide, le sceau porte l'initiale du nom |
 | `avatar` | réservé aux futurs portraits (#177) ; toujours `null` pour l'instant |
 | `hook` | 200 caractères au plus |

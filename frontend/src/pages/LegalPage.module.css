@@ -60,3 +60,11 @@
   text-align: left;
   vertical-align: top;
 }
+
+/* Le sceau de l'équipe, au bas de ses textes (#171). */
+.signature {
+  justify-content: flex-end;
+  margin: 1.5rem 0 0;
+  font-family: var(--titre);
+  font-style: italic;
+}

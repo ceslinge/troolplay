@@ -35,7 +35,7 @@ class SealWax(StrEnum):
 
 class SealForm(StrEnum):
     RONDE = "ronde"
-    NAVETTE = "navette"
+    LOSANGE = "losange"
     ECU = "ecu"
 
 
