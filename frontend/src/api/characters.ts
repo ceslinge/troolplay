@@ -1,6 +1,6 @@
 import { apiFetch } from './client'
 import type { Server } from './servers'
-import type { SealForm, SealWax } from '../lib/seal'
+import type { SealChoice, SealForm, SealWax } from '../lib/seal'
 
 export type Hangout = {
   id: number
@@ -205,10 +205,11 @@ export const unignoreCharacter = (id: number) => apiFetch<void>(`/me/ignored/${i
 export const fetchIgnored = () => apiFetch<{ items: CharacterSummary[] }>('/me/ignored').then((r) => r.items)
 
 /** Ces noms sont-ils déjà portés sur ce serveur (#122) ? Oui ou non, jamais quelle fiche. */
-export type Namesakes = { name: boolean; ingame_name: boolean }
+/** Les noms déjà portés (oui ou non), et la fiche qui porte déjà ce sceau (#170). */
+export type Namesakes = { name: boolean; ingame_name: boolean; seal: string | null }
 
-export function fetchNamesakes(serverId: number, name: string, ingameName: string, but?: number) {
-  const params = new URLSearchParams({ server_id: String(serverId) })
+export function fetchNamesakes(serverId: number, name: string, ingameName: string, seal: SealChoice, but?: number) {
+  const params = new URLSearchParams({ server_id: String(serverId), seal_wax: seal.wax, seal_form: seal.form })
   if (name.trim()) params.set('name', name.trim())
   if (ingameName.trim()) params.set('ingame_name', ingameName.trim())
   if (but) params.set('but', String(but))

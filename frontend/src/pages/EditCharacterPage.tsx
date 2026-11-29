@@ -11,7 +11,7 @@ import HangoutsEditor, { type HangoutDraft } from '../components/HangoutsEditor'
 import Notice from '../components/Notice'
 import Sheet from '../components/Sheet'
 import { focusFirstError, useToast } from '../lib/toast'
-import { type Draft, formParts, fromCharacter, toUpdateRequest, withChange, FORM_GROUPS } from './characterForm'
+import { type Draft, formParts, fromCharacter, sealOfDraft, toUpdateRequest, withChange, FORM_GROUPS } from './characterForm'
 import PageTitle from '../components/PageTitle'
 import styles from './CreateCharacterPage.module.css'
 import { useNamesakes } from '../lib/useNamesakes'
@@ -109,7 +109,7 @@ function EditForm({ character }: { character: Character }) {
   // On peut déménager, mais seulement vers un serveur ouvert du même jeu (décision 29).
   const sameGame = usable.filter((s) => s.game === character.server?.game)
   // Sa propre fiche ne compte pas : on l'écarte de la recherche.
-  const namesakes = useNamesakes(draft.server_id, draft.name, draft.ingame_name, character.id)
+  const namesakes = useNamesakes(draft.server_id, draft.name, draft.ingame_name, sealOfDraft(draft), character.id)
   const parts = formParts({ draft, set, errors, servers: sameGame, server, mode: 'free', namesakes })
   const groups = FORM_GROUPS
 

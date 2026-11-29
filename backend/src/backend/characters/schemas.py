@@ -192,7 +192,11 @@ class HangoutIn(BaseModel):
 
 
 class Namesakes(BaseModel):
-    """Ces noms sont-ils déjà portés sur le serveur ? Oui ou non, rien de plus (#122)."""
+    """Ces noms sont-ils déjà portés sur le serveur ? Oui ou non, rien de plus (#122).
+
+    Et ce sceau ? Le nom de la fiche qui le porte déjà, ou null (#170).
+    """
 
     name: bool
     ingame_name: bool
+    seal: str | None

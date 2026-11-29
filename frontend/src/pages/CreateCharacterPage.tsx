@@ -22,6 +22,7 @@ import {
   loadDraft,
   type Mode,
   saveDraft,
+  sealOfDraft,
   toCreateRequest,
   withChange,
   FORM_GROUPS,
@@ -91,7 +92,7 @@ function CreateCharacterPage() {
   const errors = create.error instanceof ApiError ? create.error.fields : {}
 
   // Avant les retours anticipés : un hook s'appelle à chaque rendu (#122).
-  const namesakes = useNamesakes(draft.server_id, draft.name, draft.ingame_name)
+  const namesakes = useNamesakes(draft.server_id, draft.name, draft.ingame_name, sealOfDraft(draft))
 
   if (me.isError || servers.isError) {
     return <Unreachable />

@@ -49,8 +49,10 @@ export type SealOwner = { name: string; seal_wax: SealWax | null; seal_form: Sea
 const WAX_KEYS = Object.keys(WAXES) as SealWax[]
 const FORM_KEYS = Object.keys(FORMS) as SealForm[]
 
+export type SealChoice = { wax: SealWax; form: SealForm }
+
 /** La cire et la forme choisies, ou, à défaut, tirées du nom : chacun a un sceau à lui sans rien choisir. */
-export function sealOf(owner: SealOwner): { wax: SealWax; form: SealForm } {
+export function sealOf(owner: SealOwner): SealChoice {
   const hash = hashString(owner.name)
   return {
     wax: owner.seal_wax ?? WAX_KEYS[hash % WAX_KEYS.length],

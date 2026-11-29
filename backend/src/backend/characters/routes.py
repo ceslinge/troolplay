@@ -11,7 +11,7 @@ from backend.accounts.sessions import CurrentUser, OptionalUser
 from backend.accounts.throttle import throttle
 from backend.characters.classes import is_available
 from backend.characters.models import Character, CharacterHangout
-from backend.characters.namesakes import flag_ingame_twin, namesake
+from backend.characters.namesakes import flag_ingame_twin, namesake, seal_twin
 from backend.characters.schemas import (
     CharacterCreate,
     CharacterList,
@@ -27,6 +27,7 @@ from backend.characters.schemas import (
     Namesakes,
     Period,
 )
+from backend.characters.seals import SealForm, SealWax
 from backend.db import SessionDep
 from backend.errors import field_error
 from backend.ignores.filters import not_ignored
@@ -169,12 +170,15 @@ def check_namesakes(
     server_id: int,
     name: Annotated[str | None, Query(max_length=40)] = None,
     ingame_name: Annotated[str | None, Query(max_length=40)] = None,
+    seal_wax: SealWax | None = None,
+    seal_form: SealForm | None = None,
     but: int | None = None,
 ) -> Namesakes:
     """Pendant la saisie : ces noms sont-ils déjà portés sur ce serveur (#122) ?
 
-    Ouvert aux visiteurs, qui remplissent une fiche avant de s'inscrire. Ne dit que oui
-    ou non : jamais quelle fiche, ni à qui elle est.
+    Ouvert aux visiteurs, qui remplissent une fiche avant de s'inscrire. Pour les noms,
+    ne dit que oui ou non : jamais quelle fiche, ni à qui elle est. Pour le sceau, nomme
+    la fiche visible qui le porte déjà (#170) : rien que de public.
     """
     return Namesakes(
         name=namesake(session, server_id, Character.name, name, but) is not None,
@@ -182,6 +186,7 @@ def check_namesakes(
             session, server_id, Character.ingame_name, ingame_name, but
         )
         is not None,
+        seal=seal_twin(session, server_id, name, seal_wax, seal_form, but),
     )
 
 

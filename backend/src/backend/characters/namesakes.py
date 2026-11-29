@@ -6,6 +6,10 @@ ou une usurpation. On ne bloque pas (le premier arrivé gagnerait, usurpateur co
 l'équipe reçoit un dossier, et tranche en jeu (charte de modération).
 
 On compare sans majuscules ni accents. Rien ne dit à qui appartient l'autre fiche.
+
+Le sceau, lui, n'a rien à vérifier en jeu : on le dit seulement, pour que chacun garde un
+sceau reconnaissable (#170). Là, on peut nommer l'autre fiche : son nom et son sceau sont
+déjà publics, et une fiche masquée n'est jamais citée.
 """
 
 from sqlalchemy import ColumnElement, func, select
@@ -13,6 +17,7 @@ from sqlalchemy.orm import Session
 
 from backend.characters.models import Character
 from backend.characters.schemas import CharacterOut
+from backend.characters.seals import SealForm, SealWax
 from backend.moderation.models import Report
 
 
@@ -37,6 +42,37 @@ def namesake(
             Character.is_npc.is_(False),
             Character.id != (but or 0),
             same(column, value),
+        )
+        .order_by(Character.id)
+        .limit(1)
+    ).first()
+
+
+def seal_twin(
+    session: Session,
+    server_id: int,
+    name: str | None,
+    wax: SealWax | None,
+    form: SealForm | None,
+    but: int | None = None,
+) -> str | None:
+    """Le nom d'une autre fiche du serveur au même sceau, ou None.
+
+    Même cire, même forme, même initiale : seul le bord de la cire, tiré du nom, les
+    distinguerait, et il ne se voit pas en petit.
+    """
+    if not name or not name.strip() or wax is None or form is None:
+        return None
+    return session.scalars(
+        select(Character.name)
+        .where(
+            Character.server_id == server_id,
+            Character.is_npc.is_(False),
+            Character.hidden_at.is_(None),
+            Character.id != (but or 0),
+            Character.seal_wax == wax,
+            Character.seal_form == form,
+            func.left(Character.name, 1) == name.strip()[0],
         )
         .order_by(Character.id)
         .limit(1)

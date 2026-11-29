@@ -1,5 +1,8 @@
 """Deux fiches, un même nom (#122) : on prévient, on ne bloque pas, l'équipe tranche."""
 
+from datetime import UTC, datetime
+
+import pytest
 from fastapi.testclient import TestClient
 from sqlalchemy import select
 from sqlalchemy.orm import Session
@@ -38,7 +41,7 @@ def test_names_are_compared_without_case_or_accents(
 
     found = check(stranger, server, name="MAELIS", ingame_name="maelis-sombrefeu")
 
-    assert found == {"name": True, "ingame_name": True}
+    assert found == {"name": True, "ingame_name": True, "seal": None}
 
 
 def test_another_server_another_world(
@@ -52,6 +55,7 @@ def test_another_server_another_world(
     assert check(stranger, other, name="Maëlis", ingame_name="Maelis-Sombrefeu") == {
         "name": False,
         "ingame_name": False,
+        "seal": None,
     }
 
 
@@ -62,7 +66,7 @@ def test_ones_own_sheet_is_not_a_namesake(me: TestClient, server: GameServer) ->
         me, server, name="Maëlis", ingame_name="Maelis-Sombrefeu", but=mine["id"]
     )
 
-    assert found == {"name": False, "ingame_name": False}
+    assert found == {"name": False, "ingame_name": False, "seal": None}
 
 
 def test_visitors_filling_a_sheet_are_warned_too(
@@ -138,3 +142,59 @@ def test_an_npc_has_no_ingame_twin(
     session.flush()
 
     assert check(stranger, server, ingame_name="Gardien")["ingame_name"] is False
+
+
+# Le sceau (#170) : même cire, même forme, même initiale.
+KERUBIM = {"name": "Kerubim", "seal_wax": "jade", "seal_form": "ecu"}
+
+
+def test_a_twin_seal_names_the_sheet_that_wears_it(
+    me: TestClient, stranger: TestClient, server: GameServer
+) -> None:
+    create(me, server, **KERUBIM)
+
+    found = check(stranger, server, name="Kalista", seal_wax="jade", seal_form="ecu")
+
+    assert found["seal"] == "Kerubim"
+
+
+@pytest.mark.parametrize(
+    "seal",
+    [
+        {"name": "Mirelle", "seal_wax": "jade", "seal_form": "ecu"},
+        {"name": "Kalista", "seal_wax": "sang", "seal_form": "ecu"},
+        {"name": "Kalista", "seal_wax": "jade", "seal_form": "ronde"},
+        {"name": "Kalista"},
+    ],
+)
+def test_another_initial_wax_or_form_is_another_seal(
+    me: TestClient, stranger: TestClient, server: GameServer, seal: dict
+) -> None:
+    create(me, server, **KERUBIM)
+
+    assert check(stranger, server, **seal)["seal"] is None
+
+
+def test_ones_own_seal_is_not_a_twin(me: TestClient, server: GameServer) -> None:
+    mine = create(me, server, **KERUBIM)
+
+    assert check(me, server, **KERUBIM, but=mine["id"])["seal"] is None
+
+
+def test_a_hidden_sheet_is_never_named(
+    session: Session, me: TestClient, stranger: TestClient, server: GameServer
+) -> None:
+    twin = create(me, server, **KERUBIM)
+    session.get_one(Character, twin["id"]).hidden_at = datetime.now(UTC)
+    session.flush()
+
+    assert check(stranger, server, **KERUBIM)["seal"] is None
+
+
+def test_an_unknown_wax_is_refused(stranger: TestClient, server: GameServer) -> None:
+    response = stranger.get(
+        "/characters/namesakes",
+        params={"server_id": server.id, "name": "Kalista", "seal_wax": "turquoise"},
+    )
+
+    assert response.status_code == 422
