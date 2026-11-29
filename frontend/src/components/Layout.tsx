@@ -76,11 +76,12 @@ function Layout() {
       </header>
       <div className={styles.body}>
         {!suspended && <CharacterRail />}
-        <div id="contenu" className={styles.main} tabIndex={-1}>
-          {suspended && !legal ? <SuspendedPage until={suspended.suspended_until} /> : <Outlet />}
-        </div>
-      </div>
-      <footer className={styles.footer}>
+        {/* Le pied de page vit dans la colonne de la page : la barre descend jusqu'en bas, sans trou. */}
+        <div className={styles.column}>
+          <div id="contenu" className={styles.main} tabIndex={-1}>
+            {suspended && !legal ? <SuspendedPage until={suspended.suspended_until} /> : <Outlet />}
+          </div>
+          <footer className={styles.footer}>
         <nav className={styles.inner} aria-label="Pied de page">
           <p className={styles.fan}>Un projet de fan, sans lien avec Ankama.</p>
           <ul className={styles.footerLinks}>
@@ -93,7 +94,9 @@ function Layout() {
             ))}
           </ul>
         </nav>
-      </footer>
+          </footer>
+        </div>
+      </div>
     </div>
   )
 }

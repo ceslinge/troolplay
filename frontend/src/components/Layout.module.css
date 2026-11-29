@@ -61,12 +61,19 @@
 .body {
   flex: 1;
   display: flex;
-  align-items: flex-start;
 }
 
-.main {
+.column {
   flex: 1;
   min-width: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+/* L'air sous la page est dans la colonne, à côté de la barre : pas de trou sous elle. */
+.main {
+  flex: 1;
+  padding-bottom: 3rem;
 }
 
 /* Sur téléphone, la barre passe en rangée au-dessus de la page. */
@@ -100,7 +107,6 @@
 
 /* Sur le bois sombre, le contour par défaut du navigateur se voit mal : un contour laiton. */
 .footer {
-  margin-top: 3rem;
   background: var(--bois);
   color: #eadfcf;
   font-size: 0.875rem;
