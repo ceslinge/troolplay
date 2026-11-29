@@ -18,6 +18,8 @@ Le responsable des données est l'éditeur du site, joignable à contact@troolpl
 | Les personnages que tu ignores | les retirer de tes listes ; personne d'autre ne le sait | tant que ton compte existe, ou jusqu'à ce que tu ne les ignores plus |
 | Les signalements | permettre la modération | jusqu'à leur traitement. La copie du contenu signalé est alors effacée |
 | Ton adresse IP, dans les journaux du serveur | protéger le site contre les abus | 30 jours |
+| Ta session de connexion (une empreinte du cookie, la date de ta dernière visite) | te garder connecté | 30 jours après ta dernière visite, puis effacée |
+| Les connexions ratées (l'adresse tapée, l'adresse IP) et les actions limitées (inscription, « mot de passe oublié »…) | empêcher qu'on devine un mot de passe, ou qu'on abuse d'un formulaire | 30 jours |
 | Les décisions de la modération qui te concernent (masquage, suspension), avec leur raison | garder la trace, et pouvoir relire une contestation | sans ton adresse email ; le lien avec toi disparaît avec ton compte |
 | Tes demandes à l'équipe (« Écrire à l'équipe ») et ses réponses | te répondre | jusqu'à un an après leur clôture, ou ta suppression de compte si elle vient avant |
 | Tes contestations, et la réponse de l'équipe | relire la décision, et en garder la trace | avec la décision qu'elles visent ; le lien avec toi disparaît avec ton compte |

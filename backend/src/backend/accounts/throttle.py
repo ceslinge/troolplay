@@ -7,12 +7,14 @@ from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
 from backend.accounts.models import ThrottleEvent
+from backend.accounts.retention import forget_old_traces
 
 
 def throttle(
     session: Session, action: str, key: str, limit: int, window: timedelta
 ) -> None:
     """Compte l'action, ou refuse si la limite est atteinte sur la période."""
+    forget_old_traces(session)
     since = datetime.now(UTC) - window
     count = session.scalar(
         select(func.count()).where(
