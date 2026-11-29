@@ -1,7 +1,5 @@
 # Charte de modération
 
-> Brouillon. Les passages entre crochets restent à compléter avant la mise en ligne.
-
 Cette page dit comment l'équipe de tRoolPlay décide, pour que chacun sache à quoi s'attendre. Elle engage les modérateurs autant que les joueurs.
 
 ## Ce que fait l'équipe
@@ -61,4 +59,4 @@ Un seul message par décision : prends le temps de tout dire. Si possible, un au
 
 Cette charte peut évoluer avec la communauté. Si elle change sur un point important, on le signale sur le site.
 
-Dernière mise à jour : [DATE].
+Dernière mise à jour : 29 novembre 2026.

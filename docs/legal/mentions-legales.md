@@ -1,7 +1,5 @@
 # Mentions légales
 
-> Brouillon. Les passages entre crochets restent à compléter avant la mise en ligne.
-
 ## Le site
 
 tRoolPlay est un projet de fan, personnel, non officiel et non commercial. Il n'a aucun lien avec Ankama.

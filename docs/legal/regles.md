@@ -1,7 +1,5 @@
 # Règles d'usage
 
-> Brouillon. Les passages entre crochets restent à compléter avant la mise en ligne.
-
 tRoolPlay est fait pour les rôlistes de Dofus : présenter ses personnages, raconter leurs histoires et savoir où se croiser en jeu. Ces règles tiennent en une idée : on joue ensemble, alors on se respecte.
 
 ## Ton compte
@@ -57,4 +55,4 @@ Ce site est un projet de fan, sans lien avec Ankama. Dofus et son univers appart
 
 Ces règles peuvent évoluer avec la communauté. Si elles changent sur un point important, on le signale sur le site.
 
-Dernière mise à jour : [DATE].
+Dernière mise à jour : 29 novembre 2026.
