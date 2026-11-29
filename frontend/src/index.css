@@ -120,6 +120,18 @@ a:hover {
   font-weight: 600;
 }
 
+/* Les boutons d'un long formulaire, collés au bas de l'écran tant qu'il reste quelque chose
+   à enregistrer : on n'a pas à redescendre les chercher. */
+.save-bar {
+  position: sticky;
+  bottom: 0;
+  z-index: 5;
+  padding: 0.75rem 1rem;
+  background: var(--papier);
+  border-radius: 4px 4px 0 0;
+  box-shadow: 0 -4px 14px rgba(40, 25, 10, 0.28);
+}
+
 /* Une note discrète sous un titre ou un bouton : grise, un peu plus petite. */
 .hint {
   margin: 0;
