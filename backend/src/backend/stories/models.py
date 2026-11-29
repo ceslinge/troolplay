@@ -13,7 +13,7 @@ from sqlalchemy.dialects.postgresql import ARRAY
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 from backend.characters.models import Character
-from backend.db import Base, Timestamps
+from backend.db import Base, Timestamps, sql_list
 
 # Ce qui attend le lecteur : il choisit avant de lire (docs/api.md, « Les histoires »).
 CONTENT_WARNINGS = (
@@ -26,7 +26,6 @@ CONTENT_WARNINGS = (
     "addiction",
     "phobia",
 )
-_WARNINGS_SQL = ", ".join(f"'{w}'" for w in CONTENT_WARNINGS)
 
 
 class Story(Timestamps, Base):
@@ -39,7 +38,7 @@ class Story(Timestamps, Base):
     __table_args__ = (
         CheckConstraint("char_length(title) >= 1", name="title_length"),
         CheckConstraint(
-            f"content_warnings <@ ARRAY[{_WARNINGS_SQL}]::varchar[]",
+            f"content_warnings <@ ARRAY[{sql_list(CONTENT_WARNINGS)}]::varchar[]",
             name="content_warnings",
         ),
         # Les listes de la communauté : publiées, les plus récentes d'abord.

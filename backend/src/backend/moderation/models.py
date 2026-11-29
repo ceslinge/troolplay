@@ -14,7 +14,7 @@ from sqlalchemy import (
 from sqlalchemy.dialects.postgresql import JSONB
 from sqlalchemy.orm import Mapped, mapped_column
 
-from backend.db import Base
+from backend.db import Base, sql_list
 
 # Les motifs suivent la charte de modération (docs/legal/moderation.md).
 REASONS = (
@@ -28,7 +28,6 @@ REASONS = (
     "illegal",
     "other",
 )
-_REASONS_SQL = ", ".join(f"'{r}'" for r in REASONS)
 
 
 class Report(Base):
@@ -44,7 +43,7 @@ class Report(Base):
         CheckConstraint(
             "target_character_id IS NULL OR target_story_id IS NULL", name="one_target"
         ),
-        CheckConstraint(f"reason IN ({_REASONS_SQL})", name="reason"),
+        CheckConstraint(f"reason IN ({sql_list(REASONS)})", name="reason"),
         CheckConstraint(
             "decision IS NULL OR decision IN ('founded', 'no_action', 'abusive')",
             name="decision",
@@ -112,9 +111,7 @@ class ModerationAction(Base):
 
     __tablename__ = "moderation_actions"
     __table_args__ = (
-        CheckConstraint(
-            "action IN (" + ", ".join(f"'{a}'" for a in ACTIONS) + ")", name="action"
-        ),
+        CheckConstraint(f"action IN ({sql_list(ACTIONS)})", name="action"),
     )
 
     id: Mapped[int] = mapped_column(primary_key=True)
@@ -152,9 +149,7 @@ class Contest(Base):
     __tablename__ = "contests"
     __table_args__ = (
         CheckConstraint(
-            "outcome IS NULL OR outcome IN ("
-            + ", ".join(f"'{o}'" for o in OUTCOMES)
-            + ")",
+            f"outcome IS NULL OR outcome IN ({sql_list(OUTCOMES)})",
             name="outcome",
         ),
     )

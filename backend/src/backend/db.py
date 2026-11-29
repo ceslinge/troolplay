@@ -1,4 +1,4 @@
-from collections.abc import Iterator
+from collections.abc import Iterable, Iterator
 from datetime import datetime
 from typing import Annotated
 
@@ -15,6 +15,11 @@ NAMING_CONVENTION = {
     "fk": "fk_%(table_name)s_%(column_0_name)s_%(referred_table_name)s",
     "pk": "pk_%(table_name)s",
 }
+
+
+def sql_list(values: Iterable[str]) -> str:
+    """Une liste de valeurs fixes, pour une contrainte : « 'a', 'b' » (jamais une saisie)."""
+    return ", ".join(f"'{v}'" for v in values)
 
 
 class Base(DeclarativeBase):
