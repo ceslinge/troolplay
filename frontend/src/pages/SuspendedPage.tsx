@@ -3,6 +3,7 @@ import Button from '../components/Button'
 import MyData from '../components/MyData'
 import MyDecisions from '../components/MyDecisions'
 import PageTitle from '../components/PageTitle'
+import Seal from '../components/Seal'
 import Sheet from '../components/Sheet'
 import { useLogOut } from '../lib/useLeave'
 import styles from './AuthPages.module.css'
@@ -22,7 +23,10 @@ function SuspendedPage({ until }: { until: string | null }) {
       <PageTitle>Compte suspendu</PageTitle>
       <Sheet seed="compte-suspendu" as="section">
         <div className={styles.form}>
-          <h1 className={styles.title}>Ton compte est suspendu {end}</h1>
+          <div className="sealed">
+            <Seal team size="lg" />
+            <h1 className={styles.title}>Ton compte est suspendu {end}</h1>
+          </div>
           <p className={styles.lead}>
             En attendant, le site t'est fermé. Tu peux lire la décision ci-dessous et la contester une fois : un membre de
             l'équipe relira et te répondra par mail. Les règles qui s'appliquent sont dans la{' '}

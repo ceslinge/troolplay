@@ -1,4 +1,5 @@
 import type { SupportMessage } from '../api/support'
+import Seal from './Seal'
 import styles from './ConversationThread.module.css'
 
 type Props = {
@@ -15,7 +16,8 @@ function ConversationThread({ messages, team }: Props) {
     <ol className={styles.thread}>
       {messages.map((m) => (
         <li key={m.id} className={m.from_team ? styles.team : styles.member}>
-          <p className={styles.meta}>
+          <p className={`${styles.meta} ${m.from_team ? 'sealed' : ''}`}>
+            {m.from_team && <Seal team />}
             {m.from_team
               ? team
                 ? `L'équipe (compte n°${m.author_id ?? '?'})`

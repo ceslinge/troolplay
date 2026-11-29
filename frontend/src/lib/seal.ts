@@ -21,7 +21,7 @@ export type SealWax =
   | 'jade'
   | 'encre'
 
-export type SealForm = 'ronde' | 'navette' | 'ecu'
+export type SealForm = 'ronde' | 'losange' | 'ecu'
 
 export const WAXES: Record<SealWax, { label: string; color: string }> = {
   sang: { label: 'Sang', color: '#7d2a20' },
@@ -40,7 +40,7 @@ export const WAXES: Record<SealWax, { label: string; color: string }> = {
 
 export const FORMS: Record<SealForm, { label: string }> = {
   ronde: { label: 'Ronde' },
-  navette: { label: 'En navette' },
+  losange: { label: 'En losange' },
   ecu: { label: 'En écu' },
 }
 
@@ -164,13 +164,20 @@ export function coulee(name: string, r: number): string {
 /** Le contour de la matrice pressée dans la cire, de demi-hauteur s autour de (0, 0). */
 export function matrix(form: SealForm, s: number): string {
   if (form === 'ronde') return `M0,${-s}A${s},${s} 0 1 1 0,${s}A${s},${s} 0 1 1 0,${-s}Z`
-  if (form === 'navette') {
-    const [h, w] = [s * 1.08, s * 0.68 * 1.35]
-    return `M0,${-h}C${w},${-h * 0.45} ${w},${h * 0.45} 0,${h}C${-w},${h * 0.45} ${-w},${-h * 0.45} 0,${-h}Z`
+  if (form === 'losange') {
+    const [w, h] = [s * 0.82, s * 1.04]
+    return `M0,${-h}L${w},0L0,${h}L${-w},0Z`
   }
   const [w, h] = [s * 0.72, s * 0.84]
   return `M0,${-h}L${w},${-h}L${w},${-h * 0.05}Q${w},${h * 0.62} 0,${h}Q${-w},${h * 0.62} ${-w},${-h * 0.05}L${-w},${-h}Z`
 }
+
+/**
+ * Le « t » du logo, en IM Fell English (SIL Open Font License), dans une boîte de 100 de côté
+ * centrée sur (49, 51) : le même tracé que frontend/public/favicon.svg. Il signe le sceau de l'équipe (#171).
+ */
+export const TEAM_LETTER =
+  'M39.2 59.1 38.9 53.7 39.2 48.1V46.5Q39.3 46.3 39.4 45.9Q39.5 45.5 39.5 45.2Q39.5 43.7 39 42.1Q38.5 40.4 38.2 38.9Q37.7 38.5 36.7 38.3Q35.7 38.2 34.8 37.9Q33.8 37.7 33.1 37.2Q32.4 36.7 32.4 35.7Q32.4 34.6 33.1 34Q33.9 33.5 34.9 33.1Q35.9 32.7 37 32.3Q38.1 32 38.8 31.4Q39.5 30.8 40.4 29.9Q41.2 29.1 41.6 28.6Q42 27.7 42.8 26.5Q43.5 25.2 44.3 24Q45.2 22.8 46.2 21.9Q47.1 21 48.1 21Q48.7 21 49.1 21.3Q49.5 21.7 49.8 22.2Q50 22.7 50.1 23.3Q50.2 23.9 50.3 24.4V30.6L50.6 31H53.1Q54.4 31 55.5 30.8Q56.7 30.6 57.6 30.4Q58.6 30.2 59.6 30Q60.5 29.8 61.6 29.8Q63.1 29.8 64.1 30.9Q65.1 32 65.1 33.6Q65.1 34.8 64.7 35.6Q64.3 36.4 63.6 36.9Q62.8 37.4 61.8 37.6Q60.8 37.8 59.5 37.8L56 37.5L53.3 37.8L50.8 37.5Q50 37.5 49.4 38.2Q48.8 38.8 48.8 39.4L49.3 43.4Q49.3 44.2 49.1 44.9Q48.8 45.6 48.6 46.3Q48.3 47 48.1 47.8Q47.9 48.5 47.9 49.3V50.3L48.4 56.5Q48.2 56.8 48.2 57.1Q48.1 57.4 48.1 57.9Q48.1 58.3 48.3 58.6Q48.4 58.9 48.4 59.2Q48.5 60.8 48.5 62.3Q48.5 63.6 48.4 64.8Q48.3 66.1 48.1 67.3Q48.1 67.4 48.3 67.6Q48.5 67.8 48.7 68.1Q48.8 68.4 49 68.7Q49.2 69 49.3 69.1Q49.7 69.7 50.2 70Q50.8 70.3 51.3 70.6Q51.9 70.8 52.5 71.1Q53.1 71.4 53.7 71.9H55.7Q57 71.9 58.1 71.6Q59.2 71.4 60.3 71.1Q61.3 70.8 62.3 70.5Q63.3 70.2 64.4 70.2Q65 70.2 65.3 70.9Q65.6 71.5 65.6 72.1Q65.6 72.4 65.6 72.6Q65.6 72.8 65.5 73Q65.4 73.1 65.2 73.3Q65 73.6 64.7 73.9L64 75Q63.8 75.1 63.5 75.5Q63.1 76 62.7 76.5Q62.3 77 61.8 77.4Q61.4 77.9 61.2 78.1Q60.7 78.7 59.6 79.2Q58.5 79.8 57.3 80.2Q56.2 80.6 55.1 80.8Q54 81 53.3 81L46.5 79.6Q45.6 79.3 44.5 78.8Q43.3 78.3 42.3 77.5Q41.2 76.8 40.5 75.9Q39.7 75 39.5 73.9V70.2Q39.2 68.4 38.9 66.8Q38.5 65.2 38.5 63.4Z'
 
 /** Éclaircir (f > 0) ou assombrir (f < 0) une couleur « #rrggbb ». */
 export function shade(hex: string, f: number): string {

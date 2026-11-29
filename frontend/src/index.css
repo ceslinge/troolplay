@@ -132,6 +132,13 @@ a:hover {
   box-shadow: 0 -4px 14px rgba(40, 25, 10, 0.28);
 }
 
+/* Un texte signé d'un sceau, à sa gauche : celui de l'équipe (#171), sur ce qu'elle dit aux membres. */
+.sealed {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
 /* Une note discrète sous un titre ou un bouton : grise, un peu plus petite. */
 .hint {
   margin: 0;

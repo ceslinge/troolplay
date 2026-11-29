@@ -2,6 +2,7 @@ import { marked } from 'marked'
 import type { MouseEvent } from 'react'
 import { useNavigate } from 'react-router'
 import PageTitle from '../components/PageTitle'
+import Seal from '../components/Seal'
 import Sheet from '../components/Sheet'
 import { LEGAL_PAGES, type LegalPageName } from '../lib/legal'
 import styles from './LegalPage.module.css'
@@ -41,6 +42,10 @@ function LegalPage({ name }: { name: LegalPageName }) {
       <Sheet seed={name} as="article" contentClassName={styles.text}>
         {/* Nos propres textes, écrits dans le dépôt : pas de contenu de joueur ici. */}
         <div onClick={follow} dangerouslySetInnerHTML={{ __html: render(name) }} />
+        <p className={`sealed ${styles.signature}`}>
+          <Seal team size="lg" />
+          <span>L'équipe de tRoolPlay</span>
+        </p>
       </Sheet>
     </main>
   )

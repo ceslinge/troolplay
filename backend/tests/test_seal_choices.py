@@ -36,3 +36,14 @@ def test_every_emblem_has_its_image_and_every_image_its_emblem() -> None:
     images = {p.stem for p in (SITE / "public" / "emblemes").glob("*.png")}
 
     assert images == set(EMBLEMS)
+
+
+def test_the_team_seal_wears_the_logo_t() -> None:
+    """Le « t » du sceau de l'équipe est celui du favicon : un même tracé, en deux endroits."""
+    favicon = re.search(
+        r'<path fill="[^"]+" d="([^"]+)"', (SITE / "public" / "favicon.svg").read_text()
+    )
+    seal = re.search(r"TEAM_LETTER =\s+'([^']+)'", FRONTEND.read_text())
+    assert favicon and seal
+
+    assert seal.group(1) == favicon.group(1)
