@@ -254,7 +254,9 @@ Erreurs : 401, 403, 404.
 
 ### Deux fiches, un même nom (#122)
 
-`GET /api/characters/namesakes?server_id=…&name=…&ingame_name=…&but=…`, ouvert aux visiteurs (ils remplissent une fiche avant de s'inscrire) : `{"name": bool, "ingame_name": bool}`. Les noms sont comparés sans majuscules ni accents, sur le serveur donné, PNJ et la fiche `but` exclus. La réponse ne dit jamais quelle fiche, ni à qui elle est.
+`GET /api/characters/namesakes?server_id=…&name=…&ingame_name=…&seal_wax=…&seal_form=…&but=…`, ouvert aux visiteurs (ils remplissent une fiche avant de s'inscrire) : `{"name": bool, "ingame_name": bool, "seal": "Ombrine" | null}`. Les noms sont comparés sans majuscules ni accents, sur le serveur donné, PNJ et la fiche `but` exclus. Pour les noms, la réponse ne dit jamais quelle fiche, ni à qui elle est.
+
+`seal` (#170) nomme une fiche visible du serveur qui porte déjà ce sceau : même cire, même forme, même initiale que `name`. Son nom et son sceau sont déjà publics, et une fiche masquée n'est jamais citée. C'est un avertissement, rien n'est bloqué.
 
 Créer ou modifier une fiche dont le nom en jeu est déjà porté sur le serveur ne bloque rien, mais ouvre un dossier pour l'équipe : un signalement `impersonation` avec `automatic: true`, sans auteur, une seule fois par fiche tant qu'il est en attente.
 

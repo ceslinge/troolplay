@@ -3,6 +3,7 @@ import type { Character, CharacterChanges, CharacterClass, Gender, Namesakes, Ne
 import type { Server } from '../api/servers'
 import Chips, { type ChipOption } from '../components/Chips'
 import Field from '../components/Field'
+import fieldStyles from '../components/Field.module.css'
 import Menu from '../components/Menu'
 import MultiChips from '../components/MultiChips'
 import Seal from '../components/Seal'
@@ -59,7 +60,7 @@ const WAX_OPTIONS: ChipOption<SealWax>[] = Object.entries(WAXES).map(([value, wa
 const FORM_OPTIONS: ChipOption<SealForm>[] = Object.entries(FORMS).map(([value, form]) => ({ value: value as SealForm, label: form.label }))
 
 /** Le sceau tel qu'il sera : choisi, ou tiré du nom en cours de saisie. */
-const sealOfDraft = (draft: Draft) =>
+export const sealOfDraft = (draft: Draft) =>
   sealOf({ name: draft.name.trim(), seal_wax: draft.seal_wax || null, seal_form: draft.seal_form || null })
 
 const GENDERS: ChipOption<Gender>[] = [
@@ -231,6 +232,11 @@ export function formParts({ draft, set, errors, servers, server, mode, namesakes
           <Chips legend="La cire" options={WAX_OPTIONS} value={seal.wax} onChange={(v) => v && set('seal_wax', v)} />
           <Chips legend="La forme" options={FORM_OPTIONS} value={seal.form} onChange={(v) => v && set('seal_form', v)} />
           <p className={styles.hint}>Il signe ses histoires et le représente partout. Le bord de la cire vient de son nom : aucun autre n'a le même.</p>
+          {namesakes?.seal && (
+            <p className={fieldStyles.warning} role="status">
+              {namesakes.seal} porte déjà ce sceau sur ce serveur : même cire, même forme, même initiale. C’est permis, mais une autre cire ou une autre forme te distinguerait mieux.
+            </p>
+          )}
         </div>
       </div>
     ),
