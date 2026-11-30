@@ -19,23 +19,23 @@ export type SealWax =
   | 'or'
   | 'grenat'
   | 'jade'
-  | 'encre'
+  | 'ivoire'
 
 export type SealForm = 'ronde' | 'losange' | 'ecu'
 
 export const WAXES: Record<SealWax, { label: string; color: string }> = {
-  sang: { label: 'Sang', color: '#7d2a20' },
-  mousse: { label: 'Mousse', color: '#3f5a3a' },
-  nuit: { label: 'Nuit', color: '#2f4660' },
-  prune: { label: 'Prune', color: '#5b3a5e' },
-  miel: { label: 'Miel', color: '#7a5a1f' },
-  ardoise: { label: 'Ardoise', color: '#40494f' },
-  rouille: { label: 'Rouille', color: '#6e3b1f' },
-  lagon: { label: 'Lagon', color: '#35505a' },
-  or: { label: 'Or', color: '#a0782a' },
-  grenat: { label: 'Grenat', color: '#8a3b54' },
-  jade: { label: 'Jade', color: '#2a6b66' },
-  encre: { label: 'Encre', color: '#262321' },
+  sang: { label: 'Sang', color: '#b0302a' },
+  mousse: { label: 'Mousse', color: '#557d45' },
+  nuit: { label: 'Nuit', color: '#33609a' },
+  prune: { label: 'Prune', color: '#7d4a86' },
+  miel: { label: 'Miel', color: '#a86f22' },
+  ardoise: { label: 'Ardoise', color: '#5f6e78' },
+  rouille: { label: 'Rouille', color: '#b0582c' },
+  lagon: { label: 'Lagon', color: '#2e7f92' },
+  or: { label: 'Or', color: '#d0a23f' },
+  grenat: { label: 'Grenat', color: '#ab3d66' },
+  jade: { label: 'Jade', color: '#2e9081' },
+  ivoire: { label: 'Ivoire', color: '#e3d7bd' },
 }
 
 export const FORMS: Record<SealForm, { label: string }> = {

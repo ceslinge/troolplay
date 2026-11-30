@@ -7,8 +7,12 @@ type Size = 'sm' | 'md' | 'lg' | 'xl'
 /** La largeur à l'écran, en pixels : les traits fins et le relief en dépendent. Les mêmes que dans Seal.module.css. */
 const PIXELS: Record<Size, number> = { sm: 28, md: 44, lg: 64, xl: 144 }
 
-/** Le sceau de l'équipe (#171) : cire Encre, rond, cerclé de laiton, le « t » du logo rehaussé d'or. Aucun joueur ne peut l'avoir. */
-const TEAM: SealOwner = { name: "L'équipe de tRoolPlay", seal_wax: 'encre', seal_form: 'ronde', seal_emblem: null }
+/**
+ * Le sceau de l'équipe (#171) : rond, cerclé de laiton, le « t » du logo rehaussé d'or, dans une cire noire
+ * qui n'est pas dans la palette des joueurs. Aucun joueur ne peut l'avoir.
+ */
+const TEAM: SealOwner = { name: "L'équipe de tRoolPlay", seal_wax: null, seal_form: 'ronde', seal_emblem: null }
+const TEAM_WAX = '#2b2826'
 
 type Props = { size?: Size } & ({ character: SealOwner; team?: never } | { team: true; character?: never })
 
@@ -21,7 +25,7 @@ function Seal({ character, team, size = 'sm' }: Props) {
   const owner = team ? TEAM : character
   const { wax, form, emblem } = sealOf(owner)
   const edge = useMemo(() => coulee(owner.name, 86), [owner.name])
-  const color = WAXES[wax].color
+  const color = team ? TEAM_WAX : WAXES[wax].color
   const small = size === 'sm' || size === 'md'
   // Une unité vaut moins d'un pixel : traits et relief se comptent en pixels pour rester visibles.
   const unit = 200 / PIXELS[size]
