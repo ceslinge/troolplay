@@ -5,6 +5,7 @@ import { type DirectoryFilters, fetchCharacters, PAGE_SIZE, type Period } from '
 import { fetchPlaces, fetchServers } from '../api/servers'
 import CharacterCard from '../components/CharacterCard'
 import Chips from '../components/Chips'
+import type { IconName } from '../components/Icon'
 import Medallion from '../components/Medallion'
 import Menu from '../components/Menu'
 import PlaceCard from '../components/PlaceCard'
@@ -53,6 +54,12 @@ export function CommunityIndex() {
 }
 
 type Tab = 'lieux' | 'personnages' | 'histoires'
+
+const TABS: { tab: Tab; icon: IconName; label: string }[] = [
+  { tab: 'lieux', icon: 'pin', label: 'Qui traîne ici ?' },
+  { tab: 'personnages', icon: 'eye', label: 'Personnages' },
+  { tab: 'histoires', icon: 'quill', label: 'Histoires' },
+]
 
 function CommunityPage({ tab }: { tab: Tab }) {
   const { serverId = '' } = useParams()
@@ -165,7 +172,11 @@ function CommunityPage({ tab }: { tab: Tab }) {
       <PageTitle>{`Communauté ${ofName(server.name)}`}</PageTitle>
       <div className={styles.top}>
         <Sheet seed={`${server.id}-titre`} contentClassName={styles.title}>
-          <span className={styles.kicker}>Communauté du serveur</span>
+          {/* Le titre se lit « Communauté du serveur » et le menu des serveurs : le h1 le dit d'un trait. */}
+          <h1 className="visually-hidden">Communauté {ofName(server.name)}</h1>
+          <span className={styles.kicker} aria-hidden="true">
+            Communauté du serveur
+          </span>
           <Menu
             label="Changer de serveur"
             hideLabel
@@ -177,29 +188,20 @@ function CommunityPage({ tab }: { tab: Tab }) {
         </Sheet>
 
         <nav className={`paper-tag ${styles.tabs}`} aria-label="Sections de la communauté">
-          <Link
-            to={tabLink('lieux')}
-            className={`${styles.tab} ${tab === 'lieux' ? styles.current : ''}`}
-            aria-current={tab === 'lieux' ? 'page' : undefined}
-          >
-            <Medallion icon="pin" tone={tab === 'lieux' ? 'dark' : 'light'} /> Qui traîne ici ?
-          </Link>
-          <Link
-            to={tabLink('personnages')}
-            className={`${styles.tab} ${tab === 'personnages' ? styles.current : ''}`}
-            aria-current={tab === 'personnages' ? 'page' : undefined}
-          >
-            <Medallion icon="eye" tone={tab === 'personnages' ? 'dark' : 'light'} /> Personnages
-          </Link>
-          <Link
-            to={tabLink('histoires')}
-            className={`${styles.tab} ${tab === 'histoires' ? styles.current : ''}`}
-            aria-current={tab === 'histoires' ? 'page' : undefined}
-          >
-            <Medallion icon="quill" tone={tab === 'histoires' ? 'dark' : 'light'} /> Histoires
-          </Link>
+          {TABS.map(({ tab: each, icon, label }) => (
+            <Link
+              key={each}
+              to={tabLink(each)}
+              className={`${styles.tab} ${tab === each ? styles.current : ''}`}
+              aria-current={tab === each ? 'page' : undefined}
+            >
+              <Medallion icon={icon} tone={tab === each ? 'dark' : 'light'} /> {label}
+            </Link>
+          ))}
         </nav>
       </div>
+      {/* Le titre de l'onglet ouvert, pour qui navigue de titre en titre. */}
+      <h2 className="visually-hidden">{TABS.find((t) => t.tab === tab)?.label}</h2>
 
       {tab !== 'histoires' && (
         <button

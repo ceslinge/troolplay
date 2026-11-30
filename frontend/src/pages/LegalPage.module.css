@@ -53,6 +53,11 @@
   font-size: 0.9375rem;
 }
 
+.text table:focus-visible {
+  outline: 2px solid var(--cire);
+  outline-offset: 2px;
+}
+
 .text th,
 .text td {
   padding: 0.5rem 0.625rem;

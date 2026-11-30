@@ -19,7 +19,8 @@ function render(name: LegalPageName) {
   for (const [file, page] of Object.entries(LEGAL_PAGES)) {
     text = text.replaceAll(`](${file}.md)`, `](${page.path})`)
   }
-  return marked.parse(text, { async: false })
+  // Un tableau large défile de côté sur téléphone : il doit pouvoir prendre le focus pour défiler au clavier.
+  return marked.parse(text, { async: false }).replaceAll('<table>', '<table tabindex="0">')
 }
 
 /** Règles, charte, confidentialité, mentions : des textes de docs/legal, mis en page. */

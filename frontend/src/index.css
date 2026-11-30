@@ -132,6 +132,16 @@ a:hover {
   box-shadow: 0 -4px 14px rgba(40, 25, 10, 0.28);
 }
 
+/* Lu par les lecteurs d'écran, invisible à l'écran : un titre de page que le visuel dit autrement. */
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
 /* Un texte signé d'un sceau, à sa gauche : celui de l'équipe (#171), sur ce qu'elle dit aux membres. */
 .sealed {
   display: flex;

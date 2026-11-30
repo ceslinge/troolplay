@@ -175,7 +175,8 @@ function CharacterPage() {
           </Sheet>
         )}
 
-        <aside className={styles.aside}>
+        {/* Pas d'aside : un repère « complémentaire » ne se range pas dans main. */}
+        <div className={styles.aside}>
           <Sheet variant="marked" as="section" seed={`${c.id}-en-jeu`} age={age}>
             <div id="en-jeu" className={styles.findTitle}>
               <Medallion icon="pin" />
@@ -233,7 +234,7 @@ function CharacterPage() {
             <IgnoreButton character={c} />
           </div>
           <TeamBox target="character" id={c.id} />
-        </aside>
+        </div>
       </div>
 
       <section id="histoires" className={styles.stories} aria-labelledby="histoires-titre">

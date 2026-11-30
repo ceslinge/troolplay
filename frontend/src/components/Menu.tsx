@@ -192,7 +192,7 @@ function Menu<T extends string | number>({
 
   return (
     <div className={`${styles.menu} ${styles[variant]}`}>
-      <span id={`${id}-label`} className={hideLabel ? styles.hidden : styles.label}>
+      <span id={`${id}-label`} className={hideLabel ? 'visually-hidden' : styles.label}>
         {label}
       </span>
       <button
