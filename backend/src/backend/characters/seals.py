@@ -30,7 +30,7 @@ class SealWax(StrEnum):
     OR = "or"
     GRENAT = "grenat"
     JADE = "jade"
-    ENCRE = "encre"
+    IVOIRE = "ivoire"
 
 
 class SealForm(StrEnum):
