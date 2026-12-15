@@ -7,7 +7,7 @@ from sqlalchemy.orm import Session, selectinload
 
 from backend.accounts.models import User
 from backend.accounts.roles import Capability, can
-from backend.accounts.sessions import CurrentUser, OptionalUser
+from backend.accounts.sessions import NewcomerUser, OptionalUser
 from backend.accounts.throttle import throttle
 from backend.characters.classes import is_available
 from backend.characters.models import Character, CharacterHangout
@@ -60,7 +60,7 @@ def list_characters(
 
     query = select(Character).where(
         Character.server_id == server_id,
-        Character.hidden_at.is_(None),
+        Character.public,
         not_ignored(viewer),
     )
     if day is not None:
@@ -105,8 +105,9 @@ def can_edit(user: User, character: Character) -> bool:
 def load_character(
     session: Session, character_id: int, viewer: User | None
 ) -> Character:
-    """Une fiche visible pour cette personne, ou 404. Une fiche masquée reste invisible
-    pour les autres : on ne confirme même pas qu'elle existe."""
+    """Une fiche visible pour cette personne, ou 404. Une fiche qui n'est pas publique
+    (masquée, ou d'un compte qui n'a pas confirmé son adresse) reste invisible pour les
+    autres : on ne confirme même pas qu'elle existe."""
     character = session.scalars(
         select(Character)
         .where(Character.id == character_id)
@@ -115,9 +116,7 @@ def load_character(
     if character is None:
         raise HTTPException(status_code=404, detail="Personnage introuvable")
     owner = viewer is not None and character.user_id == viewer.id
-    if character.hidden_at is not None and not (
-        owner or can(viewer, Capability.SEE_HIDDEN)
-    ):
+    if not character.public and not (owner or can(viewer, Capability.SEE_HIDDEN)):
         raise HTTPException(status_code=404, detail="Personnage introuvable")
     return character
 
@@ -203,7 +202,7 @@ def read_character(
 
 @router.post("", status_code=201)
 def create_character(
-    data: CharacterCreate, user: CurrentUser, session: SessionDep, response: Response
+    data: CharacterCreate, user: NewcomerUser, session: SessionDep, response: Response
 ) -> CharacterOwnedOut:
     if data.is_npc and not can(user, Capability.MANAGE_NPCS):
         raise HTTPException(status_code=403, detail="Seule l'équipe crée des PNJ")
@@ -238,7 +237,7 @@ def create_character(
 
 @router.patch("/{character_id}")
 def update_character(
-    character_id: int, data: CharacterUpdate, user: CurrentUser, session: SessionDep
+    character_id: int, data: CharacterUpdate, user: NewcomerUser, session: SessionDep
 ) -> CharacterOwnedOut:
     character = load_character(session, character_id, user)
     if not can_edit(user, character):
@@ -285,7 +284,9 @@ def update_character(
 
 
 @router.delete("/{character_id}", status_code=204)
-def delete_character(character_id: int, user: CurrentUser, session: SessionDep) -> None:
+def delete_character(
+    character_id: int, user: NewcomerUser, session: SessionDep
+) -> None:
     character = load_character(session, character_id, user)
     if not (can_edit(user, character) or can(user, Capability.DELETE_ANY)):
         raise HTTPException(status_code=403, detail="Ce n'est pas ton personnage")
@@ -315,13 +316,13 @@ def my_characters(session: Session, user: User) -> MyCharacters:
 
 
 @me_router.get("/characters")
-def list_my_characters(user: CurrentUser, session: SessionDep) -> MyCharacters:
+def list_my_characters(user: NewcomerUser, session: SessionDep) -> MyCharacters:
     return my_characters(session, user)
 
 
 @me_router.put("/characters/order")
 def order_my_characters(
-    order: CharacterOrder, user: CurrentUser, session: SessionDep
+    order: CharacterOrder, user: NewcomerUser, session: SessionDep
 ) -> MyCharacters:
     """Ranger ses personnages : la liste doit les contenir tous, chacun une fois."""
     characters = {
@@ -343,7 +344,7 @@ MAX_HANGOUTS = 3
 def replace_hangouts(
     character_id: int,
     hangouts: list[HangoutIn],
-    user: CurrentUser,
+    user: NewcomerUser,
     session: SessionDep,
 ) -> list[HangoutOut]:
     character = load_character(session, character_id, user)

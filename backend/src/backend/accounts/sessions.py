@@ -87,17 +87,36 @@ def find_user(session: Session, token: str | None) -> User:
     return user
 
 
-def current_user(
+UNVERIFIED = "Confirme d'abord ton adresse : le lien est dans ta boîte mail"
+
+
+def newcomer_user(
     session: SessionDep,
     token: Annotated[str | None, Cookie(alias=COOKIE_NAME)] = None,
 ) -> User:
-    """La personne connectée, ou 401. À utiliser dans toute route qui l'exige.
+    """La personne connectée, même si elle n'a pas encore confirmé son adresse (#200).
 
-    Un compte suspendu n'est pas connecté ici : toutes les routes lui restent fermées.
+    Réservé à ce qu'un nouveau venu peut faire avant : ses fiches, que lui seul voit, et
+    son compte. tests/test_unverified.py tient la liste. Un compte suspendu reste dehors.
     """
     user = find_user(session, token)
     if user.suspended():
         raise HTTPException(status_code=401, detail="Il faut être connecté")
+    return user
+
+
+def current_user(
+    session: SessionDep,
+    token: Annotated[str | None, Cookie(alias=COOKIE_NAME)] = None,
+) -> User:
+    """La personne connectée, adresse confirmée, ou 401 (403 si l'adresse attend encore).
+
+    À utiliser dans toute route qui l'exige. Un compte suspendu n'est pas connecté ici :
+    toutes les routes lui restent fermées.
+    """
+    user = newcomer_user(session, token)
+    if user.email_verified_at is None:
+        raise HTTPException(status_code=403, detail=UNVERIFIED)
     return user
 
 
@@ -114,6 +133,7 @@ def session_user(
 
 
 CurrentUser = Annotated[User, Depends(current_user)]
+NewcomerUser = Annotated[User, Depends(newcomer_user)]
 SessionUser = Annotated[User, Depends(session_user)]
 
 
@@ -121,11 +141,14 @@ def optional_user(
     session: SessionDep,
     token: Annotated[str | None, Cookie(alias=COOKIE_NAME)] = None,
 ) -> User | None:
-    """La personne connectée, ou None pour un visiteur. Ne refuse jamais."""
+    """La personne connectée, ou None pour un visiteur. Ne refuse jamais.
+
+    Un nouveau venu y est reconnu : il voit ses propres fiches, que personne d'autre ne voit.
+    """
     if not token:
         return None
     try:
-        return current_user(session, token)
+        return newcomer_user(session, token)
     except HTTPException:
         return None
 

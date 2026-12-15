@@ -29,6 +29,8 @@ class User(Base):
     password_hash: Mapped[str] = mapped_column(String(255))
     role: Mapped[str] = mapped_column(String(10), server_default="user")
     email_verified_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    # Un compte jamais confirmé est rappelé une fois avant d'être effacé (#200).
+    verify_reminded_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
     # Suspendu depuis banned_at, jusqu'à banned_until ; sans fin, c'est un bannissement.
     banned_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
     banned_until: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))

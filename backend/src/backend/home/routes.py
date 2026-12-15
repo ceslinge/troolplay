@@ -20,9 +20,9 @@ TOP_PLACES = 2
 
 
 def visible(viewer: User | None = None):
-    """Les fiches qu'on montre : ni masquées, ni en retrait, ni ignorées par qui regarde."""
+    """Les fiches qu'on montre : publiques, pas en retrait, ni ignorées par qui regarde."""
     return (
-        Character.hidden_at.is_(None),
+        Character.public,
         Character.inactive_at.is_(None),
         not_ignored(viewer),
     )

@@ -70,7 +70,7 @@ def seal_twin(
         .where(
             Character.server_id == server_id,
             Character.is_npc.is_(False),
-            Character.hidden_at.is_(None),
+            Character.public,
             Character.id != (but or 0),
             Character.seal_wax == wax,
             Character.seal_form == form,

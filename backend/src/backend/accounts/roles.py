@@ -63,8 +63,8 @@ RANK = {Role.USER: 0, Role.MODERATOR: 1, Role.ADMIN: 2}
 
 
 def capabilities(user: User | None) -> frozenset[Capability]:
-    """Ce que cette personne peut faire. Un visiteur ou un compte banni : rien."""
-    if user is None or user.suspended():
+    """Ce que cette personne peut faire. Un visiteur, un compte banni ou pas encore confirmé : rien."""
+    if user is None or user.suspended() or user.email_verified_at is None:
         return frozenset()
     return CAPABILITIES[Role(user.role)]
 

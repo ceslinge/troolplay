@@ -111,5 +111,5 @@ def test_signup_sends_its_email_after_answering(client, outbox) -> None:
         },
     )
 
-    assert response.status_code == 202
+    assert response.status_code == 201
     assert [mail["to"] for mail in outbox] == ["nouveau@example.com"]

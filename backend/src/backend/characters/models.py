@@ -2,18 +2,24 @@ from datetime import datetime
 
 from sqlalchemy import (
     CheckConstraint,
+    ColumnElement,
     DateTime,
     ForeignKey,
     SmallInteger,
     String,
     Text,
     UniqueConstraint,
+    and_,
+    exists,
     false,
+    or_,
     text,
 )
 from sqlalchemy.dialects.postgresql import ARRAY
+from sqlalchemy.ext.hybrid import hybrid_property
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
+from backend.accounts.models import User
 from backend.characters.classes import CharacterClass
 from backend.characters.seals import EMBLEMS, SealForm, SealWax
 from backend.db import Base, Timestamps, sql_list
@@ -86,9 +92,26 @@ class Character(Timestamps, Base):
     position: Mapped[int] = mapped_column(SmallInteger, server_default="0")
 
     server: Mapped[GameServer | None] = relationship()
+    owner: Mapped[User | None] = relationship()
     hangouts: Mapped[list["CharacterHangout"]] = relationship(
         order_by="CharacterHangout.id", passive_deletes=True
     )
+
+    @hybrid_property
+    def public(self) -> bool:
+        """Visible des autres : ni masquée par l'équipe, ni d'un compte qui n'a pas encore
+        confirmé son adresse (#200). Son propriétaire, lui, la voit toujours."""
+        return self.hidden_at is None and (
+            self.owner is None or self.owner.email_verified_at is not None
+        )
+
+    @public.inplace.expression
+    @classmethod
+    def _public_expression(cls) -> ColumnElement[bool]:
+        confirmed = exists().where(
+            User.id == cls.user_id, User.email_verified_at.is_not(None)
+        )
+        return and_(cls.hidden_at.is_(None), or_(cls.user_id.is_(None), confirmed))
 
 
 class CharacterHangout(Base):

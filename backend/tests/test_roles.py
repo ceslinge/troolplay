@@ -103,7 +103,9 @@ def probe(session: Session) -> Callable[[User | None], TestClient]:
 def test_a_route_refuses_who_lacks_the_capability(
     probe: Callable[[User | None], TestClient], role: str, status: int
 ) -> None:
-    assert probe(User(role=role)).get("/probe").status_code == status
+    confirmed = User(role=role, email_verified_at=datetime.now(UTC))
+
+    assert probe(confirmed).get("/probe").status_code == status
 
 
 def test_a_route_asks_visitors_to_log_in(
