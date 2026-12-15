@@ -19,6 +19,7 @@ import PageTitle from '../components/PageTitle'
 import buttons from '../components/Button.module.css'
 import styles from './CharacterPage.module.css'
 import { quoted } from '../lib/text'
+import { useMember } from '../lib/useMe'
 
 type SectionData = {
   id: string
@@ -76,6 +77,7 @@ function ageOf(character: Character): number {
 
 function CharacterPage() {
   const { id = '' } = useParams()
+  const member = useMember()
   const query = useQuery({
     queryKey: ['character', id],
     queryFn: async () => {
@@ -240,7 +242,8 @@ function CharacterPage() {
         <div className={`paper-tag ${styles.storiesHead}`}>
           <Medallion icon="quill" />
           <h2 id="histoires-titre">Ses histoires</h2>
-          {c.is_mine && <Link to="/histoires/nouvelle">Écrire une histoire</Link>}
+          {/* Pas encore confirmé (#200) : les histoires attendent, la liste le dit déjà. */}
+          {c.is_mine && member && <Link to="/histoires/nouvelle">Écrire une histoire</Link>}
         </div>
         <StoryList
           filters={{ characterId: c.id }}

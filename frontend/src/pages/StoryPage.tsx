@@ -13,7 +13,7 @@ import TeamBox from '../components/TeamBox'
 import StoryText from '../components/StoryText'
 import Unreachable from '../components/Unreachable'
 import { readingLabel, readingMinutes, storyDate, WARNING_LABELS } from '../lib/stories'
-import { useMe } from '../lib/useMe'
+import { useMe, useMember } from '../lib/useMe'
 import styles from './StoryPage.module.css'
 import { ofName } from '../lib/text'
 
@@ -140,7 +140,8 @@ function Reading({ story }: { story: Story }) {
 function StoryPage() {
   const { id = '' } = useParams()
   const me = useMe()
-  const story = useQuery({ queryKey: ['story', Number(id)], queryFn: () => fetchStory(Number(id)), enabled: Boolean(me.data) })
+  const member = useMember()
+  const story = useQuery({ queryKey: ['story', Number(id)], queryFn: () => fetchStory(Number(id)), enabled: Boolean(member) })
 
   const main = (title: string, content: ReactNode) => (
     <main className={styles.page}>
@@ -151,7 +152,7 @@ function StoryPage() {
 
   if (me.isError) return <Unreachable />
   if (me.isPending) return null
-  if (!me.data) return main('Une histoire', <MembersOnly />)
+  if (!member) return main('Une histoire', <MembersOnly />)
   if (story.isPending) return null
   if (story.isError) {
     if (story.error instanceof ApiError && story.error.status === 404) {

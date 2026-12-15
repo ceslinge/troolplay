@@ -207,11 +207,12 @@ function AccountPage() {
         </div>
       </Sheet>
       <MyCharacters />
-      <MyStories />
+      {/* Les histoires, l'équipe, les personnages ignorés : après la confirmation de l'adresse (#200). */}
+      {me.data.verified && <MyStories />}
       <MyDecisions />
-      <MyConversations />
+      {me.data.verified && <MyConversations />}
       <MyData />
-      <IgnoredList />
+      {me.data.verified && <IgnoredList />}
       <Sheet seed="compte-mot-de-passe" as="section">
         <ChangePasswordForm />
       </Sheet>

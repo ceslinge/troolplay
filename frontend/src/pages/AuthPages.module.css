@@ -28,28 +28,12 @@
   color: var(--encre-douce);
 }
 
-.check {
-  display: flex;
-  align-items: flex-start;
-  gap: 0.5rem;
-}
-
-.check input {
-  margin-top: 0.35rem;
-}
-
 .links {
   display: flex;
   flex-wrap: wrap;
   justify-content: space-between;
   gap: 0.5rem 1rem;
   font-size: 0.9375rem;
-}
-
-.error {
-  font-size: 0.8125rem;
-  font-weight: 600;
-  color: var(--cire);
 }
 
 .facts {

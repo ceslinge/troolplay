@@ -1,7 +1,7 @@
 import { keepPreviousData, useInfiniteQuery, useQuery } from '@tanstack/react-query'
 import { useState } from 'react'
 import { fetchStories, STORIES_PAGE_SIZE, type StoryFilters, type StoryOrder, type StorySummary } from '../api/stories'
-import { useMe } from '../lib/useMe'
+import { useMember } from '../lib/useMe'
 import MembersOnly from './MembersOnly'
 import Menu from './Menu'
 import StoryCard from './StoryCard'
@@ -54,16 +54,16 @@ type Props = {
 
 /** Les histoires d'un serveur, page par page, regroupées par personnage. */
 function ServerStories({ filters, onPage, empty }: Props) {
-  const me = useMe()
+  const member = useMember()
   const stories = useQuery({
     queryKey: ['stories', filters],
     queryFn: () => fetchStories(filters),
-    enabled: Boolean(me.data),
+    enabled: Boolean(member),
     placeholderData: keepPreviousData,
   })
 
-  if (me.isPending) return null
-  if (!me.data) return <MembersOnly />
+  if (member === undefined) return null
+  if (!member) return <MembersOnly />
   if (stories.isError) return (
       <Notice tone="error">
         <p>Impossible de charger les histoires. Réessaie dans un moment.</p>
@@ -95,7 +95,7 @@ const MORE = 10
 
 /** Les histoires d'un personnage, sur sa fiche : les plus récentes, puis « Voir plus » jusqu'au bout. */
 function CharacterStories({ filters, empty }: Props) {
-  const me = useMe()
+  const member = useMember()
   const [order, setOrder] = useState<StoryOrder>('newest')
   const stories = useInfiniteQuery({
     queryKey: ['stories', 'character', filters.characterId, order],
@@ -106,11 +106,11 @@ function CharacterStories({ filters, empty }: Props) {
       const shown = all.reduce((n, page) => n + page.items.length, 0)
       return shown < last.total ? shown : undefined
     },
-    enabled: Boolean(me.data),
+    enabled: Boolean(member),
   })
 
-  if (me.isPending) return null
-  if (!me.data) return <MembersOnly />
+  if (member === undefined) return null
+  if (!member) return <MembersOnly />
   if (stories.isError) return (
       <Notice tone="error">
         <p>Impossible de charger les histoires. Réessaie dans un moment.</p>

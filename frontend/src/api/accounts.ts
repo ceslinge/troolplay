@@ -6,6 +6,8 @@ export type Me = {
   created_at: string
   /** Pour montrer les bons boutons. Le serveur revérifie toujours : ce n'est pas une protection. */
   capabilities: Capability[]
+  /** L'adresse est confirmée. Sinon : ses fiches seulement, que lui seul voit (#200). */
+  verified: boolean
   /** Suspendu : le site ne montre que la décision et de quoi la contester (#141). */
   suspended: boolean
   /** null : définitivement, ou pas suspendu. */
@@ -37,8 +39,9 @@ export async function fetchMe(): Promise<Me | null> {
   }
 }
 
+/** Crée le compte et connecte tout de suite (#200) ; l'adresse se confirme ensuite. */
 export const signUp = (body: { email: string; password: string; accept_rules: boolean; age_confirmed: boolean }) =>
-  apiFetch<Message>('/accounts', { method: 'POST', body })
+  apiFetch('/accounts', { method: 'POST', body })
 
 export const verifyEmail = (token: string) => apiFetch('/accounts/verify', { method: 'POST', body: { token } })
 

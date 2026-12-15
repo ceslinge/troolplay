@@ -24,6 +24,7 @@ import Disclosure from '../components/Disclosure'
 import Field from '../components/Field'
 import Menu from '../components/Menu'
 import MultiChips from '../components/MultiChips'
+import MembersOnly from '../components/MembersOnly'
 import Notice from '../components/Notice'
 import PageTitle from '../components/PageTitle'
 import Sheet from '../components/Sheet'
@@ -564,6 +565,7 @@ function WriteStoryPage() {
   if (me.isError) return <Unreachable />
   if (me.isPending) return null
   if (!me.data) return <Navigate to={`/connexion?suite=${encodeURIComponent(location.pathname)}`} replace />
+  if (!me.data.verified) return page(<MembersOnly />)
   if (mine === undefined) return null
   if (mine.length === 0) {
     return page(
