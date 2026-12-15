@@ -5,11 +5,32 @@
   scroll-margin-top: 1rem;
 }
 
-.title {
+/* L'étiquette du titre : à sa mesure, ou toute la largeur quand des actions l'accompagnent. */
+.head {
   align-self: flex-start;
-  margin: 0;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0.25rem 1rem;
   padding: 0.5rem 1rem;
-  font-size: 1.75rem;
+}
+
+.withActions {
+  align-self: stretch;
+}
+
+.title {
+  margin: 0;
+  font-size: 1.5rem;
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0.25rem 1.25rem;
+  font-size: 0.9375rem;
 }
 
 .card {

@@ -1,6 +1,7 @@
 import { useQuery } from '@tanstack/react-query'
 import { Link } from 'react-router'
 import { fetchMyStories, MAX_DRAFTS, type MyStorySummary } from '../api/stories'
+import AccountSection from './AccountSection'
 import Notice from './Notice'
 import Sheet from './Sheet'
 import styles from './MyStories.module.css'
@@ -16,17 +17,18 @@ function MyStories() {
   const drafts = stories.data?.filter((s) => !s.published).length ?? 0
 
   return (
-    <section className={styles.section}>
-      <div className={`paper-tag ${styles.head}`}>
-        <h2 className={styles.title}>Mes histoires</h2>
-        {drafts >= MAX_DRAFTS ? (
-          <span className={styles.note}>
-            {MAX_DRAFTS} brouillons : publie ou supprime-en un pour en commencer un autre.
-          </span>
+    <AccountSection
+      title="Mes histoires"
+      seed="compte-histoires"
+      bare
+      actions={
+        drafts >= MAX_DRAFTS ? (
+          <span className={styles.note}>{MAX_DRAFTS} brouillons : publie ou supprime-en un pour en commencer un autre.</span>
         ) : (
           <Link to="/histoires/nouvelle">Écrire une histoire</Link>
-        )}
-      </div>
+        )
+      }
+    >
       {stories.isPending ? null : stories.isError ? (
         <Notice tone="error">
           <p>Impossible de charger tes histoires pour l'instant.</p>
@@ -53,7 +55,7 @@ function MyStories() {
           </ul>
         </Sheet>
       )}
-    </section>
+    </AccountSection>
   )
 }
 
