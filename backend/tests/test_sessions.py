@@ -52,13 +52,17 @@ def test_a_wrong_password_and_an_unknown_email_look_the_same(
     assert wrong_password.json() == unknown_email.json()
 
 
-def test_an_unverified_account_cannot_log_in(
+def test_an_unverified_account_logs_in_but_only_reaches_its_sheets(
     session: Session, client: TestClient, member: User, member_password: str
 ) -> None:
     member.email_verified_at = None
     session.flush()
 
-    assert log_in(client, member.email, member_password).status_code == 403
+    # #200 : il entre, ne fait que ses fiches (tests/test_unverified.py vérifie chaque route).
+    assert log_in(client, member.email, member_password).status_code == 204
+    assert client.get("/me").json()["verified"] is False
+    assert client.get("/me/characters").status_code == 200
+    assert client.get("/me/stories").status_code == 403
 
 
 def test_a_banned_account_logs_in_only_to_read_and_contest(

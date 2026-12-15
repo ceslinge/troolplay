@@ -110,7 +110,7 @@ def list_stories(
         .where(
             Story.published_at.is_not(None),
             Story.hidden_at.is_(None),
-            Character.hidden_at.is_(None),
+            Character.public,
         )
     )
     if server_id is not None:

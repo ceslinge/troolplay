@@ -51,7 +51,7 @@ def list_places(
         .join(Character, Character.id == CharacterHangout.character_id)
         .where(
             Character.server_id == server_id,
-            Character.hidden_at.is_(None),
+            Character.public,
             Character.inactive_at.is_(None),
             not_ignored(viewer),
         )

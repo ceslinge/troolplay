@@ -19,6 +19,8 @@ class MeOut(BaseModel):
     role: str
     created_at: datetime
     capabilities: list[str]
+    # Pas encore confirmée : le site invite à le faire, et sait ce qui reste fermé (#200).
+    verified: bool
     # Suspendu : le site ne montre que la décision et de quoi la contester (#141).
     suspended: bool = False
     # Sans date de fin, la suspension est définitive.

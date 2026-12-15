@@ -48,7 +48,12 @@ def client(session: Session) -> Iterator[TestClient]:
 
 @pytest.fixture
 def user(session: Session) -> User:
-    user = User(email="joueur.test@example.com", password_hash="pas-un-vrai-hash")
+    # Un membre confirmé : ses fiches sont publiques (#200).
+    user = User(
+        email="joueur.test@example.com",
+        password_hash="pas-un-vrai-hash",
+        email_verified_at=datetime.now(UTC),
+    )
     session.add(user)
     session.flush()
     return user

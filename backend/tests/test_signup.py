@@ -28,48 +28,47 @@ def link_token(email: dict[str, str]) -> str:
     return match.group(1)
 
 
-def test_signing_up_creates_an_unverified_account(
+def test_signing_up_logs_in_at_once_with_an_unverified_address(
     session: Session, client: TestClient, outbox: list
 ) -> None:
+    """#200 : pas d'attente du mail, on est connecté tout de suite."""
     response = sign_up(client)
 
-    assert response.status_code == 202
+    assert response.status_code == 201
     user = session.scalars(select(User).where(User.email == EMAIL)).one()
     assert user.email_verified_at is None
     assert user.password_hash != PASSWORD
+    me = client.get("/me").json()
+    assert (me["email"], me["verified"], me["capabilities"]) == (EMAIL, False, [])
     assert len(outbox) == 1
     assert outbox[0]["to"] == EMAIL
 
 
-def test_the_full_journey_ends_logged_in(client: TestClient, outbox: list) -> None:
+def test_the_link_confirms_the_address(client: TestClient, outbox: list) -> None:
     sign_up(client)
-    assert (
-        client.post("/session", json={"email": EMAIL, "password": PASSWORD}).status_code
-        == 403
-    )
 
     verified = client.post("/accounts/verify", json={"token": link_token(outbox[0])})
-    logged_in = client.post("/session", json={"email": EMAIL, "password": PASSWORD})
 
     assert verified.status_code == 204
-    assert logged_in.status_code == 204
-    assert client.get("/me").json()["email"] == EMAIL
+    assert client.get("/me").json()["verified"] is True
 
 
-def test_a_taken_address_gets_the_same_answer_and_its_owner_is_warned(
+def test_a_taken_address_is_said_so(
     session: Session, client: TestClient, outbox: list
 ) -> None:
+    """Le prix d'un compte prêt sans attendre : on dit qu'une adresse est prise
+    (docs/security.md, risques acceptés)."""
     sign_up(client)
-    client.post("/accounts/verify", json={"token": link_token(outbox[0])})
+    client.delete("/session")
 
-    first = sign_up(client, password="un autre mot de passe long")
-    fresh = sign_up(client, email="encore.libre.test@example.com")
+    again = sign_up(client, password="un autre mot de passe long")
 
-    assert first.status_code == fresh.status_code == 202
-    assert first.json() == fresh.json()
-    warning = outbox[1]
-    assert warning["to"] == EMAIL
-    assert "jeton=" not in warning["body"]
+    assert again.status_code == 422
+    [error] = again.json()["detail"]
+    assert error["loc"] == ["body", "email"]
+    assert error["msg"].startswith("Cette adresse a déjà un compte")
+    assert client.get("/me").status_code == 401
+    assert len(outbox) == 1
 
 
 def test_signing_up_again_does_not_change_the_password(
@@ -153,7 +152,7 @@ def test_invalid_signups_are_refused(
 def test_signups_from_one_address_are_limited(client: TestClient, outbox: list) -> None:
     for number in range(5):
         assert (
-            sign_up(client, email=f"serie{number}.test@example.com").status_code == 202
+            sign_up(client, email=f"serie{number}.test@example.com").status_code == 201
         )
 
     blocked = sign_up(client, email="une.de.trop.test@example.com")

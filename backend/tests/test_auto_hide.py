@@ -90,22 +90,22 @@ def test_three_trusted_members_hide_it_until_a_moderator_looks(
     assert "pas une sanction" in author_mail["body"]
 
 
-@pytest.mark.parametrize(
-    "untrusted",
-    [
-        {"age_days": 1},
-        {"verified": False},
-    ],
-)
-def test_young_or_unverified_accounts_do_not_count(
-    session: Session, reporter, story: int, untrusted: dict
-) -> None:
+def test_young_accounts_do_not_count(session: Session, reporter, story: int) -> None:
     report(reporter(0), story)
     report(reporter(1), story)
 
-    report(reporter(2, **untrusted), story)
+    report(reporter(2, age_days=1), story)
 
     assert not hidden(session, story)
+
+
+def test_an_unverified_account_cannot_even_report(reporter, story: int) -> None:
+    """Avant de confirmer son adresse, on ne fait que ses fiches (#200)."""
+    response = reporter(0, verified=False).post(
+        "/reports", json={"target": "story", "target_id": story, "reason": "illegal"}
+    )
+
+    assert response.status_code == 403
 
 
 def test_reporters_judged_abusive_once_no_longer_count(
