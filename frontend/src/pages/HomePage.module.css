@@ -7,136 +7,144 @@
   gap: 2rem;
 }
 
+/* Le haut de page : la promesse à gauche, posée sur le bois, et le panneau de liège à droite. */
 .hero {
   display: grid;
+  grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr);
   gap: 2rem 2.5rem;
-  padding: 2.25rem;
-}
-
-/* Le texte à gauche, les billets à droite ; sur un écran étroit, les billets passent dessous. */
-.withVoices {
-  grid-template-columns: minmax(0, 1fr) minmax(15rem, 22rem);
   align-items: center;
 }
 
+/* Sans fiche à montrer, la promesse prend toute la largeur. */
+.alone {
+  grid-template-columns: minmax(0, 46rem);
+}
+
 @media (max-width: 52rem) {
-  .withVoices {
+  .hero {
     grid-template-columns: minmax(0, 1fr);
   }
 }
 
-/* Sans billet à montrer, la feuille se resserre sur son texte, au centre. */
-.narrow {
-  align-self: center;
-  width: 100%;
-  max-width: 46rem;
-}
-
+/* Le texte est posé sur le bois : une ombre portée par la lampe l'assombrit juste derrière lui,
+   pour que le clair se lise sur le bois le plus clair. */
 .intro {
   display: flex;
   flex-direction: column;
   gap: 1rem;
   min-width: 0;
+  padding: 1.5rem;
+  border-radius: 2rem;
+  background: rgba(28, 16, 7, 0.58);
+  /* Des bords fondus dans le bois : une ombre, pas un cadre. */
+  box-shadow: 0 0 2.5rem 1.5rem rgba(28, 16, 7, 0.58);
 }
 
-.voices {
-  display: flex;
-  flex-direction: column;
-  gap: 1rem;
+.kicker {
   margin: 0;
-  padding: 0;
-  list-style: none;
-}
-
-/* Un billet punaisé, un peu de travers, comme sur un vrai panneau. */
-.voice {
-  position: relative;
-  padding: 1.375rem 1rem 0.875rem;
-  background: var(--papier);
-  box-shadow:
-    0 1px 2px rgba(0, 0, 0, 0.15),
-    0 6px 14px rgba(43, 29, 18, 0.18);
-  transform: rotate(-1.2deg);
-}
-
-.voice:nth-child(2) {
-  margin-left: 1.5rem;
-  transform: rotate(1deg);
-}
-
-.voice:nth-child(3) {
-  transform: rotate(-0.4deg);
-}
-
-.voice::before {
-  content: '';
-  position: absolute;
-  top: 0.35rem;
-  left: 50%;
-  width: 0.55rem;
-  height: 0.55rem;
-  margin-left: -0.275rem;
-  border-radius: 50%;
-  background: var(--punaise);
-  box-shadow: var(--punaise-ombre);
-}
-
-.voice a {
-  display: flex;
-  flex-direction: column;
-  gap: 0.5rem;
-  color: var(--encre);
-  text-decoration: none;
-}
-
-.voice a:hover .voiceHook {
-  text-decoration: underline;
-}
-
-.voice a:focus-visible {
-  outline: 2px solid var(--bois);
-  outline-offset: 4px;
-}
-
-.voiceHook {
-  composes: recit from global;
-  font-style: italic;
-  font-size: 1.0625rem;
-  line-height: 1.4;
-}
-
-.voiceWho {
-  display: flex;
-  align-items: center;
-  gap: 0.375rem;
-  font-size: 0.875rem;
+  font-size: 0.8125rem;
   font-weight: 600;
-}
-
-.voiceServer {
-  font-weight: 400;
-  color: var(--encre-douce);
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--laiton);
 }
 
 .title {
   margin: 0;
-  max-width: 40rem;
-  font-size: clamp(1.75rem, 4.5vw, 2.5rem);
-  line-height: 1.12;
+  font-size: clamp(2.125rem, 5vw, 3.25rem);
+  line-height: 1.06;
+  color: #fbf2e2;
+  text-shadow: 0 2px 12px rgba(0, 0, 0, 0.45);
 }
 
 .lead {
   margin: 0;
-  max-width: 40rem;
-  font-size: 1.125rem;
-  color: var(--encre-douce);
+  max-width: 32rem;
+  composes: recit from global;
+  font-size: 1.3125rem;
+  line-height: 1.5;
+  color: #f1e4cc;
 }
 
 .actions {
   display: flex;
   flex-wrap: wrap;
   gap: 0.75rem;
-  padding-top: 0.25rem;
+  padding-top: 0.5rem;
+}
+
+/* Le panneau de liège, dans son cadre de bois sombre, où l'on punaise des fiches. */
+.board {
+  display: flex;
+  flex-direction: column;
+  margin: 0;
+  padding: 2rem 1.5rem 1.5rem;
+  list-style: none;
+  border-radius: 10px;
+  background:
+    repeating-radial-gradient(circle at 20% 30%, rgba(0, 0, 0, 0.05) 0 1px, transparent 1px 4px),
+    radial-gradient(circle at 30% 20%, #c89a62, #a97b48 60%, #8c6236);
+  box-shadow:
+    inset 0 0 0 10px #4a2f18,
+    inset 0 0 0 12px #2b1a0c,
+    inset 0 0 40px rgba(0, 0, 0, 0.45),
+    0 18px 40px rgba(0, 0, 0, 0.45);
+}
+
+/* Les fiches se chevauchent un peu, de travers, une à gauche, une à droite. */
+.pinned {
+  width: min(100%, 17rem);
+  transform: rotate(-2.5deg);
+}
+
+.pinned + .pinned {
+  margin-top: -0.75rem;
+}
+
+.pinned:nth-child(2) {
+  align-self: flex-end;
+  transform: rotate(2.5deg);
+}
+
+.pinned:nth-child(3) {
+  margin-left: 1.5rem;
+  transform: rotate(-1deg);
+}
+
+/* Comment ça marche, en trois étapes, chacune numérotée d'un sceau. */
+.steps {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(16rem, 1fr));
+  gap: 2rem 1.25rem;
+  margin: 0;
+  padding: 1rem 0 0;
+  list-style: none;
+}
+
+.step {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 0.375rem;
+  padding: 1.75rem 1.5rem 1.5rem;
+}
+
+.number {
+  position: absolute;
+  top: -1.25rem;
+  left: 1.25rem;
+}
+
+.stepTitle {
+  margin: 0;
+  font-size: 1.25rem;
+}
+
+.stepText {
+  margin: 0;
+  composes: recit from global;
+  font-size: 1.0625rem;
+  color: var(--encre-douce);
 }
 
 .pair {

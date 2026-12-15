@@ -9,16 +9,18 @@ import { quoted } from '../lib/text'
 
 type Props = {
   character: CharacterSummary
+  /** Punaisée sur un panneau, comme sur l'accueil. */
+  pinned?: boolean
 }
 
 /** Un personnage dans une liste : de quoi donner envie d'ouvrir sa fiche. */
-function CharacterCard({ character: c }: Props) {
+function CharacterCard({ character: c, pinned = false }: Props) {
   const facts = [c.class && CLASS_LABELS[c.class], c.level && `niv. ${c.level}`].filter(Boolean).join(' · ')
   const schedule = formatSchedule(c.play_days, c.play_periods)
 
   return (
     <Link to={`/personnages/${c.id}`} className={styles.link}>
-      <Sheet as="article" seed={`${c.id}-carte`} contentClassName={styles.card}>
+      <Sheet as="article" seed={`${c.id}-carte`} pinned={pinned} contentClassName={styles.card}>
         <div className={styles.head}>
           <Seal character={c} />
           <div className={styles.identity}>
