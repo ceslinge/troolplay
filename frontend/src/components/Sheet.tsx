@@ -4,7 +4,7 @@ import styles from './Sheet.module.css'
 
 type Props = {
   children: ReactNode
-  variant?: 'plain' | 'marked' | 'muted'
+  variant?: 'plain' | 'marked' | 'muted' | 'note'
   /** Ce qui la tient au panneau : une punaise en haut, ou un bout de ruban adhésif sur le coin. */
   fastener?: 'pin' | 'tape'
   as?: 'div' | 'section' | 'article' | 'aside'

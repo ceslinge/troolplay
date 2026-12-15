@@ -31,11 +31,27 @@
   font-size: 0.9375rem;
 }
 
+/* Où il joue, ce qu'il est : une ligne en petites capitales, au-dessus du nom. */
+.kicker {
+  font-size: 0.8125rem;
+  font-weight: 600;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--cire);
+}
+
+/* Les textes de la fiche se lisent comme un livre. */
+.sectionText {
+  composes: recit from global;
+  font-size: 1.1875rem;
+  line-height: 1.55;
+}
+
 .name {
   margin: 0;
   /* Un nom sans espace peut être long : on le coupe plutôt que de déborder. */
   overflow-wrap: anywhere;
-  font-size: clamp(1.75rem, 5vw, 2.5rem);
+  font-size: clamp(2.125rem, 5.5vw, 3rem);
   line-height: 1.05;
 }
 
@@ -147,7 +163,9 @@
 
 .ooc {
   margin: 0;
+  composes: recit from global;
   font-style: italic;
+  font-size: 1.125rem;
 }
 
 .ownerActions {
