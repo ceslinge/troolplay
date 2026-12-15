@@ -187,7 +187,7 @@ function CommunityPage({ tab }: { tab: Tab }) {
           />
         </Sheet>
 
-        <nav className={`paper-tag ${styles.tabs}`} aria-label="Sections de la communauté">
+        <nav className={styles.tabs} aria-label="Sections de la communauté">
           {TABS.map(({ tab: each, icon, label }) => (
             <Link
               key={each}
