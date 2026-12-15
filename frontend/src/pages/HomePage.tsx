@@ -126,7 +126,7 @@ const STEPS: { wax: SealWax; title: string; text: string }[] = [
   },
   {
     wax: 'lagon',
-    title: 'Trouve qui joue quand toi',
+    title: 'Trouve qui joue aux mêmes heures',
     text: 'Chaque fiche dit où et quand on croise le personnage. Le panneau te montre qui traîne ce soir.',
   },
   {
@@ -176,11 +176,10 @@ function HomePage() {
       <PageTitle />
       <section className={`${styles.hero} ${pinned.length ? '' : styles.alone}`}>
         <div className={styles.intro}>
-          <p className={styles.kicker}>Rôlistes de Dofus</p>
-          <h1 className={styles.title}>Raconte ton personnage. Garde la trace de vos scènes.</h1>
+          <p className={styles.kicker}>Bienvenue à la taverne</p>
+          <h1 className={styles.title}>Le panneau des rôlistes de Dofus.</h1>
           <p className={styles.lead}>
-            Une fiche en deux minutes, des histoires qui restent, et ceux qui jouent quand toi. Pas de serveur à rejoindre,
-            pas de format à respecter.
+            Présente ton personnage et raconte son histoire au fil du temps.
           </p>
           <div className={styles.actions}>
             <Link to="/personnages/nouveau" className={`${buttons.button} ${buttons.primary}`}>
