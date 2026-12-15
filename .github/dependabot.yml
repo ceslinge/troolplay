@@ -34,3 +34,12 @@ updates:
     groups:
       tout:
         patterns: ["*"]
+    ignore:
+      # Python change exprès, partout à la fois : .python-version, la CI et backend/Dockerfile.
+      # Sinon le serveur tournerait sur une version que les tests ne vérifient pas.
+      - dependency-name: python
+        update-types: ["version-update:semver-major", "version-update:semver-minor"]
+      # L'outil de sauvegarde garde la version de la base (compose.prod.yaml) : une sauvegarde
+      # faite par un Postgres plus récent ne se relit pas avec celui de la base.
+      - dependency-name: postgres
+        update-types: ["version-update:semver-major"]
