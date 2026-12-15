@@ -12,6 +12,7 @@ import Notice from '../components/Notice'
 import Sheet from '../components/Sheet'
 import { focusFirstError, useToast } from '../lib/toast'
 import { type Draft, formParts, fromCharacter, sealOfDraft, toUpdateRequest, withChange, FORM_GROUPS } from './characterForm'
+import WithPreview from './WithPreview'
 import PageTitle from '../components/PageTitle'
 import styles from './CreateCharacterPage.module.css'
 import { useNamesakes } from '../lib/useNamesakes'
@@ -114,42 +115,44 @@ function EditForm({ character }: { character: Character }) {
   const groups = FORM_GROUPS
 
   return (
-    <form onSubmit={submit} noValidate className={styles.stack}>
-      {error && error.status !== 409 && !hangoutError && (
-        <Notice tone="error">
-          <p>{error.message}</p>
-        </Notice>
-      )}
-      {groups.map((group, index) => (
-        <Sheet key={group.title} seed={`edition-${group.title}`} as="section" contentClassName={styles.card}>
-          <h2 className={styles.question}>{group.title}</h2>
-          {index === 0 && (
-            <p className={styles.hint}>
-              Un transfert, une fusion, un serveur temporaire qui ferme ? Change de serveur ici : la fiche garde tout.
-              On reste dans le même jeu.
-            </p>
-          )}
-          <div className={styles.stack}>
-            {group.fields.map((key) => (
-              <div key={key}>{parts[key]}</div>
-            ))}
-          </div>
+    <WithPreview draft={draft} server={server} id={character.id}>
+      <form onSubmit={submit} noValidate className={styles.stack}>
+        {error && error.status !== 409 && !hangoutError && (
+          <Notice tone="error">
+            <p>{error.message}</p>
+          </Notice>
+        )}
+        {groups.map((group, index) => (
+          <Sheet key={group.title} seed={`edition-${group.title}`} as="section" contentClassName={styles.card}>
+            <h2 className={styles.question}>{group.title}</h2>
+            {index === 0 && (
+              <p className={styles.hint}>
+                Un transfert, une fusion, un serveur temporaire qui ferme ? Change de serveur ici : la fiche garde tout.
+                On reste dans le même jeu.
+              </p>
+            )}
+            <div className={styles.stack}>
+              {group.fields.map((key) => (
+                <div key={key}>{parts[key]}</div>
+              ))}
+            </div>
+          </Sheet>
+        ))}
+        <Sheet seed="edition-lieux" as="section" contentClassName={styles.card}>
+          <h2 className={styles.question}>Où le croiser</h2>
+          <HangoutsEditor value={hangouts} onChange={setHangouts} error={hangoutError} known={known} />
         </Sheet>
-      ))}
-      <Sheet seed="edition-lieux" as="section" contentClassName={styles.card}>
-        <h2 className={styles.question}>Où le croiser</h2>
-        <HangoutsEditor value={hangouts} onChange={setHangouts} error={hangoutError} known={known} />
-      </Sheet>
-      <div className={`${styles.nav} ${dirty ? 'save-bar' : ''}`}>
-        {dirty && <p className={`hint ${styles.unsaved}`}>Modifications pas encore enregistrées</p>}
-        <Link to={`/personnages/${character.id}`} className={`${buttons.button} ${buttons.secondary} ${buttons.onWood}`}>
-          Annuler
-        </Link>
-        <Button type="submit" busy={save.isPending}>
-          Enregistrer
-        </Button>
-      </div>
-    </form>
+        <div className={`${styles.nav} ${dirty ? 'save-bar' : ''}`}>
+          {dirty && <p className={`hint ${styles.unsaved}`}>Modifications pas encore enregistrées</p>}
+          <Link to={`/personnages/${character.id}`} className={`${buttons.button} ${buttons.secondary} ${buttons.onWood}`}>
+            Annuler
+          </Link>
+          <Button type="submit" busy={save.isPending}>
+            Enregistrer
+          </Button>
+        </div>
+      </form>
+    </WithPreview>
   )
 }
 

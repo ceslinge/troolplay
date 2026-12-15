@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react'
-import type { Character, CharacterChanges, CharacterClass, Gender, Namesakes, NewCharacter, Period } from '../api/characters'
+import type { Character, CharacterChanges, CharacterSummary, CharacterClass, Gender, Namesakes, NewCharacter, Period } from '../api/characters'
 import type { Server } from '../api/servers'
 import Chips, { type ChipOption } from '../components/Chips'
 import Field from '../components/Field'
@@ -70,6 +70,26 @@ export const sealOfDraft = (draft: Draft) =>
     seal_form: draft.seal_form || null,
     seal_emblem: draft.seal_emblem || null,
   })
+
+/** La fiche en cours, telle que sa carte la montrera sur le panneau. */
+export function summaryOfDraft(draft: Draft, server: Server | undefined, id = 0): CharacterSummary {
+  return {
+    id,
+    server: server ?? null,
+    name: draft.name.trim(),
+    gender: draft.gender,
+    class: draft.class || null,
+    level: draft.level ? Number(draft.level) : null,
+    avatar: null,
+    seal_wax: draft.seal_wax || null,
+    seal_form: draft.seal_form || null,
+    seal_emblem: draft.seal_emblem || null,
+    hook: draft.hook.trim() || null,
+    play_days: draft.play_days,
+    play_periods: draft.play_periods,
+    inactive: false,
+  }
+}
 
 /** Ce qu'on grave : l'initiale, l'emblème de sa classe en tête, les autres emblèmes par groupe, puis les autres classes. */
 function emblemOptions(own: CharacterClass | ''): MenuOption<SealEmblem | ''>[] {
