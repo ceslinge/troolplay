@@ -5,7 +5,8 @@ import styles from './Sheet.module.css'
 type Props = {
   children: ReactNode
   variant?: 'plain' | 'marked' | 'muted'
-  pinned?: boolean
+  /** Ce qui la tient au panneau : une punaise en haut, ou un bout de ruban adhésif sur le coin. */
+  fastener?: 'pin' | 'tape'
   as?: 'div' | 'section' | 'article' | 'aside'
   /** Placement de la feuille dans la page (largeur, flex…). */
   className?: string
@@ -13,34 +14,38 @@ type Props = {
   contentClassName?: string
   /** Donne à la feuille une légère inclinaison, toujours la même pour un même texte. */
   seed?: string
+  /** L'inclinaison au plus, en degrés : une petite carte peut pencher plus qu'une grande feuille. */
+  swing?: number
   /** De 0 (neuve) à 1 (vieille) : jaunit les bords du papier. */
   age?: number
 }
 
-/** Entre -0,4 et +0,4 degré : assez pour le vivant, pas assez pour gêner la lecture. */
-function tiltFor(seed: string): string {
-  return `${((hashString(seed) % 81) - 40) / 100}deg`
+/** Entre -swing et +swing degrés, toujours le même pour un même texte. Par défaut 0,4 :
+    assez pour le vivant, pas assez pour gêner la lecture d'une grande feuille. */
+function tiltFor(seed: string, swing: number): string {
+  return `${(((hashString(seed) % 81) - 40) / 40) * swing}deg`
 }
 
 /** Une feuille de papier posée sur le panneau : le support porte l'ombre, le papier son grain. */
 function Sheet({
   children,
   variant = 'plain',
-  pinned = false,
+  fastener,
   as: Tag = 'div',
   className = '',
   contentClassName = '',
   seed,
+  swing = 0.4,
   age = 0,
 }: Props) {
   const style = {
-    '--tilt': seed ? tiltFor(seed) : '0deg',
+    '--tilt': seed ? tiltFor(seed, swing) : '0deg',
     '--age': Math.min(Math.max(age, 0), 1),
   } as CSSProperties
 
   return (
     <Tag className={`${styles.sheet} ${className}`} style={style}>
-      {pinned && <span className={styles.pin} aria-hidden="true" />}
+      {fastener && <span className={styles[fastener]} aria-hidden="true" />}
       <div className={`${styles.paper} ${styles[variant]} ${contentClassName}`}>
         {children}
       </div>

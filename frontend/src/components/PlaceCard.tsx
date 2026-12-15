@@ -15,7 +15,7 @@ function PlaceCard({ place }: { place: Place }) {
   const coordinates = `${place.x},${place.y}`
 
   return (
-    <Sheet as="section" pinned seed={`lieu-${place.area}-${coordinates}`} contentClassName={styles.card}>
+    <Sheet as="section" fastener="pin" seed={`lieu-${place.area}-${coordinates}`} contentClassName={styles.card}>
       <div className={styles.head}>
         <Medallion icon="pin" />
         <div className={styles.title}>
