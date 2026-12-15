@@ -16,7 +16,9 @@ import { agree } from '../lib/agree'
 import { CLASS_LABELS } from '../lib/classes'
 import { formatSchedule } from '../lib/schedule'
 import PageTitle from '../components/PageTitle'
+import buttons from '../components/Button.module.css'
 import styles from './CharacterPage.module.css'
+import { quoted } from '../lib/text'
 
 type SectionData = {
   id: string
@@ -120,7 +122,7 @@ function CharacterPage() {
           <h1 className={styles.name}>{c.name}</h1>
           {c.is_mine && (
             <div className={styles.ownerActions}>
-              <Link to={`/personnages/${c.id}/modifier`} className={styles.edit}>
+              <Link to={`/personnages/${c.id}/modifier`} className={`${buttons.button} ${buttons.secondary}`}>
                 Modifier ma fiche
               </Link>
               <RetreatControl character={c} />
@@ -131,7 +133,7 @@ function CharacterPage() {
           )}
           {c.hook && (
             <>
-              <blockquote className={styles.hook}>« {c.hook} »</blockquote>
+              <blockquote className={styles.hook}>{quoted(c.hook)}</blockquote>
               <span className={styles.meta}>
                 {agree(c.gender, {
                   feminine: "Ce qu'elle répond, en général, quand on l'aborde",

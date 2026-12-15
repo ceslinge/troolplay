@@ -14,8 +14,9 @@ import { HOME_SERVER_KEY, readStored, store } from '../lib/storage'
 import { useToast } from '../lib/toast'
 import { useMe } from '../lib/useMe'
 import PageTitle from '../components/PageTitle'
+import buttons from '../components/Button.module.css'
 import styles from './HomePage.module.css'
-import { plural, ofName } from '../lib/text'
+import { ofName, plural, quoted } from '../lib/text'
 import Notice from '../components/Notice'
 import { newSheetOn } from '../lib/next'
 
@@ -103,7 +104,7 @@ function OverheardSheet({ first }: { first: Overheard }) {
         <Medallion icon="bubbles" tone="dark" />
         <h2 className={styles.cardTitle}>Entendu au comptoir</h2>
       </div>
-      <blockquote className={styles.quote}>« {quote.hook} »</blockquote>
+      <blockquote className={styles.quote}>{quoted(quote.hook)}</blockquote>
       <p className={styles.by}>
         <Link to={`/personnages/${quote.character_id}`}>{quote.name}</Link>
         {quote.server && `, ${quote.server}`}
@@ -143,10 +144,10 @@ function HomePage() {
             Lis leurs fiches, repère où ils ont leurs habitudes, puis va les croiser en jeu. La suite s'écrit ici.
           </p>
           <div className={styles.actions}>
-            <Link to="/communaute" className={styles.primary}>
+            <Link to="/communaute" className={`${buttons.button} ${buttons.primary}`}>
               Découvrir la communauté
             </Link>
-            <Link to="/personnages/nouveau" className={styles.secondary}>
+            <Link to="/personnages/nouveau" className={`${buttons.button} ${buttons.secondary}`}>
               Présenter un nouveau personnage
             </Link>
           </div>
@@ -156,7 +157,7 @@ function HomePage() {
             {voices.map((c) => (
               <li key={c.id} className={styles.voice}>
                 <Link to={`/personnages/${c.id}`}>
-                  <span className={styles.voiceHook}>« {c.hook} »</span>
+                  <span className={styles.voiceHook}>{c.hook && quoted(c.hook)}</span>
                   <span className={styles.voiceWho}>
                     <Seal character={c} />
                     <span>

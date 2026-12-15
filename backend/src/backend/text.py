@@ -15,3 +15,10 @@ def of_name(name: str) -> str:
         name[:1].lower() == "y" and not VOWEL.match(name[1:])
     )
     return f"d’{name}" if elided else f"de {name}"
+
+
+def quoted(text: str) -> str:
+    """Une réplique ou un nom entre guillemets français, avec des espaces insécables :
+    « » ne part jamais seul à la ligne. Même règle côté site : frontend/src/lib/text.ts.
+    """
+    return f"«\u00a0{text}\u00a0»"

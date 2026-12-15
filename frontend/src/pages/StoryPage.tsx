@@ -6,6 +6,7 @@ import { fetchStory, type Story } from '../api/stories'
 import MembersOnly from '../components/MembersOnly'
 import PageTitle from '../components/PageTitle'
 import ReportButton from '../components/ReportButton'
+import Button from '../components/Button'
 import Seal from '../components/Seal'
 import Sheet from '../components/Sheet'
 import TeamBox from '../components/TeamBox'
@@ -87,9 +88,9 @@ function Reading({ story }: { story: Story }) {
               {story.content_note && <> {story.content_note}</>}
             </p>
             {!revealed && (
-              <button type="button" className={styles.reveal} onClick={() => setRevealed(true)}>
+              <Button variant="secondary" onClick={() => setRevealed(true)}>
                 Lire quand même
-              </button>
+              </Button>
             )}
           </div>
         )}

@@ -44,7 +44,7 @@
 
 .hook {
   margin: 0;
-  font-family: var(--titre);
+  composes: recit from global;
   font-style: italic;
   color: var(--bois);
 }

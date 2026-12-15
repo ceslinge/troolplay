@@ -54,6 +54,7 @@ from backend.moderation.schemas import (
 )
 from backend.servers.models import GameServer
 from backend.stories.models import Story
+from backend.text import quoted
 
 router = APIRouter(prefix="/moderation", tags=["moderation"])
 
@@ -402,9 +403,9 @@ def decide(
         tell(
             background,
             owner,
-            f"{what} « {name} » est de nouveau visible",
+            f"{what} {quoted(name)} est de nouveau visible",
             "Un modérateur a regardé les signalements : rien à reprocher à "
-            f"{what.lower()} « {name} », de nouveau visible de tous.",
+            f"{what.lower()} {quoted(name)}, de nouveau visible de tous.",
             contestable=False,
         )
     session.commit()
@@ -486,16 +487,16 @@ def set_hidden(
         tell(
             background,
             owner,
-            f"{what} « {name} » a été masquée",
-            f"{what} « {name} » n'est plus visible des autres membres. Toi, tu la vois "
+            f"{what} {quoted(name)} a été masquée",
+            f"{what} {quoted(name)} n'est plus visible des autres membres. Toi, tu la vois "
             f"toujours, et tu peux la modifier.\n\nLa raison : {data.reason.strip()}",
         )
     else:
         tell(
             background,
             owner,
-            f"{what} « {name} » est de nouveau visible",
-            f"{what} « {name} » est de nouveau visible de tous.\n\n"
+            f"{what} {quoted(name)} est de nouveau visible",
+            f"{what} {quoted(name)} est de nouveau visible de tous.\n\n"
             f"Le mot de l'équipe : {data.reason.strip()}",
         )
     return {"detail": "Masqué." if hidden else "Rétabli."}

@@ -22,6 +22,7 @@ import PageTitle from '../components/PageTitle'
 import Unreachable from '../components/Unreachable'
 import { useLeave, useLogOut } from '../lib/useLeave'
 import styles from './AuthPages.module.css'
+import { quoted } from '../lib/text'
 
 function MyCharacters() {
   const mine = useQuery({ queryKey: ['characters', 'mine'], queryFn: fetchMyCharacters })
@@ -183,7 +184,7 @@ function AccountPage() {
             <div className={styles.confirm}>
               <Notice>
                 <p>
-                  Ta fiche « {unpinned} » n'est pas épinglée : elle sera effacée de cet appareil.{' '}
+                  Ta fiche {quoted(unpinned)} n'est pas épinglée : elle sera effacée de cet appareil.{' '}
                   <Link to={RESUME_SHEET}>L'épingler d'abord</Link>
                 </p>
               </Notice>

@@ -11,7 +11,7 @@ import { useToast } from '../../lib/toast'
 import { DECISION_HINTS, DECISION_LABELS, REASON_LABELS, ROLE_LABELS, teamDate } from '../../lib/moderation'
 import TeamGuard from './TeamGuard'
 import styles from './Team.module.css'
-import { plural } from '../../lib/text'
+import { plural, quoted } from '../../lib/text'
 
 const SLUG: Record<string, Target> = { personnage: 'character', histoire: 'story' }
 
@@ -189,7 +189,7 @@ function Case({ target, id }: { target: Target; id: number }) {
                 {r.decision && <span className={styles.badge}>{DECISION_LABELS[r.decision]}</span>}
                 <span className={styles.muted}>le {teamDate(r.created_at)}</span>
               </span>
-              {r.details && <p>{r.automatic ? <WithSheetLinks text={r.details} /> : `« ${r.details} »`}</p>}
+              {r.details && <p>{r.automatic ? <WithSheetLinks text={r.details} /> : quoted(r.details)}</p>}
               {r.automatic ? <span className={styles.muted}>Ouvert par le site : deux fiches, un même nom en jeu</span> : <ReporterLine r={r.reporter} />}
               {r.snapshot && (
                 <details className={styles.snapshot}>

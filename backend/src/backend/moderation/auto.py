@@ -19,6 +19,7 @@ from backend.characters.models import Character
 from backend.config import settings
 from backend.moderation.models import ModerationAction, Report
 from backend.stories.models import Story
+from backend.text import quoted
 
 AUTO_REASON = "Masqué automatiquement : plusieurs membres l'ont signalé. En attente d'un modérateur."
 
@@ -102,8 +103,8 @@ def maybe_hide(
         background.add_task(
             emails.send_email,
             owner.email,
-            f"{what} « {name} » est en attente de vérification",
-            f"Plusieurs membres ont signalé {what.lower()} « {name} ». Elle est cachée aux "
+            f"{what} {quoted(name)} est en attente de vérification",
+            f"Plusieurs membres ont signalé {what.lower()} {quoted(name)}. Elle est cachée aux "
             "autres le temps qu'un modérateur la regarde. Ce n'est pas une sanction : tu la "
             "vois toujours, tu peux la modifier, et ton compte ne change pas.\n\n"
             "Si le signalement n'est pas fondé, elle sera rétablie et tu seras prévenu·e.\n\n"
@@ -121,7 +122,7 @@ def maybe_hide(
         background.add_task(
             emails.send_email,
             member.email,
-            f"Masquage automatique : « {name} »",
+            f"Masquage automatique : {quoted(name)}",
             f"{'Une fiche' if is_character else 'Une histoire'} vient d'être masquée "
             f"automatiquement après plusieurs signalements. À regarder dès que possible :\n\n{link}",
         )

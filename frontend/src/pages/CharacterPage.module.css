@@ -50,7 +50,7 @@
 
 .hook {
   margin: 0.625rem 0 0;
-  font-family: var(--titre);
+  composes: recit from global;
   font-style: italic;
   font-size: clamp(1.1875rem, 3vw, 1.5rem);
   line-height: 1.35;
@@ -148,23 +148,6 @@
 .ooc {
   margin: 0;
   font-style: italic;
-}
-
-.edit {
-  display: inline-flex;
-  align-items: center;
-  min-height: 2.75rem;
-  padding: 0 1rem;
-  border: 2px solid var(--bois);
-  border-radius: 4px;
-  color: var(--bois);
-  font-weight: 600;
-  text-decoration: none;
-}
-
-.edit:hover {
-  background: var(--bois);
-  color: var(--laiton);
 }
 
 .ownerActions {
