@@ -16,10 +16,9 @@ const WELCOME: Welcome = {
   kicker: 'Bienvenue à la taverne',
   line: 'Un compte, et tous tes personnages derrière.',
   points: [
-    { icon: 'compass', text: 'Dis où et quand croiser tes personnages.' },
+    { icon: 'mask', text: 'Une fiche en deux minutes, sans compte pour commencer.' },
+    { icon: 'quill', text: 'Écris tes scènes, même en trois lignes.' },
     { icon: 'eye', text: 'Vois qui joue quand tu joues.' },
-    { icon: 'pin', text: 'Découvre les lieux où chacun traîne.' },
-    { icon: 'quill', text: 'Écris leurs histoires.' },
     { icon: 'bubbles', text: 'Un panneau bienveillant, avec une charte claire.' },
   ],
 }

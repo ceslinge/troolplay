@@ -177,10 +177,10 @@ function HomePage() {
       <section className={`${styles.hero} ${pinned.length ? '' : styles.alone}`}>
         <div className={styles.intro}>
           <p className={styles.kicker}>Rôlistes de Dofus</p>
-          <h1 className={styles.title}>Épingle ton personnage. Trouve ceux qui jouent quand tu joues.</h1>
+          <h1 className={styles.title}>Raconte ton personnage. Garde la trace de vos scènes.</h1>
           <p className={styles.lead}>
-            Un panneau de taverne pour les rôlistes : chacun y affiche la fiche de ses personnages, où les croiser et à
-            quelle heure. Ensuite, la suite s'écrit en jeu… et ici.
+            Une fiche en deux minutes, des histoires qui restent, et ceux qui jouent quand toi. Pas de serveur à rejoindre,
+            pas de format à respecter.
           </p>
           <div className={styles.actions}>
             <Link to="/personnages/nouveau" className={`${buttons.button} ${buttons.primary}`}>
