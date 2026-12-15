@@ -1,7 +1,7 @@
 :root {
   --liege: #a9805a;
   --planche: #8f5f38;
-  --papier: #fbf6ea;
+  --papier: #f8f1e1;
   --encre: #2b2620;
   --bois: #2b1d12;
   --laiton: #e9c98a;
@@ -12,11 +12,20 @@
   --filet: #e0d3ba;
   --medaillon: #efe3c8;
   --medaillon-bord: #c9b48f;
-  --punaise: #a88a55;
-  --punaise-bord: #6f5730;
 
+  /* Le laiton des boutons et des punaises : un dégradé, du reflet à l'ombre. */
+  --laiton-reflet: #f0d595;
+  --laiton-ombre: #b98d3e;
+  /* Une punaise de laiton, partout où une feuille est punaisée. */
+  --punaise: radial-gradient(circle at 35% 30%, #ffe7a8, var(--laiton-ombre) 55%, #6b4a14);
+  --punaise-ombre: 0 2px 3px rgba(0, 0, 0, 0.45);
+  /* La cire des boutons principaux : vive, comme celle des sceaux. */
+  --cire-vive: #b0302a;
+
+  /* L'interface ; les titres ; les textes des joueurs (répliques, fiches, histoires). */
   --texte: 'Work Sans Variable', system-ui, sans-serif;
-  --titre: 'Bitter Variable', Georgia, serif;
+  --titre: 'Fraunces Variable', Georgia, serif;
+  --recit: 'EB Garamond Variable', Georgia, serif;
 
   /* Taille de base du site : tout ce qui est en rem en dépend. */
   font: 90%/1.6 var(--texte);
@@ -32,9 +41,12 @@
 body {
   margin: 0;
   min-height: 100vh;
-  /* Le panneau : des planches de bois, leur fil et leurs joints. */
+  /* Le panneau : des planches de bois, leur fil et leurs joints, sous la lumière d'une lampe
+     de taverne qui tombe d'en haut et laisse les bords dans l'ombre. */
   background-color: var(--planche);
   background-image:
+    radial-gradient(ellipse 70% 40rem at 50% 0, rgba(255, 200, 120, 0.22), transparent 70%),
+    radial-gradient(ellipse 120% 90% at 50% 40%, transparent 55%, rgba(20, 10, 4, 0.45)),
     repeating-linear-gradient(
       to bottom,
       transparent 0 calc(9.5rem - 2px),
@@ -147,6 +159,13 @@ a:hover {
   display: flex;
   align-items: center;
   gap: 0.5rem;
+}
+
+/* Les textes des joueurs (répliques, histoires) : le Garamond, à la même hauteur de minuscules
+   que le reste du site, sinon il paraît plus petit. Les modules le reprennent par « composes ». */
+.recit {
+  font-family: var(--recit);
+  font-size-adjust: 0.5;
 }
 
 /* Une note discrète sous un titre ou un bouton : grise, un peu plus petite. */

@@ -214,7 +214,7 @@ function CommunityPage({ tab }: { tab: Tab }) {
         </button>
       )}
       {tab !== 'histoires' && (
-        <Sheet edge="straight" className={refining ? undefined : styles.folded} contentClassName={styles.filters}>
+        <Sheet className={refining ? undefined : styles.folded} contentClassName={styles.filters}>
           <Chips
             legend="Joue le"
             options={DAY_OPTIONS}

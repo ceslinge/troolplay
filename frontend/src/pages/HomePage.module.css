@@ -76,9 +76,9 @@
   width: 0.55rem;
   height: 0.55rem;
   margin-left: -0.275rem;
-  border: 1px solid var(--punaise-bord);
   border-radius: 50%;
   background: var(--punaise);
+  box-shadow: var(--punaise-ombre);
 }
 
 .voice a {
@@ -99,7 +99,7 @@
 }
 
 .voiceHook {
-  font-family: var(--titre);
+  composes: recit from global;
   font-style: italic;
   font-size: 1.0625rem;
   line-height: 1.4;
@@ -137,27 +137,6 @@
   flex-wrap: wrap;
   gap: 0.75rem;
   padding-top: 0.25rem;
-}
-
-.primary,
-.secondary {
-  display: inline-flex;
-  align-items: center;
-  min-height: 3rem;
-  padding: 0 1.25rem;
-  border: 2px solid var(--bois);
-  border-radius: 4px;
-  font-weight: 600;
-  text-decoration: none;
-}
-
-.primary {
-  background: var(--bois);
-  color: var(--laiton);
-}
-
-.secondary {
-  color: var(--bois);
 }
 
 .pair {
@@ -204,7 +183,7 @@
 
 .quote {
   margin: 0;
-  font-family: var(--titre);
+  composes: recit from global;
   font-style: italic;
   font-size: 1.5rem;
   line-height: 1.35;

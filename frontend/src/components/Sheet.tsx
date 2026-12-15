@@ -5,7 +5,6 @@ import styles from './Sheet.module.css'
 type Props = {
   children: ReactNode
   variant?: 'plain' | 'marked' | 'muted'
-  edge?: 'torn' | 'straight'
   pinned?: boolean
   as?: 'div' | 'section' | 'article' | 'aside'
   /** Placement de la feuille dans la page (largeur, flex…). */
@@ -23,15 +22,10 @@ function tiltFor(seed: string): string {
   return `${((hashString(seed) % 81) - 40) / 100}deg`
 }
 
-/**
- * Une feuille de papier posée sur le panneau.
- * Le support porte l'ombre, le papier porte le bord déchiré :
- * un masque couperait sinon l'ombre avec le bord.
- */
+/** Une feuille de papier posée sur le panneau : le support porte l'ombre, le papier son grain. */
 function Sheet({
   children,
   variant = 'plain',
-  edge = 'torn',
   pinned = false,
   as: Tag = 'div',
   className = '',
@@ -47,7 +41,7 @@ function Sheet({
   return (
     <Tag className={`${styles.sheet} ${className}`} style={style}>
       {pinned && <span className={styles.pin} aria-hidden="true" />}
-      <div className={`${styles.paper} ${styles[variant]} ${styles[edge]} ${contentClassName}`}>
+      <div className={`${styles.paper} ${styles[variant]} ${contentClassName}`}>
         {children}
       </div>
     </Tag>

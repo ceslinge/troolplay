@@ -77,7 +77,7 @@
 }
 
 .habits {
-  font-family: var(--titre);
+  composes: recit from global;
   font-style: italic;
   font-size: 0.875rem;
 }

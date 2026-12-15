@@ -8,6 +8,7 @@ import MessageForm from './MessageForm'
 import Notice from './Notice'
 import Seal from './Seal'
 import styles from './MyDecisions.module.css'
+import { quoted } from '../lib/text'
 
 const CONTEST_MAX = 2000
 
@@ -16,7 +17,7 @@ const longDate = (iso: string) => new Date(iso).toLocaleDateString('fr-FR', { da
 /** Ce que dit la décision, côté personne visée. */
 function title(d: MyDecision): string {
   const what = d.target_story_id ? 'Ton histoire' : 'Ta fiche'
-  const name = d.target_name ? ` « ${d.target_name} »` : ''
+  const name = d.target_name ? ` ${quoted(d.target_name)}` : ''
   switch (d.action) {
     case 'hide':
       return `${what}${name} a été masquée`

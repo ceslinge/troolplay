@@ -10,6 +10,7 @@ import { ACTION_LABELS, entryDetail, hasTarget, OUTCOME_LABELS, teamDate } from 
 import JournalTarget from './JournalTarget'
 import TeamGuard from './TeamGuard'
 import styles from './Team.module.css'
+import { quoted } from '../../lib/text'
 
 const OUTCOME_HINTS: Record<Outcome, string> = {
   upheld: 'La décision reste. La personne reçoit ta réponse par mail.',
@@ -66,7 +67,7 @@ function ContestCard({ contest }: { contest: TeamContest }) {
             · <JournalTarget entry={d} />
           </>
         )}
-        {contest.target_name && ` « ${contest.target_name} »`}
+        {contest.target_name && ` ${quoted(contest.target_name)}`}
       </h2>
       <p className={styles.muted}>
         Décidé le {teamDate(d.created_at)} : {d.reason}

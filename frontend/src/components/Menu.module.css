@@ -125,9 +125,9 @@
   width: 0.5rem;
   height: 0.5rem;
   margin-left: -0.25rem;
-  border: 1px solid var(--punaise-bord);
   border-radius: 50%;
   background: var(--punaise);
+  box-shadow: var(--punaise-ombre);
 }
 
 .above {

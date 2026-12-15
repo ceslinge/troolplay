@@ -22,7 +22,7 @@ from backend.characters.routes import load_character
 from backend.config import settings
 from backend.db import SessionDep
 from backend.stories.models import Story
-from backend.text import of_name
+from backend.text import of_name, quoted
 
 router = APIRouter(prefix="/preview", tags=["previews"], include_in_schema=False)
 
@@ -98,7 +98,7 @@ def character_preview(character_id: int, session: SessionDep) -> HTMLResponse:
         or None,
     ]
     line = " · ".join(f for f in facts if f)
-    hook = f"« {character.hook} »" if character.hook else None
+    hook = quoted(character.hook) if character.hook else None
     description = " — ".join(part for part in (hook, line) if part) or SITE_LINE
     return page(path, character.name, description, kind="profile")
 

@@ -27,3 +27,6 @@ export function ofName(name: string): string {
   const elided = VOWEL.test(name) || (/^y/i.test(name) && !VOWEL.test(name.slice(1)))
   return elided ? `d’${name}` : `de ${name}`
 }
+
+/** Une réplique ou un nom entre guillemets français, avec des espaces insécables : « » ne part jamais seul à la ligne. */
+export const quoted = (text: string) => `«\u00a0${text}\u00a0»`

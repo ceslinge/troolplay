@@ -1,7 +1,8 @@
 /* Comme dans un livre : des lignes pas trop longues, un texte qui respire. */
 .text {
   max-width: 38rem;
-  font-family: var(--titre);
+  /* Les textes des joueurs se lisent comme un livre. */
+  composes: recit from global;
   font-size: 1.0625rem;
   line-height: 1.75;
   color: var(--encre);

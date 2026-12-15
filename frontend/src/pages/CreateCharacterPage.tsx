@@ -31,7 +31,7 @@ import { setActiveCharacter, useMyCharacters } from '../lib/activeCharacter'
 import PageTitle from '../components/PageTitle'
 import styles from './CreateCharacterPage.module.css'
 import { useNamesakes } from '../lib/useNamesakes'
-import { ofName } from '../lib/text'
+import { ofName, quoted } from '../lib/text'
 
 /**
  * Les étapes du mode guidé, et les champs que chacune remplit. L'essentiel d'abord (qui, où,
@@ -145,7 +145,7 @@ function CreateCharacterPage() {
           </p>
           {draft.name.trim() && (
             <p>
-              Ta fiche « {draft.name.trim()} » t'attend sur cet appareil : une fois la place faite, reviens ici pour
+              Ta fiche {quoted(draft.name.trim())} t'attend sur cet appareil : une fois la place faite, reviens ici pour
               l'épingler.
             </p>
           )}

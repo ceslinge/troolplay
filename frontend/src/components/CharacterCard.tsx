@@ -5,6 +5,7 @@ import { formatSchedule } from '../lib/schedule'
 import styles from './CharacterCard.module.css'
 import Seal from './Seal'
 import Sheet from './Sheet'
+import { quoted } from '../lib/text'
 
 type Props = {
   character: CharacterSummary
@@ -25,7 +26,7 @@ function CharacterCard({ character: c }: Props) {
             {facts && <span className={styles.facts}>{facts}</span>}
           </div>
         </div>
-        {c.hook && <p className={styles.hook}>« {c.hook} »</p>}
+        {c.hook && <p className={styles.hook}>{quoted(c.hook)}</p>}
         {schedule && <p className={styles.schedule}>{schedule}</p>}
         {c.inactive && <span className={styles.inactive}>En retrait</span>}
       </Sheet>

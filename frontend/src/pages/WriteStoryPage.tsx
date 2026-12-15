@@ -35,6 +35,7 @@ import { WARNING_OPTIONS } from '../lib/stories'
 import { useToast } from '../lib/toast'
 import { useMe } from '../lib/useMe'
 import styles from './WriteStoryPage.module.css'
+import { quoted } from '../lib/text'
 
 type Draft = {
   character_id: number
@@ -551,7 +552,7 @@ function WriteStoryPage() {
     enabled: storyId !== null && !created,
   })
 
-  const heading = storyId === null || created ? 'Écrire une histoire' : story.data ? `Modifier « ${story.data.title} »` : 'Modifier une histoire'
+  const heading = storyId === null || created ? 'Écrire une histoire' : story.data ? `Modifier ${quoted(story.data.title)}` : 'Modifier une histoire'
   const page = (content: ReactNode) => (
     <main className={styles.page}>
       <PageTitle>{heading}</PageTitle>

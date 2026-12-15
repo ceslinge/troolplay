@@ -9,6 +9,7 @@ from sqlalchemy.orm import Session
 from backend.characters.models import Character
 from backend.servers.models import GameServer
 from backend.stories.models import Story
+from backend.text import quoted
 
 TEXT = "Le vent tournait. Encore une nuit sans sommeil, pensa-t-elle."
 
@@ -40,7 +41,7 @@ def test_a_sheet_shows_its_name_its_line_and_where_to_find_it(
 
     assert meta(html, "og:title") == "Maëlis"
     assert meta(html, "og:description") == (
-        f"« Le large ne pose pas de questions. » — {server.name} · Crâ niv. 120"
+        f"{quoted('Le large ne pose pas de questions.')} — {server.name} · Crâ niv. 120"
     )
     assert meta(html, "og:image").endswith("/apercu.png")
     assert meta(html, "og:url").endswith(f"/personnages/{mine}")

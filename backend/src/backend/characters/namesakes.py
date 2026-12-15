@@ -19,6 +19,7 @@ from backend.characters.models import Character
 from backend.characters.schemas import CharacterOut
 from backend.characters.seals import SealEmblem, SealForm, SealWax
 from backend.moderation.models import Report
+from backend.text import quoted
 
 
 def same(column, value: str) -> ColumnElement[bool]:
@@ -114,8 +115,8 @@ def flag_ingame_twin(session: Session, character: Character) -> None:
             reported_user_id=character.user_id,
             reason="impersonation",
             details=(
-                f"Même nom en jeu (« {character.ingame_name} ») que la fiche n°{twin.id} "
-                f"(« {twin.name} ») sur ce serveur. À vérifier en jeu (charte de modération)."
+                f"Même nom en jeu ({quoted(character.ingame_name or '')}) que la fiche n°{twin.id} "
+                f"({quoted(twin.name)}) sur ce serveur. À vérifier en jeu (charte de modération)."
             ),
             snapshot=CharacterOut.model_validate(character).model_dump(mode="json"),
             target_character_id=character.id,
