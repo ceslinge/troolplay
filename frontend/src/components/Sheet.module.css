@@ -26,6 +26,11 @@
   background-color: var(--papier-sombre);
 }
 
+/* Un post-it jaune pâle : ce qui est dit hors du jeu. */
+.note {
+  background-color: #fff6d2;
+}
+
 /* Une punaise de laiton, plantée au-dessus de la feuille, qui jette son ombre. */
 .pin {
   position: absolute;

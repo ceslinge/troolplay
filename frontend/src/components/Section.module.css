@@ -4,6 +4,12 @@
   align-items: flex-start;
 }
 
+/* Un filet fin entre deux parties de la fiche. */
+.section + .section {
+  padding-top: 1.375rem;
+  border-top: 1px solid var(--filet);
+}
+
 .body {
   min-width: 0;
   display: flex;

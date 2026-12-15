@@ -103,7 +103,14 @@ function CharacterPage() {
   const { character: c, age } = query.data
   const sections = sectionsOf(c)
   const schedule = formatSchedule(c.play_days, c.play_periods)
-  const meta = c.server ? `Sur ${c.server.name}${c.server.closed ? ' (serveur fermé)' : ''}` : null
+  // En tête de fiche, en une ligne : où il joue, ce qu'il est.
+  const kicker = [
+    c.server && `${c.server.name}${c.server.closed ? ' (serveur fermé)' : ''}`,
+    c.class && CLASS_LABELS[c.class],
+    c.level && `niveau ${c.level}`,
+  ]
+    .filter(Boolean)
+    .join(' · ')
   const findTitle = agree(c.gender, {
     feminine: 'La retrouver en jeu',
     masculine: 'Le retrouver en jeu',
@@ -118,7 +125,7 @@ function CharacterPage() {
         {/* En attendant de vrais portraits (#177), le sceau en grand. */}
         <Seal character={c} size="xl" />
         <div className={styles.identity}>
-          {meta && <span className={styles.meta}>{meta}</span>}
+          {kicker && <span className={styles.kicker}>{kicker}</span>}
           <h1 className={styles.name}>{c.name}</h1>
           {c.is_mine && (
             <div className={styles.ownerActions}>
@@ -171,7 +178,7 @@ function CharacterPage() {
           >
             {sections.map((section) => (
               <Section key={section.id} id={section.id} icon={section.icon} title={section.title} tone={section.tone}>
-                <p>{section.text}</p>
+                <p className={styles.sectionText}>{section.text}</p>
               </Section>
             ))}
           </Sheet>
@@ -179,22 +186,12 @@ function CharacterPage() {
 
         {/* Pas d'aside : un repère « complémentaire » ne se range pas dans main. */}
         <div className={styles.aside}>
-          <Sheet variant="marked" as="section" seed={`${c.id}-en-jeu`} age={age}>
+          <Sheet as="section" seed={`${c.id}-en-jeu`} swing={1} fastener="pin" age={age}>
             <div id="en-jeu" className={styles.findTitle}>
               <Medallion icon="pin" />
               <h2>{findTitle}</h2>
             </div>
             <dl className={styles.facts}>
-              <div>
-                <dt>Classe</dt>
-                <dd>{c.class ? CLASS_LABELS[c.class] : <em>Un mystère, pour l'instant</em>}</dd>
-              </div>
-              {c.level && (
-                <div>
-                  <dt>Niveau</dt>
-                  <dd>{c.level}</dd>
-                </div>
-              )}
               {c.ingame_name && (
                 <div>
                   <dt>Nom en jeu</dt>
@@ -225,7 +222,7 @@ function CharacterPage() {
           </Sheet>
 
           {c.ooc_note && (
-            <Sheet variant="muted" seed={`${c.id}-hrp`} age={age}>
+            <Sheet variant="note" seed={`${c.id}-hrp`} swing={1.2} fastener="tape" age={age}>
               <h2 className={styles.oocTitle}>Un mot hors RP</h2>
               <p className={styles.ooc}>{c.ooc_note}</p>
             </Sheet>
