@@ -31,6 +31,7 @@ import {
 import { setActiveCharacter, useMyCharacters } from '../lib/activeCharacter'
 import PageTitle from '../components/PageTitle'
 import styles from './CreateCharacterPage.module.css'
+import WithPreview from './WithPreview'
 import { useNamesakes } from '../lib/useNamesakes'
 import { ofName, quoted } from '../lib/text'
 
@@ -163,98 +164,104 @@ function CreateCharacterPage() {
   return (
     <main className={styles.page}>
       <PageTitle>Présenter un nouveau personnage</PageTitle>
-      <div className={styles.top}>
-        <h1 className={`paper-tag ${styles.title}`}>Présenter un nouveau personnage</h1>
+      <h1 className={`paper-tag ${styles.title}`}>Présenter un nouveau personnage</h1>
+      <div className={styles.intro}>
+        <p>
+          {me.data
+            ? 'Seuls le nom et le serveur sont obligatoires. Ton brouillon est gardé sur cet appareil, tu peux revenir plus tard.'
+            : "Pas besoin de compte pour commencer : ta fiche est gardée sur cet appareil. Seuls le nom et le serveur sont obligatoires."}
+        </p>
+        {/* Une question à la fois par défaut : un nouveau venu n'a pas à choisir avant d'avoir commencé. */}
+        <button type="button" className={`action-link ${styles.switch}`} onClick={() => setMode(mode === 'guided' ? 'free' : 'guided')}>
+          {mode === 'guided' ? "Je préfère tout voir d'un coup" : 'Revenir aux questions une à une'}
+        </button>
       </div>
-      <p className={styles.lead}>
-        {me.data
-          ? 'Seuls le nom et le serveur sont obligatoires. Ton brouillon est gardé sur cet appareil, tu peux revenir plus tard.'
-          : "Pas besoin de compte pour commencer : ta fiche est gardée sur cet appareil. Seuls le nom et le serveur sont obligatoires."}
-      </p>
       {me.data && params.get('reprise') && draft.name.trim() && (
         <Notice tone="success">
           <p>Ta fiche t'attendait. Relis-la si tu veux, puis épingle-la.</p>
         </Notice>
       )}
-      {inviting && !me.data && (
-        <Sheet seed="creation-invitation" as="section" contentClassName={styles.invite}>
-          <h2 className={styles.question}>
-            {agree(draft.gender, {
-              feminine: `${draft.name.trim()} est prête à être épinglée`,
-              masculine: `${draft.name.trim()} est prêt à être épinglé`,
-              neutral: `La fiche ${ofName(draft.name.trim())} est prête à être épinglée`,
-            })}
-          </h2>
-          <p>Crée ton compte : elle est épinglée tout de suite, et tout le monde la verra dès que tu auras confirmé ton adresse.</p>
-          <SignupForm
-            submitLabel="Créer mon compte et l'épingler"
-            onSignedUp={() => create.mutate(toCreateRequest(draft))}
-            after={
-              <Link to={`/connexion?suite=${encodeURIComponent(RESUME_SHEET)}`}>J'ai déjà un compte</Link>
-            }
-          />
-        </Sheet>
-      )}
-      {/* Une question à la fois par défaut : un nouveau venu n'a pas à choisir avant d'avoir commencé. */}
-      <button type="button" className={`action-link ${styles.switch}`} onClick={() => setMode(mode === 'guided' ? 'free' : 'guided')}>
-        {mode === 'guided' ? "Je préfère tout voir d'un coup" : 'Revenir aux questions une à une'}
-      </button>
+      <WithPreview draft={draft} server={server}>
+        {inviting && !me.data && (
+          <Sheet seed="creation-invitation" as="section" contentClassName={styles.invite}>
+            <h2 className={styles.question}>
+              {agree(draft.gender, {
+                feminine: `${draft.name.trim()} est prête à être épinglée`,
+                masculine: `${draft.name.trim()} est prêt à être épinglé`,
+                neutral: `La fiche ${ofName(draft.name.trim())} est prête à être épinglée`,
+              })}
+            </h2>
+            <p>Crée ton compte : elle est épinglée tout de suite, et tout le monde la verra dès que tu auras confirmé ton adresse.</p>
+            <SignupForm
+              submitLabel="Créer mon compte et l'épingler"
+              onSignedUp={() => create.mutate(toCreateRequest(draft))}
+              after={
+                <Link to={`/connexion?suite=${encodeURIComponent(RESUME_SHEET)}`}>J'ai déjà un compte</Link>
+              }
+            />
+          </Sheet>
+        )}
+        {create.isError && !(create.error instanceof ApiError && create.error.status === 422) && (
+          <Notice tone="error">
+            <p>{create.error.message}</p>
+          </Notice>
+        )}
 
-      {create.isError && !(create.error instanceof ApiError && create.error.status === 422) && (
-        <Notice tone="error">
-          <p>{create.error.message}</p>
-        </Notice>
-      )}
-
-      {mode === 'guided' ? (
-        <Sheet seed={`creation-${step}`} as="section" contentClassName={styles.card}>
-          <span className={styles.progress}>
-            Question {step + 1} sur {STEPS.length}
-          </span>
-          {STEPS[step].title && <h2 className={styles.question}>{STEPS[step].title}</h2>}
-          <div className={styles.stack}>{STEPS[step].fields.map((key) => <div key={key}>{parts[key]}</div>)}</div>
-          <div className={styles.nav}>
-            {step > 0 && (
-              <Button variant="secondary" onClick={() => setStep(step - 1)}>
-                Précédent
-              </Button>
+        {mode === 'guided' ? (
+          <Sheet seed={`creation-${step}`} as="section" contentClassName={styles.card}>
+            <div className={styles.progress}>
+              <span>
+                Question {step + 1} sur {STEPS.length}
+              </span>
+              <span className={styles.bar} aria-hidden="true">
+                <span style={{ width: `${((step + 1) / STEPS.length) * 100}%` }} />
+              </span>
+            </div>
+            {STEPS[step].title && <h2 className={styles.question}>{STEPS[step].title}</h2>}
+            <div className={styles.stack}>{STEPS[step].fields.map((key) => <div key={key}>{parts[key]}</div>)}</div>
+            <div className={styles.nav}>
+              {step > 0 && (
+                <Button variant="secondary" onClick={() => setStep(step - 1)}>
+                  Précédent
+                </Button>
+              )}
+              {last ? (
+                <Button busy={create.isPending} onClick={() => submit()}>
+                  Épingler mon personnage
+                </Button>
+              ) : (
+                <>
+                  {step > 0 && (
+                    <button type="button" className={`action-link ${styles.skip}`} onClick={() => setStep(step + 1)}>
+                      Passer
+                    </button>
+                  )}
+                  <Button onClick={() => setStep(step + 1)}>Suivant</Button>
+                </>
+              )}
+            </div>
+            {step > 0 && firstStepDone && !last && (
+              <button type="button" className={`action-link ${styles.skip}`} onClick={() => submit()}>
+                Épingler tout de suite, je compléterai plus tard
+              </button>
             )}
-            {last ? (
-              <Button busy={create.isPending} onClick={() => submit()}>
+          </Sheet>
+        ) : (
+          <form onSubmit={submit} noValidate className={styles.stack}>
+            {groups.map((group) => (
+              <Sheet key={group.title} seed={`creation-${group.title}`} as="section" contentClassName={styles.card}>
+                <h2 className={styles.question}>{group.title}</h2>
+                <div className={styles.stack}>{group.fields.map((key) => <div key={key}>{parts[key]}</div>)}</div>
+              </Sheet>
+            ))}
+            <div className={`${styles.nav} save-bar`}>
+              <Button type="submit" busy={create.isPending}>
                 Épingler mon personnage
               </Button>
-            ) : (
-              <>
-                {step > 0 && (
-                  <button type="button" className={`action-link ${styles.skip}`} onClick={() => setStep(step + 1)}>
-                    Passer
-                  </button>
-                )}
-                <Button onClick={() => setStep(step + 1)}>Suivant</Button>
-              </>
-            )}
-          </div>
-          {step > 0 && firstStepDone && !last && (
-            <button type="button" className={`action-link ${styles.skip}`} onClick={() => submit()}>
-              Épingler tout de suite, je compléterai plus tard
-            </button>
-          )}
-        </Sheet>
-      ) : (
-        <form onSubmit={submit} noValidate className={styles.stack}>
-          {groups.map((group) => (
-            <Sheet key={group.title} seed={`creation-${group.title}`} as="section" contentClassName={styles.card}>
-              <h2 className={styles.question}>{group.title}</h2>
-              <div className={styles.stack}>{group.fields.map((key) => <div key={key}>{parts[key]}</div>)}</div>
-            </Sheet>
-          ))}
-          <div className={styles.nav}>
-            <Button type="submit" busy={create.isPending}>
-              Épingler mon personnage
-            </Button>
-          </div>
-        </form>
-      )}
+            </div>
+          </form>
+        )}
+      </WithPreview>
     </main>
   )
 }
