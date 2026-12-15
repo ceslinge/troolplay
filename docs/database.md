@@ -41,7 +41,7 @@ erDiagram
 | throttle_events | action limitée (inscription, renvoi d'email) | index sur la date | |
 
 ## Colonnes
-- **users** : id, email, password_hash, role, email_verified_at, banned_at, banned_until, report_banned_at, created_at
+- **users** : id, email, password_hash, role, email_verified_at, verify_reminded_at (le rappel avant effacement d'un compte jamais confirmé, #200), banned_at, banned_until, report_banned_at, created_at
 - **game_servers** : id, game, name, is_active, catalog_name (son nom dans le catalogue, s'il en vient : renommé sur le site, il n'y revient pas en double)
 - **characters** : id, user_id, server_id, is_npc, name, gender, ingame_name, class, level, avatar, seal_wax, seal_form, seal_emblem, hook, appearance, personality, backstory, goals, flaws, rumors, ooc_note, play_days, play_periods, inactive_at, inactive_note, hidden_at, position, created_at, updated_at
 - **character_hangouts** : id, character_id, area, x, y, label, habits

@@ -8,6 +8,7 @@ La relecture du site suivant le [Top 10 de l'OWASP](https://owasp.org/Top10/) (#
 - **`docs/permissions.md` est la spécification** : `tests/test_permissions_doc.py` lit son tableau et, pour chaque action et chaque rôle, essaie vraiment contre l'API. Document et code ne peuvent pas diverger.
 - On n'agit que sur un rang inférieur au sien (`outranks`) ; le dernier admin reste admin.
 - Un compte suspendu n'atteint que quatre routes (`SessionUser`) ; `tests/test_suspended.py` vérifie toutes les autres.
+- Un compte qui n'a pas confirmé son adresse n'atteint que ses fiches et son compte (`NewcomerUser`), et ses fiches ne sont visibles que de lui (`Character.public`) ; `tests/test_unverified.py` vérifie toutes les autres routes.
 - Le contenu d'un autre (brouillon, contestation, demande à l'équipe) répond 404, pas 403 : on ne confirme pas qu'il existe.
 - Aucune réponse publique ne contient de `user_id` (décision 6).
 
@@ -44,6 +45,7 @@ La relecture du site suivant le [Top 10 de l'OWASP](https://owasp.org/Top10/) (#
 - Connexion : même réponse et même durée pour une adresse inconnue ou un mauvais mot de passe ; limite par adresse et par IP.
 - Nouvelle session à chaque connexion ; déconnexion effacée côté serveur ; changer ou réinitialiser son mot de passe ferme les autres sessions.
 - Liens de vérification et de réinitialisation : expirent, ne servent qu'une fois.
+- Connecté dès l'inscription, adresse confirmée ensuite (#200) : voir « Risques acceptés ». Un compte jamais confirmé est effacé à 7 jours.
 - CSRF : cookies `SameSite=Lax`, et toute requête qui modifie quelque chose doit venir du site (en-tête `Origin` vérifié).
 
 ## A08 · Intégrité
@@ -57,6 +59,19 @@ La relecture du site suivant le [Top 10 de l'OWASP](https://owasp.org/Top10/) (#
 ## A10 · Requêtes côté serveur (SSRF)
 
 - Le serveur n'appelle aucune adresse fournie par un membre. À revoir si les portraits passent un jour par un site extérieur.
+
+## Risques acceptés
+
+Les compromis faits en connaissance de cause : ce qu'on accepte, pourquoi, ce qui le limite, et quand le revoir.
+
+| Depuis | Risque | Pourquoi on l'accepte | Ce qui le limite | À revoir |
+|---|---|---|---|---|
+| 2026-12-15, #200 | **L'inscription dit si une adresse a déjà un compte.** Quelqu'un peut savoir qu'une adresse joue ici. | Un compte prêt sans attendre le mail est le premier levier pour faire venir des joueurs ; le mail tombe encore souvent en indésirables (#45). | 5 inscriptions par heure et par IP. Le mot de passe oublié et le renvoi de lien, eux, ne disent rien. | Si un membre se plaint d'être pisté, ou si des inscriptions en série apparaissent. |
+| 2026-12-15, #200 | **Des comptes connectés sans adresse confirmée** : des comptes jetables peuvent exister. | Même raison. | Ils ne font que leurs fiches, que personne ne voit ; aucune action envers les autres ; 10 créations de fiche par jour ; effacés à 7 jours. | Si des comptes jetables servent à autre chose. |
+| Décision 6 | **Le lien entre un compte et ses personnages se devine** (mêmes horaires, même style). | Le site ne l'affiche pas, mais le cacher vraiment bloquerait des fonctionnalités. #201 permettra de le montrer, au choix du joueur. | Rien ne l'affiche ; aucune réponse publique ne contient de `user_id`. | Avec #201. |
+| 2026-11, #54 | **Aucune copie des sauvegardes hors du serveur.** Si le serveur disparaît, la base aussi. | Le stockage d'OVH refuse de s'activer ; on attend leur support. | Sauvegarde chaque nuit sur le serveur, 7 jours et 4 dimanches ; la sauvegarde automatique du VPS proposée par OVH. | Dès que le stockage en ligne marche, ou avant d'avoir de vrais joueurs. |
+| 2026-11, #45 | **DMARC en `p=none`** : un mail qui se fait passer pour contact@troolplay.fr n'est pas rejeté. | Le domaine est neuf : on observe avant de durcir. | SPF et DKIM passent ; les rapports DMARC arrivent. | Passer en `p=quarantine` une fois les rapports propres. |
+| 2026-11, #61 | **Pas d'alerte** si le site tombe ou si une sauvegarde échoue. | Pas encore de joueurs à prévenir. | Les journaux du serveur. | Avant de faire venir des joueurs. |
 
 ## Reste à faire, hors du code
 
