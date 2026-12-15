@@ -2,7 +2,7 @@ from datetime import UTC, datetime, timedelta
 from typing import Annotated, Literal
 
 from fastapi import APIRouter, HTTPException, Query
-from sqlalchemy import func, select
+from sqlalchemy import and_, func, select
 from sqlalchemy.orm import Session, selectinload
 
 from backend.accounts.models import User
@@ -120,14 +120,17 @@ def list_stories(
             Character.public,
         )
     )
+    owner = False
     if character_id is not None:
         query = query.where(Story.character_id == character_id)
     elif mentioning is not None:
+        # Son propriétaire voit aussi les liens qu'il a retirés, pour pouvoir les rétablir.
+        cited = StoryMention.character_id == mentioning
+        owner = owns(session, mentioning, user)
+        if not owner:
+            cited = and_(cited, StoryMention.refused_at.is_(None))
         # Celles que signent des personnages qu'on ignore restent tues, comme dans les listes.
-        query = query.where(
-            Story.citations.any(StoryMention.character_id == mentioning),
-            not_ignored(user),
-        )
+        query = query.where(Story.citations.any(cited), not_ignored(user))
     else:
         # Les listes (d'un serveur, ou de tous) taisent les personnages ignorés ; sur leur fiche, on les a ouverts exprès.
         query = query.where(not_ignored(user))
@@ -148,8 +151,57 @@ def list_stories(
         .offset(offset)
     )
     return StoryList(
-        items=[StorySummary.model_validate(s) for s in stories], total=total
+        items=[summarize(s, mentioning if owner else None) for s in stories],
+        total=total,
     )
+
+
+def summarize(story: Story, removed_for: int | None) -> StorySummary:
+    """Le résumé ; pour le propriétaire d'un personnage cité, s'il en a retiré le lien."""
+    item = StorySummary.model_validate(story)
+    if removed_for is None:
+        return item
+    removed = any(
+        m.character_id == removed_for and m.refused_at is not None
+        for m in story.citations
+    )
+    return item.model_copy(update={"link_removed": removed})
+
+
+def owns(session: Session, character_id: int, user: User) -> bool:
+    character = session.get(Character, character_id)
+    return character is not None and character.user_id == user.id
+
+
+def own_citation(
+    session: Session, story_id: int, character_id: int, user: User
+) -> StoryMention:
+    """La citation d'un de mes personnages, dans une histoire que je peux lire, ou 404."""
+    load_story(session, story_id, user)
+    mention = session.get(StoryMention, (story_id, character_id))
+    if mention is None or not owns(session, character_id, user):
+        raise HTTPException(status_code=404, detail="Citation introuvable")
+    return mention
+
+
+@router.delete("/{story_id}/mentions/{character_id}", status_code=204)
+def remove_mention_link(
+    story_id: int, character_id: int, user: CurrentUser, session: SessionDep
+) -> None:
+    """Le propriétaire du personnage cité retire le lien : le nom reste, en texte simple.
+    L'auteur n'en est pas prévenu."""
+    mention = own_citation(session, story_id, character_id, user)
+    mention.refused_at = mention.refused_at or datetime.now(UTC)
+    session.commit()
+
+
+@router.put("/{story_id}/mentions/{character_id}", status_code=204)
+def restore_mention_link(
+    story_id: int, character_id: int, user: CurrentUser, session: SessionDep
+) -> None:
+    """Retiré par erreur : le lien revient."""
+    own_citation(session, story_id, character_id, user).refused_at = None
+    session.commit()
 
 
 @router.get("/{story_id}")

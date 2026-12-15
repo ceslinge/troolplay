@@ -74,7 +74,8 @@ class StoryMention(Base):
     """Un personnage cité dans une histoire : de quoi montrer « Cité dans » sur sa fiche.
 
     Le texte garde le nom écrit ; le lien, lui, suit la fiche. Une fiche supprimée emporte
-    le lien, et la mention retombe en texte simple.
+    le lien, et la mention retombe en texte simple. Le propriétaire du personnage cité peut
+    aussi retirer le lien (refused_at), et le rétablir : le refus survit aux réécritures.
     """
 
     __tablename__ = "story_mentions"
@@ -85,3 +86,4 @@ class StoryMention(Base):
     character_id: Mapped[int] = mapped_column(
         ForeignKey("characters.id", ondelete="CASCADE"), primary_key=True, index=True
     )
+    refused_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))

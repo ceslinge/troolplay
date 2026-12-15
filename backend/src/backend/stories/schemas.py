@@ -92,6 +92,8 @@ class StorySummary(BaseModel):
     content_note: str | None
     published_at: datetime | None
     body: str = Field(exclude=True)
+    # Dans « Cité dans », pour le seul propriétaire du personnage : il a retiré ce lien.
+    link_removed: bool = False
 
     @computed_field
     def reading_minutes(self) -> int:

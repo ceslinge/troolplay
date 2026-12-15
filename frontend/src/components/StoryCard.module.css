@@ -66,3 +66,13 @@
   background: var(--papier-sombre);
   font-size: 0.9375rem;
 }
+
+.footer {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0.25rem 1rem;
+  padding-top: 0.5rem;
+  border-top: 1px solid var(--filet);
+  font-size: 0.875rem;
+}
