@@ -567,7 +567,9 @@ Une réponse 429 porte l'en-tête `Retry-After`, en secondes.
 
 ### Ne pas révéler qui est inscrit
 
-L'inscription, le mot de passe oublié et le renvoi de vérification répondent la même chose, que l'adresse existe ou non. Si l'adresse a déjà un compte, c'est son propriétaire qui reçoit un email pour le prévenir. Personne ne peut tester si quelqu'un est inscrit.
+Le mot de passe oublié et le renvoi de vérification répondent la même chose, que l'adresse existe ou non.
+
+L'inscription, elle, dit si l'adresse est déjà prise (#200) : c'est le prix d'un compte prêt sans attendre le mail. La limite de 5 inscriptions par heure et par IP freine qui voudrait tester des adresses en série. Ce compromis est consigné dans `docs/security.md`, « Risques acceptés ».
 
 ## Routes des comptes
 
@@ -583,9 +585,19 @@ Corps :
 
 `accept_rules` (les règles d'usage) et `age_confirmed` (« J'ai au moins 18 ans ») doivent valoir `true`.
 
-Réponse 202 : `{"detail": "Si cette adresse est libre, un lien de vérification vient de partir."}`. Le compte est créé, mais il faut vérifier l'adresse avant de se connecter.
+Réponse 201, avec le cookie `session` : le compte est créé et **connecté tout de suite** (#200). Un lien de vérification part par mail.
 
-Erreurs : 422 (adresse invalide, mot de passe trop court ou trop long, case non cochée), 429.
+Erreurs : 422 (adresse invalide ou déjà prise, mot de passe trop court ou trop long, case non cochée), 429.
+
+### Avant de confirmer son adresse
+
+Un compte qui n'a pas encore confirmé son adresse (`verified: false` dans `GET /api/me`) ne peut faire que ceci :
+- ses fiches : créer, modifier, retirer, ranger, ses lieux. Personne d'autre ne les voit, ni dans les listes ni par leur lien (404) ;
+- son compte : `GET /api/me`, l'export, changer son mot de passe, se déconnecter, supprimer son compte.
+
+Toute autre route qui demande d'être connecté répond 403 « Confirme d'abord ton adresse ». `tests/test_unverified.py` vérifie chaque route. Il n'a aucune capacité.
+
+Dès que l'adresse est confirmée, ses fiches apparaissent sur le panneau. Un compte jamais confirmé reçoit un rappel par mail au bout de 5 jours, puis il est effacé, avec ses fiches, au bout de 7.
 
 ### Vérifier son adresse
 
@@ -608,7 +620,7 @@ Réponse 204, avec le cookie `session`.
 Erreurs :
 
 - 401 « Email ou mot de passe incorrect », sans préciser lequel ;
-- 403 si l'adresse n'est pas encore vérifiée. Seulement quand le mot de passe est bon, pour ne rien révéler à un inconnu. Un compte suspendu, lui, se connecte : voir « Contester une décision » ;
+- un compte dont l'adresse n'est pas encore confirmée se connecte : voir « Avant de confirmer son adresse ». Un compte suspendu aussi : voir « Contester une décision » ;
 - 429.
 
 ### Se déconnecter
@@ -626,8 +638,10 @@ Réponse 200 :
 ```json
 {"email": "toi@example.com", "role": "moderator", "created_at": "2026-11-23T10:00:00Z",
  "capabilities": ["ban", "moderate", "see_hidden", "see_owner"],
- "suspended": false, "suspended_until": null}
+ "verified": true, "suspended": false, "suspended_until": null}
 ```
+
+`verified` : l'adresse est confirmée. Sinon, le site invite à le faire, et sait ce qui reste fermé.
 
 `suspended` : le compte est suspendu, jusqu'à `suspended_until` (vide : définitivement). Le site ne lui montre alors que sa suspension, de quoi la contester, et les pages légales.
 

@@ -22,9 +22,9 @@
 | 18 | Pages légales avant l'alpha | il en faut dès les premiers vrais comptes | proposée |
 | 19 | Frontend en composants réutilisables, avec des variantes | le style panneau revient partout (feuille, médaillon, sceau, onglet) : on l'écrit une fois | acceptée |
 | 20 | Caddy en production | un seul site : HTTPS automatique, sert le frontend et transmet /api au backend, config de quelques lignes | acceptée |
-| 21 | Adresse vérifiée avant la première connexion | limite les faux comptes, et le mot de passe oublié a besoin d'une adresse qui marche | proposée |
+| 21 | Adresse vérifiée avant la première connexion | limite les faux comptes, et le mot de passe oublié a besoin d'une adresse qui marche | remplacée par 32 |
 | 22 | Sessions stockées en base, en empreinte | on peut les fermer à distance (déconnexion, mot de passe changé, bannissement), et une fuite de la base n'en ouvre aucune | proposée |
-| 23 | Aucune route ne révèle si une adresse est inscrite | une commu RP est petite, savoir qui joue peut suffire à harceler | proposée |
+| 23 | Aucune route ne révèle si une adresse est inscrite | une commu RP est petite, savoir qui joue peut suffire à harceler | assouplie par 32 : l'inscription le dit, le reste non |
 | 24 | 18 ans minimum pour s'inscrire | le RP mène vite à des relations entre personnages, et bientôt à des lettres privées : on évite de mêler adultes et mineurs | acceptée |
 | 25 | Fiches publiques, histoires réservées aux membres | les fiches attirent et s'affichent dans Discord, les histoires portent les thèmes les plus durs | acceptée |
 | 26 | Pas de contenu sexuel explicite | il imposerait une vraie vérification d'âge, hors de portée d'un projet de fan, et ce n'est pas le propos du site | acceptée |
@@ -33,3 +33,4 @@
 | 29 | Un personnage peut changer de serveur, dans le même jeu | en jeu, on déménage (transfert payant, fusion, serveur temporaire qui ferme). La fiche suit avec son histoire : c'est le même personnage | acceptée |
 | 30 | Pas de guilde ni d'alliance sur la fiche | peu de guildes sont RP et beaucoup de rôlistes n'en ont pas ; le site ne peut pas vérifier une appartenance, et chercher par guilde se fait déjà en jeu. Un joueur pour qui sa guilde compte en parle dans l'histoire de son personnage. Les groupes de RP, de guilde ou non, viendront avec les événements | acceptée |
 | 31 | 10 personnages au plus par compte, rangés par leur joueur | assez pour plusieurs vies, pas au point d'encombrer la barre ni l'annuaire. L'ordre de la barre est celui que le joueur choisit dans son compte | acceptée |
+| 32 | Connecté dès l'inscription, adresse confirmée ensuite | le mail de vérification était la plus grosse friction (souvent en indésirables). Avant confirmation, on ne fait que ses fiches, que personne ne voit ; rappel à 5 jours, effacement à 7. L'inscription dit si une adresse est prise : risque accepté, consigné dans `docs/security.md` | acceptée |
