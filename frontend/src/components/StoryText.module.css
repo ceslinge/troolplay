@@ -27,3 +27,18 @@
 .text p:last-child {
   margin-bottom: 0;
 }
+
+/* Un personnage cité (#130) : son nom, souligné de la cire du site. */
+.mention {
+  color: inherit;
+  font-weight: 600;
+  text-decoration: underline;
+  text-decoration-color: var(--cire);
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.18em;
+}
+
+a.mention:hover,
+a.mention:focus-visible {
+  color: var(--cire);
+}

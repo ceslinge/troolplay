@@ -1,0 +1,38 @@
+/* Les personnages à citer : une petite liste de papier posée sous le @, qui suit la frappe.
+   Placée par rapport au bloc qui contient le champ (position: relative chez lui). */
+.list {
+  position: absolute;
+  z-index: 10;
+  width: min(17.5rem, 100%);
+  margin: 0;
+  padding: 0.25rem;
+  list-style: none;
+  border: 1px solid var(--medaillon-bord);
+  border-radius: 4px;
+  background: var(--papier);
+  box-shadow: 0 4px 14px rgba(40, 25, 10, 0.2);
+}
+
+.option {
+  display: flex;
+  align-items: center;
+  gap: 0.625rem;
+  min-height: 2.75rem;
+  padding: 0.25rem 0.625rem;
+  border-radius: 3px;
+  cursor: pointer;
+}
+
+.option[aria-selected='true'] {
+  background: var(--papier-sombre);
+  box-shadow: inset 3px 0 0 var(--cire);
+}
+
+.name {
+  font-weight: 600;
+}
+
+.facts {
+  font-size: 0.875rem;
+  color: var(--encre-douce);
+}

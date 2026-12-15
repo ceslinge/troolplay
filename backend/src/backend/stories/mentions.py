@@ -1,0 +1,62 @@
+"""Citer un personnage dans une histoire (#130).
+
+Dans le texte, une mention s'écrit @[Nérée](42) : le nom tel qu'il était à l'écriture, et le
+numéro de la fiche. C'est le numéro qui compte : un changement de nom suit, et une fiche
+masquée, supprimée ou ignorée retombe sur le nom écrit, en texte simple. Rien n'y révèle à
+qui appartient un personnage.
+"""
+
+import re
+
+from sqlalchemy import select
+from sqlalchemy.orm import Session, selectinload
+
+from backend.accounts.models import User
+from backend.characters.models import Character
+from backend.characters.schemas import CharacterSummary
+from backend.ignores.filters import not_ignored
+from backend.stories.models import Story, StoryMention
+
+MENTION = re.compile(r"@\[([^\[\]\n]{1,60})\]\((\d{1,9})\)")
+# Assez pour une scène de groupe, pas pour transformer une histoire en annuaire.
+MAX_MENTIONS = 50
+
+
+def mentioned_ids(body: str) -> list[int]:
+    """Les fiches citées, dans l'ordre du texte, chacune une fois."""
+    ids = dict.fromkeys(int(m.group(2)) for m in MENTION.finditer(body))
+    return list(ids)[:MAX_MENTIONS]
+
+
+def plain(body: str) -> str:
+    """Le texte sans le balisage des mentions : seulement les noms, pour un extrait."""
+    return MENTION.sub(lambda m: m.group(1), body)
+
+
+def record_mentions(session: Session, story: Story) -> None:
+    """Relève les fiches citées. Un numéro qui ne mène à aucune fiche est laissé au texte."""
+    ids = mentioned_ids(story.body)
+    existing = (
+        set(session.scalars(select(Character.id).where(Character.id.in_(ids))))
+        if ids
+        else set()
+    )
+    kept = {m.character_id: m for m in story.citations}
+    story.citations = [
+        kept.get(i) or StoryMention(character_id=i) for i in ids if i in existing
+    ]
+
+
+def visible_mentions(
+    session: Session, story: Story, viewer: User
+) -> list[CharacterSummary]:
+    """Les personnages cités que ce lecteur peut voir : publics, et pas ignorés."""
+    ids = [m.character_id for m in story.citations]
+    if not ids:
+        return []
+    characters = session.scalars(
+        select(Character)
+        .where(Character.id.in_(ids), Character.public, not_ignored(viewer))
+        .options(selectinload(Character.server))
+    )
+    return [CharacterSummary.model_validate(c) for c in characters]

@@ -1,6 +1,7 @@
 import { useQuery } from '@tanstack/react-query'
 import { Link, useParams } from 'react-router'
 import { type Character, fetchCharacter } from '../api/characters'
+import { fetchStories } from '../api/stories'
 import CopyButton from '../components/CopyButton'
 import type { IconName } from '../components/Icon'
 import Medallion from '../components/Medallion'
@@ -256,7 +257,28 @@ function CharacterPage() {
           })}
         />
       </section>
+
+      <CitedIn character={c} member={Boolean(member)} />
     </main>
+  )
+}
+
+/** « Cité dans » (#130) : les histoires des autres qui citent ce personnage. Rien s'il n'y en a pas. */
+function CitedIn({ character, member }: { character: Character; member: boolean }) {
+  const cited = useQuery({
+    queryKey: ['stories', 'cited', character.id],
+    queryFn: () => fetchStories({ mentioning: character.id }, 1),
+    enabled: member,
+  })
+  if (!cited.data?.total) return null
+  return (
+    <section className={styles.stories} aria-labelledby="cite-titre">
+      <div className={`paper-tag ${styles.storiesHead}`}>
+        <Medallion icon="quill" />
+        <h2 id="cite-titre">{agree(character.gender, { feminine: 'Elle est citée dans', masculine: 'Il est cité dans', neutral: 'Cité dans' })}</h2>
+      </div>
+      <StoryList filters={{ mentioning: character.id }} ofCharacter empty="" />
+    </section>
   )
 }
 

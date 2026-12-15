@@ -363,12 +363,13 @@ Le titre, le personnage, les avertissements, `published_at`, `reading_minutes` (
 
 ### Lister les histoires
 
-`GET /api/stories`, `GET /api/stories?server_id=3` ou `GET /api/stories?character_id=42` : tous les serveurs, un serveur, ou un personnage. Pas un serveur et un personnage à la fois (422).
+`GET /api/stories`, `GET /api/stories?server_id=3`, `GET /api/stories?character_id=42` ou `GET /api/stories?mentioning=42` : tous les serveurs, un serveur, un personnage, ou celles qui citent un personnage. Un seul de ces filtres à la fois (422).
 
 | Paramètre | |
 |---|---|
 | `server_id` | les histoires des personnages de ce serveur (l'onglet Histoires de la communauté) |
 | `character_id` | celles d'un personnage (le bas de sa fiche) |
+| `mentioning` | celles qui citent ce personnage (« Cité dans », sur sa fiche). Celles que signe un personnage ignoré n'y sont pas |
 | `order` | `newest` (par défaut) ou `oldest` : les plus anciennes d'abord, pour lire un personnage depuis le début |
 | `limit`, `offset` | 20 par défaut, 100 au plus |
 
@@ -377,6 +378,8 @@ Seulement les histoires publiées, ni masquées ni sans signature, de personnage
 ### Lire une histoire
 
 `GET /api/stories/{id}`. Un brouillon n'est lisible que par son auteur, une histoire masquée par son auteur et la modération : pour les autres, 404.
+
+`mentions` liste les personnages cités que ce lecteur peut voir (#130), au format des résumés de fiche : ni masqués, ni ignorés par lui. Dans `body`, une mention s'écrit `@[Nérée](42)` ; une mention dont la fiche n'est pas dans `mentions` s'affiche en texte simple, avec le nom écrit. 50 fiches citées au plus. Les extraits des listes montrent les noms, sans le balisage.
 
 ### Mes histoires
 
