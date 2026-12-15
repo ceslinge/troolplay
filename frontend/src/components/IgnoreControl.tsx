@@ -1,16 +1,16 @@
 import { useState } from 'react'
 import type { Character } from '../api/characters'
 import { useIgnore } from '../lib/useIgnore'
-import { useMe } from '../lib/useMe'
+import { useMember } from '../lib/useMe'
 import Button from './Button'
 import styles from './IgnoreControl.module.css'
 
 /** Sur la fiche d'un autre : l'ignorer, après une courte explication de ce que ça fait. */
 export function IgnoreButton({ character }: { character: Character }) {
-  const me = useMe()
+  const member = useMember()
   const [asking, setAsking] = useState(false)
   const { ignore } = useIgnore(character.id, character.name)
-  if (!me.data || character.is_mine || character.ignored) return null
+  if (!member || character.is_mine || character.ignored) return null
 
   if (!asking) {
     return (

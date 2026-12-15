@@ -1,4 +1,4 @@
-import { useMutation } from '@tanstack/react-query'
+import { useMutation, useQueryClient } from '@tanstack/react-query'
 import { type FormEvent, useState } from 'react'
 import { Link, useSearchParams } from 'react-router'
 import { resendVerification, verifyEmail } from '../api/accounts'
@@ -10,6 +10,8 @@ import Notice from '../components/Notice'
 import { RESUME_SHEET } from '../lib/next'
 import { hasPendingDraft } from './characterForm'
 import styles from './AuthPages.module.css'
+import { useMe } from '../lib/useMe'
+import { useMyCharacters } from '../lib/activeCharacter'
 
 /** Demande un nouveau lien de vérification. */
 function ResendForm() {
@@ -53,7 +55,14 @@ function ResendForm() {
 function VerifyPage() {
   const [params] = useSearchParams()
   const token = params.get('jeton')
-  const verify = useMutation({ mutationFn: verifyEmail })
+  const me = useMe()
+  const mine = useMyCharacters()
+  const queryClient = useQueryClient()
+  const verify = useMutation({
+    mutationFn: verifyEmail,
+    // Le bandeau « Confirme ton adresse » disparaît, les fiches apparaissent sur le panneau.
+    onSuccess: () => queryClient.invalidateQueries(),
+  })
 
   return (
     <AuthLayout title="Confirmer ton adresse" seed="verification">
@@ -63,9 +72,14 @@ function VerifyPage() {
           {verify.isSuccess ? (
             <>
               <Notice tone="success">
-                <p>C'est fait, ton adresse est vérifiée. Bienvenue sur le panneau !</p>
+                <p>C'est fait, ton adresse est confirmée. Bienvenue sur le panneau !</p>
               </Notice>
-              {hasPendingDraft() ? (
+              {me.data && mine?.length ? (
+                // Déjà connecté depuis l'inscription (#200) : ses fiches sont maintenant visibles de tous.
+                <Link to="/compte">Voir mes fiches, maintenant sur le panneau</Link>
+              ) : me.data ? (
+                <Link to="/personnages/nouveau">Présenter mon premier personnage</Link>
+              ) : hasPendingDraft() ? (
                 <>
                   <p className={styles.lead}>Ta fiche t'attend : connecte-toi pour l'épingler.</p>
                   <Link to={`/connexion?suite=${encodeURIComponent(RESUME_SHEET)}`}>Se connecter et épingler ma fiche</Link>

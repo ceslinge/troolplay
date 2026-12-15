@@ -30,8 +30,11 @@ function explain(issue: ValidationIssue): string {
     case 'literal_error':
       return 'Il faut cocher cette case'
     case 'value_error':
-      // Nos propres messages sont déjà en français. Seul celui des adresses vient de Pydantic, en anglais.
-      return issue.loc.at(-1) === 'email' ? 'Adresse email invalide' : issue.msg.replace(/^Value error, /, '')
+      // Nos propres messages sont déjà en français, même sur l'adresse (« déjà un compte », #200).
+      // Seul celui d'une adresse mal formée vient de Pydantic, en anglais.
+      return issue.msg.startsWith('value is not a valid email address')
+        ? 'Adresse email invalide'
+        : issue.msg.replace(/^Value error, /, '')
     default:
       return 'Valeur invalide'
   }

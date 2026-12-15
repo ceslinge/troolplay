@@ -5,6 +5,7 @@ import { useCan } from '../lib/useCan'
 import { useMe } from '../lib/useMe'
 import SuspendedPage from '../pages/SuspendedPage'
 import CharacterRail from './CharacterRail'
+import ConfirmAddress from './ConfirmAddress'
 import Wordmark from './Wordmark'
 import styles from './Layout.module.css'
 
@@ -43,8 +44,8 @@ function Layout() {
               </NavLink>
             ) : me.data ? (
               <>
-                {/* Pour écrire, il faut un personnage qui signe : sans lui, le bouton du premier personnage suffit. */}
-                {(mine?.length ?? 0) > 0 && (
+                {/* Pour écrire, il faut un personnage qui signe, et une adresse confirmée (#200). */}
+                {me.data.verified && (mine?.length ?? 0) > 0 && (
                   <NavLink to="/histoires/nouvelle" className={styles.link}>
                     Écrire
                   </NavLink>
@@ -79,6 +80,7 @@ function Layout() {
         {/* Le pied de page vit dans la colonne de la page : la barre descend jusqu'en bas, sans trou. */}
         <div className={styles.column}>
           <div id="contenu" className={styles.main} tabIndex={-1}>
+            <ConfirmAddress />
             {suspended && !legal ? <SuspendedPage until={suspended.suspended_until} /> : <Outlet />}
           </div>
           <footer className={styles.footer}>

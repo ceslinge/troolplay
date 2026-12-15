@@ -2,7 +2,7 @@ import { useMutation } from '@tanstack/react-query'
 import { type FormEvent, useId, useState } from 'react'
 import { ApiError } from '../api/client'
 import { DETAILS_MAX, type ReportIn, type ReportReason, sendReport } from '../api/reports'
-import { useMe } from '../lib/useMe'
+import { useMember } from '../lib/useMe'
 import FormActions from './FormActions'
 import Notice from './Notice'
 import styles from './ReportButton.module.css'
@@ -30,7 +30,7 @@ type Props = {
 
 /** Un lien discret qui ouvre un petit formulaire : choisir un motif, préciser si besoin, envoyer. */
 function ReportButton({ target, targetId, mine }: Props) {
-  const me = useMe()
+  const member = useMember()
   const id = useId()
   const [open, setOpen] = useState(false)
   const [reason, setReason] = useState<ReportReason | null>(null)
@@ -38,7 +38,7 @@ function ReportButton({ target, targetId, mine }: Props) {
   const send = useMutation({ mutationFn: sendReport })
   const error = send.error instanceof ApiError ? send.error : null
 
-  if (!me.data || mine) return null
+  if (!member || mine) return null
 
   function submit(event: FormEvent) {
     event.preventDefault()

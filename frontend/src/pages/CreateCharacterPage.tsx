@@ -2,12 +2,13 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { type FormEvent, useEffect, useState } from 'react'
 import { Link, useNavigate, useSearchParams } from 'react-router'
 import { createCharacter, MAX_CHARACTERS } from '../api/characters'
+import type { Me } from '../api/accounts'
 import { ApiError } from '../api/client'
 import { fetchServers, type Server } from '../api/servers'
 import Button from '../components/Button'
-import buttons from '../components/Button.module.css'
 import Notice from '../components/Notice'
 import Sheet from '../components/Sheet'
+import SignupForm from '../components/SignupForm'
 import Unreachable from '../components/Unreachable'
 import { focusFirstError, useToast } from '../lib/toast'
 import { agree } from '../lib/agree'
@@ -61,7 +62,7 @@ function CreateCharacterPage() {
   })
   const [mode, setMode] = useState<Mode>('guided')
   const [step, setStep] = useState(0)
-  // Sans compte, « Épingler » invite à s'inscrire : la fiche attend sur cet appareil (#124).
+  // Sans compte, « Épingler » propose de s'inscrire sur place, puis épingle la fiche (#124, #200).
   const [inviting, setInviting] = useState(false)
   const toast = useToast()
 
@@ -75,7 +76,12 @@ function CreateCharacterPage() {
       setActiveCharacter(character.id)
       await queryClient.invalidateQueries({ queryKey: ['characters'] })
       await queryClient.invalidateQueries({ queryKey: ['home'] })
-      toast.show(`${character.name} est sur le panneau !`, 'success')
+      // Pas encore confirmé (#200) : épinglée, mais visible de lui seul pour l'instant.
+      const verified = queryClient.getQueryData<Me>(['me'])?.verified
+      toast.show(
+        verified ? `${character.name} est sur le panneau !` : `La fiche ${ofName(character.name)} est épinglée ! Confirme ton adresse pour que tout le monde la voie.`,
+        'success',
+      )
       navigate(`/personnages/${character.id}`)
     },
     onError: (error) => {
@@ -179,18 +185,14 @@ function CreateCharacterPage() {
               neutral: `La fiche ${ofName(draft.name.trim())} est prête à être épinglée`,
             })}
           </h2>
-          <p>
-            Crée ton compte pour l'épingler : ta fiche t'attend sur cet appareil. Après avoir vérifié ton adresse, reviens
-            ici, et elle sera sur le panneau en un clic.
-          </p>
-          <div className={styles.nav}>
-            <Link to={`/connexion?suite=${encodeURIComponent(RESUME_SHEET)}`} className={`${buttons.button} ${buttons.secondary}`}>
-              J'ai déjà un compte
-            </Link>
-            <Link to="/inscription" className={`${buttons.button} ${buttons.primary}`}>
-              Créer mon compte
-            </Link>
-          </div>
+          <p>Crée ton compte : elle est épinglée tout de suite, et tout le monde la verra dès que tu auras confirmé ton adresse.</p>
+          <SignupForm
+            submitLabel="Créer mon compte et l'épingler"
+            onSignedUp={() => create.mutate(toCreateRequest(draft))}
+            after={
+              <Link to={`/connexion?suite=${encodeURIComponent(RESUME_SHEET)}`}>J'ai déjà un compte</Link>
+            }
+          />
         </Sheet>
       )}
       {/* Une question à la fois par défaut : un nouveau venu n'a pas à choisir avant d'avoir commencé. */}
