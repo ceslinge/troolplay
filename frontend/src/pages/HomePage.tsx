@@ -19,6 +19,7 @@ import styles from './HomePage.module.css'
 import { ofName, plural, quoted } from '../lib/text'
 import Notice from '../components/Notice'
 import { newSheetOn } from '../lib/next'
+import type { SealWax } from '../lib/seal'
 
 const DAY_NAMES = ['lundi', 'mardi', 'mercredi', 'jeudi', 'vendredi', 'samedi', 'dimanche']
 
@@ -116,13 +117,54 @@ function OverheardSheet({ first }: { first: Overheard }) {
   )
 }
 
+/** Comment ça marche, pour qui découvre le site : chaque étape numérotée d'un sceau. */
+const STEPS: { wax: SealWax; title: string; text: string }[] = [
+  {
+    wax: 'sang',
+    title: 'Épingle ta fiche',
+    text: 'Son histoire, son caractère, son sceau gravé dans la cire. Deux minutes suffisent pour commencer.',
+  },
+  {
+    wax: 'lagon',
+    title: 'Trouve qui joue quand toi',
+    text: 'Chaque fiche dit où et quand on croise le personnage. Le panneau te montre qui traîne ce soir.',
+  },
+  {
+    wax: 'mousse',
+    title: 'Croise-les, puis raconte',
+    text: 'Une rencontre en jeu, une histoire ici, signée de ton sceau. Le panneau garde la mémoire de vos scènes.',
+  },
+]
+
+function Steps() {
+  return (
+    <ol className={styles.steps} aria-label="Comment ça marche">
+      {STEPS.map((step, index) => (
+        <li key={step.title}>
+          <Sheet seed={`etape-${index}`} contentClassName={styles.step}>
+            <span className={styles.number}>
+              <Seal character={{ name: String(index + 1), seal_wax: step.wax, seal_form: 'ronde', seal_emblem: null }} size="md" />
+            </span>
+            <h2 className={styles.stepTitle}>{step.title}</h2>
+            <p className={styles.stepText}>{step.text}</p>
+          </Sheet>
+        </li>
+      ))}
+    </ol>
+  )
+}
+
 function HomePage() {
+  const me = useMe()
   const [serverId, setServerId] = useState(savedServer)
   // Gardé quelques minutes : sinon la réplique du comptoir changerait à chaque retour sur l'onglet.
   const home = useQuery({ queryKey: ['home', serverId], queryFn: () => fetchHome(serverId), staleTime: 5 * 60_000 })
 
-  // Les phrases d'accroche des fiches récentes, comme des billets punaisés à côté du titre.
-  const voices = (home.data?.recent ?? []).filter((c) => c.hook).slice(0, 3)
+  // Le panneau de liège : trois fiches récentes qui ont une réplique à faire entendre.
+  const recent = home.data?.recent ?? []
+  const pinned = recent.filter((c) => c.hook).slice(0, 3)
+  // Les autres viennent dessous ; celles du panneau n'y reviennent pas une seconde fois.
+  const others = recent.filter((c) => !pinned.includes(c))
 
   function chooseServer(id: number) {
     setServerId(id)
@@ -132,45 +174,40 @@ function HomePage() {
   return (
     <main className={styles.page}>
       <PageTitle />
-      <Sheet
-        seed="accueil"
-        as="section"
-        className={home.data && voices.length === 0 ? styles.narrow : undefined}
-        contentClassName={`${styles.hero} ${voices.length ? styles.withVoices : ''}`}
-      >
+      <section className={`${styles.hero} ${pinned.length ? '' : styles.alone}`}>
         <div className={styles.intro}>
-          <h1 className={styles.title}>Le panneau où les rôlistes de Dofus épinglent leurs personnages</h1>
+          <p className={styles.kicker}>Rôlistes de Dofus</p>
+          <h1 className={styles.title}>Épingle ton personnage. Trouve ceux qui jouent quand tu joues.</h1>
           <p className={styles.lead}>
-            Lis leurs fiches, repère où ils ont leurs habitudes, puis va les croiser en jeu. La suite s'écrit ici.
+            Un panneau de taverne pour les rôlistes : chacun y affiche la fiche de ses personnages, où les croiser et à
+            quelle heure. Ensuite, la suite s'écrit en jeu… et ici.
           </p>
           <div className={styles.actions}>
-            <Link to="/communaute" className={`${buttons.button} ${buttons.primary}`}>
-              Découvrir la communauté
+            <Link to="/personnages/nouveau" className={`${buttons.button} ${buttons.primary}`}>
+              Épingler mon personnage
             </Link>
-            <Link to="/personnages/nouveau" className={`${buttons.button} ${buttons.secondary}`}>
-              Présenter un nouveau personnage
+            <Link to="/communaute" className={`${buttons.button} ${buttons.secondary} ${buttons.onWood}`}>
+              Voir le panneau
             </Link>
           </div>
         </div>
-        {voices.length > 0 && (
-          <ul className={styles.voices} aria-label="Ce qu'ils répondent quand on les aborde">
-            {voices.map((c) => (
-              <li key={c.id} className={styles.voice}>
-                <Link to={`/personnages/${c.id}`}>
-                  <span className={styles.voiceHook}>{c.hook && quoted(c.hook)}</span>
-                  <span className={styles.voiceWho}>
-                    <Seal character={c} />
-                    <span>
-                      {c.name}
-                      {c.server && <span className={styles.voiceServer}>, {c.server.name}</span>}
-                    </span>
-                  </span>
-                </Link>
-              </li>
-            ))}
-          </ul>
+        {pinned.length > 0 && (
+          <>
+            <h2 id="punaises" className="visually-hidden">
+              Fraîchement punaisés
+            </h2>
+            <ul className={styles.board} aria-labelledby="punaises">
+              {pinned.map((c) => (
+                <li key={c.id} className={styles.pinned}>
+                  <CharacterCard character={c} pinned />
+                </li>
+              ))}
+            </ul>
+          </>
         )}
-      </Sheet>
+      </section>
+
+      {me.data === null && <Steps />}
 
       {home.isError && (
         <Notice tone="error">
@@ -185,13 +222,13 @@ function HomePage() {
             {home.data.overheard && <OverheardSheet first={home.data.overheard} />}
           </div>
 
-          {home.data.recent.length > 0 && (
+          {others.length > 0 && (
             <section className={styles.recent} aria-labelledby="recents">
               <h2 id="recents" className={styles.band}>
                 Fraîchement épinglés
               </h2>
               <div className={styles.grid}>
-                {home.data.recent.map((character) => (
+                {others.map((character) => (
                   <CharacterCard key={character.id} character={character} />
                 ))}
               </div>
