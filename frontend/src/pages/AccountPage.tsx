@@ -11,7 +11,9 @@ import MyData from '../components/MyData'
 import MyDecisions from '../components/MyDecisions'
 import MyStories from '../components/MyStories'
 import { ApiError } from '../api/client'
+import AccountSection from '../components/AccountSection'
 import Button from '../components/Button'
+import Disclosure from '../components/Disclosure'
 import Field from '../components/Field'
 import Notice from '../components/Notice'
 import Sheet from '../components/Sheet'
@@ -21,7 +23,7 @@ import { pendingDraftName } from './characterForm'
 import PageTitle from '../components/PageTitle'
 import Unreachable from '../components/Unreachable'
 import { useLeave, useLogOut } from '../lib/useLeave'
-import styles from './AuthPages.module.css'
+import styles from './AccountPage.module.css'
 import { quoted } from '../lib/text'
 
 function MyCharacters() {
@@ -30,22 +32,25 @@ function MyCharacters() {
   const count = mine.data?.length ?? 0
 
   return (
-    <section className={styles.mine}>
-      <div className={`paper-tag ${styles.mineHead}`}>
-        <h2 className={styles.title}>Mes personnages</h2>
-        <div className={styles.mineActions}>
+    <AccountSection
+      title="Mes personnages"
+      seed="compte-personnages"
+      bare
+      actions={
+        <>
           {count > 1 && (
             <button type="button" className="action-link" aria-pressed={ordering} onClick={() => setOrdering(!ordering)}>
               {ordering ? 'Terminer' : 'Changer l’ordre'}
             </button>
           )}
           {count >= MAX_CHARACTERS ? (
-            <span className={styles.lead}>Pas de nouveau personnage possible ({MAX_CHARACTERS} au plus).</span>
+            <span className={styles.note}>Pas de nouveau personnage possible ({MAX_CHARACTERS} au plus).</span>
           ) : (
             <Link to="/personnages/nouveau">Présenter un nouveau personnage</Link>
           )}
-        </div>
-      </div>
+        </>
+      }
+    >
       {mine.isPending ? null : mine.isError ? (
         <Notice tone="error">
           <p>Impossible de charger tes personnages pour l'instant.</p>
@@ -63,7 +68,7 @@ function MyCharacters() {
           ))}
         </div>
       )}
-    </section>
+    </AccountSection>
   )
 }
 
@@ -86,7 +91,6 @@ function ChangePasswordForm() {
 
   return (
     <form className={styles.form} onSubmit={submit} noValidate>
-      <h2 className={styles.title}>Changer de mot de passe</h2>
       {change.isSuccess && (
         <Notice tone="success">
           <p>Mot de passe changé. Tes autres appareils ont été déconnectés.</p>
@@ -128,8 +132,7 @@ function DeleteAccountForm({ onDeleted }: { onDeleted: () => void }) {
 
   return (
     <form className={styles.form} onSubmit={submit} noValidate>
-      <h2 className={styles.title}>Supprimer mon compte</h2>
-      <p className={styles.lead}>
+      <p className={styles.note}>
         Ton compte, tous tes personnages et tes histoires disparaîtront pour de bon. On ne pourra pas les récupérer.
       </p>
       {error && (
@@ -169,56 +172,64 @@ function AccountPage() {
   }
 
   return (
-    <main className={`${styles.page} ${styles.wide}`}>
+    <main className={styles.page}>
       <PageTitle>Mon compte</PageTitle>
-      <Sheet seed="compte" as="section">
-        <div className={styles.form}>
-          <h1 className={styles.title}>Mon compte</h1>
-          <dl className={styles.facts}>
-            <dt>Adresse</dt>
-            <dd>{me.data.email}</dd>
-            <dt>Membre depuis</dt>
-            <dd>{new Date(me.data.created_at).toLocaleDateString('fr-FR', { dateStyle: 'long' })}</dd>
-          </dl>
-          {unpinned ? (
-            <div className={styles.confirm}>
-              <Notice>
-                <p>
-                  Ta fiche {quoted(unpinned)} n'est pas épinglée : elle sera effacée de cet appareil.{' '}
-                  <Link to={RESUME_SHEET}>L'épingler d'abord</Link>
-                </p>
-              </Notice>
-              <div className={styles.confirmActions}>
-                <Button variant="secondary" busy={logout.isPending} onClick={() => logout.mutate()}>
-                  Se déconnecter quand même
-                </Button>
-                <button type="button" className="action-link" onClick={() => setUnpinned(null)}>
-                  Rester connecté
-                </button>
-              </div>
-            </div>
-          ) : (
-            <div>
-              <Button variant="secondary" busy={logout.isPending} onClick={askToLeave}>
-                Se déconnecter
-              </Button>
-            </div>
-          )}
+      <h1 className="paper-tag page-heading">Mon compte</h1>
+      <div className={styles.columns}>
+        {/* À gauche, ce qu'on joue ; à droite, le compte lui-même. Sur téléphone, l'un sous l'autre. */}
+        <div className={styles.column}>
+          <MyCharacters />
+          {/* Les histoires, l'équipe, les personnages ignorés : après la confirmation de l'adresse (#200). */}
+          {me.data.verified && <MyStories />}
+          <MyDecisions />
         </div>
-      </Sheet>
-      <MyCharacters />
-      {/* Les histoires, l'équipe, les personnages ignorés : après la confirmation de l'adresse (#200). */}
-      {me.data.verified && <MyStories />}
-      <MyDecisions />
-      {me.data.verified && <MyConversations />}
-      <MyData />
-      {me.data.verified && <IgnoredList />}
-      <Sheet seed="compte-mot-de-passe" as="section">
-        <ChangePasswordForm />
-      </Sheet>
-      <Sheet seed="compte-suppression" as="section" variant="muted">
-        <DeleteAccountForm onDeleted={leave} />
-      </Sheet>
+        <div className={styles.column}>
+          <Sheet seed="compte" contentClassName={styles.account}>
+            <dl className={styles.facts}>
+              <dt>Adresse</dt>
+              <dd>{me.data.email}</dd>
+              <dt>Membre depuis</dt>
+              <dd>{new Date(me.data.created_at).toLocaleDateString('fr-FR', { dateStyle: 'long' })}</dd>
+            </dl>
+            {unpinned ? (
+              <div className={styles.confirm}>
+                <Notice>
+                  <p>
+                    Ta fiche {quoted(unpinned)} n'est pas épinglée : elle sera effacée de cet appareil.{' '}
+                    <Link to={RESUME_SHEET}>L'épingler d'abord</Link>
+                  </p>
+                </Notice>
+                <div className={styles.confirmActions}>
+                  <Button variant="secondary" busy={logout.isPending} onClick={() => logout.mutate()}>
+                    Se déconnecter quand même
+                  </Button>
+                  <button type="button" className="action-link" onClick={() => setUnpinned(null)}>
+                    Rester connecté
+                  </button>
+                </div>
+              </div>
+            ) : (
+              <div>
+                <Button variant="secondary" busy={logout.isPending} onClick={askToLeave}>
+                  Se déconnecter
+                </Button>
+              </div>
+            )}
+          </Sheet>
+          {me.data.verified && <MyConversations />}
+          <MyData />
+          {me.data.verified && <IgnoredList />}
+          {/* Repliés : on y vient rarement, et la page ne finit plus sur deux grands formulaires. */}
+          <AccountSection title="Sécurité" seed="compte-securite">
+            <Disclosure label="Changer de mot de passe">
+              <ChangePasswordForm />
+            </Disclosure>
+            <Disclosure label="Supprimer mon compte">
+              <DeleteAccountForm onDeleted={leave} />
+            </Disclosure>
+          </AccountSection>
+        </div>
+      </div>
     </main>
   )
 }
