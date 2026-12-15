@@ -9,6 +9,7 @@ import ReportButton from '../components/ReportButton'
 import Button from '../components/Button'
 import Seal from '../components/Seal'
 import Sheet from '../components/Sheet'
+import Signature from '../components/Signature'
 import TeamBox from '../components/TeamBox'
 import StoryText from '../components/StoryText'
 import Unreachable from '../components/Unreachable'
@@ -101,12 +102,10 @@ function Reading({ story }: { story: Story }) {
           </section>
         )}
 
-        {/* La signature, comme au bas d'une lettre : le sceau pressé, et le nom. */}
         {revealed && c && (
-          <p className={styles.signature}>
-            <Seal character={c} size="lg" />
-            <span>{c.name}</span>
-          </p>
+          <div className={styles.signature}>
+            <Signature character={c} />
+          </div>
         )}
 
         {revealed && story.author_note && (
@@ -143,9 +142,11 @@ function StoryPage() {
   const member = useMember()
   const story = useQuery({ queryKey: ['story', Number(id)], queryFn: () => fetchStory(Number(id)), enabled: Boolean(member) })
 
-  const main = (title: string, content: ReactNode) => (
+  // Sans histoire à lire, la page garde un titre visible : celui de l'histoire est dans la lecture.
+  const main = (title: string, content: ReactNode, heading = true) => (
     <main className={styles.page}>
       <PageTitle>{title}</PageTitle>
+      {heading && <h1 className="paper-tag page-heading">{title}</h1>}
       {content}
     </main>
   )
@@ -160,7 +161,7 @@ function StoryPage() {
     }
     return <Unreachable />
   }
-  return main(story.data.title, <Reading key={story.data.id} story={story.data} />)
+  return main(story.data.title, <Reading key={story.data.id} story={story.data} />, false)
 }
 
 export default StoryPage

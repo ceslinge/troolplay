@@ -229,7 +229,7 @@ function EditCharacterPage() {
     <main className={styles.page}>
       <PageTitle>{query.data ? `Modifier la fiche ${ofName(query.data.name)}` : 'Modifier la fiche'}</PageTitle>
       {/* Le nom enregistré, pas celui en cours de saisie : on sait toujours quelle fiche on modifie. */}
-      <h1 className={`paper-tag ${styles.title}`}>{query.data ? `Modifier la fiche ${ofName(query.data.name)}` : 'Modifier la fiche'}</h1>
+      <h1 className="paper-tag page-heading">{query.data ? `Modifier la fiche ${ofName(query.data.name)}` : 'Modifier la fiche'}</h1>
       {query.isPending ? null : query.isError ? (
         <Notice tone="error">
           <p>Le panneau est inaccessible pour l'instant. Réessaie dans un moment.</p>

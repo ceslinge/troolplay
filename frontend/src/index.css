@@ -124,6 +124,14 @@ a:hover {
   box-shadow: 0 1px 2px rgba(0, 0, 0, 0.12);
 }
 
+/* Le titre d'une page, sur une étiquette de papier (avec paper-tag). */
+.page-heading {
+  align-self: flex-start;
+  margin: 0;
+  padding: 0.25rem 0.75rem;
+  font-size: 1.75rem;
+}
+
 /* Un bandeau sombre posé sur le bois : le nombre de résultats d'une liste. */
 .tally {
   margin: 0;

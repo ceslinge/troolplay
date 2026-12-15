@@ -16,6 +16,8 @@ type Props = {
   /** Un texte sur plusieurs lignes, avec ce nombre de lignes visibles. */
   rows?: number
   maxLength?: number
+  /** Une saisie qui a son propre air : le titre d'une histoire, écrit comme il se lira. */
+  inputClassName?: string
 }
 
 /** Un champ de formulaire, son étiquette, son aide, un avertissement éventuel et son erreur. */
@@ -32,6 +34,7 @@ function Field({
   required,
   rows,
   maxLength,
+  inputClassName = '',
 }: Props) {
   const id = useId()
   const describedBy = [hint && `${id}-aide`, warning && `${id}-attention`, error && `${id}-erreur`].filter(Boolean).join(' ') || undefined
@@ -52,9 +55,9 @@ function Field({
         {label}
       </label>
       {rows ? (
-        <textarea {...common} rows={rows} className={`${styles.input} ${styles.textarea}`} />
+        <textarea {...common} rows={rows} className={`${styles.input} ${styles.textarea} ${inputClassName}`} />
       ) : (
-        <input {...common} type={type} autoComplete={autoComplete} className={styles.input} />
+        <input {...common} type={type} autoComplete={autoComplete} className={`${styles.input} ${inputClassName}`} />
       )}
       {hint && (
         <span id={`${id}-aide`} className={styles.hint}>
