@@ -148,3 +148,86 @@ def test_mentions_are_counted_once_and_capped() -> None:
     ids = mentioned_ids(body)
 
     assert ids == list(range(MAX_MENTIONS))
+
+
+# Retirer le lien vers son personnage, et le rétablir
+
+
+@pytest.fixture
+def two_cited(
+    me: TestClient, stranger: TestClient, mine: int, cited: int, server: GameServer
+) -> tuple[dict, int]:
+    """Une histoire qui cite Nérée et Ysolde, deux fiches du même autre membre."""
+    other = stranger.post(
+        "/characters", json={"name": "Ysolde", "server_id": server.id}
+    )
+    ysolde = other.json()["id"]
+    return write(
+        me, mine, f"@[Nérée]({cited}) et @[Ysolde]({ysolde}) se taisaient."
+    ), ysolde
+
+
+def test_the_owner_removes_the_link_for_everyone_and_only_for_that_character(
+    me: TestClient, stranger: TestClient, cited: int, two_cited: tuple[dict, int]
+) -> None:
+    story, ysolde = two_cited
+
+    assert (
+        stranger.delete(f"/stories/{story['id']}/mentions/{cited}").status_code == 204
+    )
+
+    for reader in (me, stranger):
+        assert names(reader.get(f"/stories/{story['id']}").json()) == ["Ysolde"]
+    assert me.get(f"/stories?mentioning={cited}").json()["items"] == []
+    assert [
+        s["id"] for s in me.get(f"/stories?mentioning={ysolde}").json()["items"]
+    ] == [story["id"]]
+
+
+def test_the_owner_still_finds_it_to_restore_the_link(
+    stranger: TestClient, cited: int, two_cited: tuple[dict, int]
+) -> None:
+    story, _ = two_cited
+    stranger.delete(f"/stories/{story['id']}/mentions/{cited}")
+
+    listed = stranger.get(f"/stories?mentioning={cited}").json()["items"]
+    assert [(s["id"], s["link_removed"]) for s in listed] == [(story["id"], True)]
+
+    assert stranger.put(f"/stories/{story['id']}/mentions/{cited}").status_code == 204
+    assert "Nérée" in names(stranger.get(f"/stories/{story['id']}").json())
+    listed = stranger.get(f"/stories?mentioning={cited}").json()["items"]
+    assert [s["link_removed"] for s in listed] == [False]
+
+
+def test_rewriting_the_text_does_not_bring_a_removed_link_back(
+    me: TestClient, stranger: TestClient, cited: int, two_cited: tuple[dict, int]
+) -> None:
+    story, ysolde = two_cited
+    stranger.delete(f"/stories/{story['id']}/mentions/{cited}")
+
+    me.patch(f"/stories/{story['id']}", json={"body": f"@[Ysolde]({ysolde}) seule."})
+    me.patch(
+        f"/stories/{story['id']}",
+        json={"body": f"@[Nérée]({cited}) revient, @[Ysolde]({ysolde}) aussi."},
+    )
+
+    assert names(me.get(f"/stories/{story['id']}").json()) == ["Ysolde"]
+
+
+def test_only_the_owner_can_remove_or_restore_a_link(
+    me: TestClient, cited: int, two_cited: tuple[dict, int]
+) -> None:
+    story, _ = two_cited
+
+    assert me.delete(f"/stories/{story['id']}/mentions/{cited}").status_code == 404
+    assert me.put(f"/stories/{story['id']}/mentions/{cited}").status_code == 404
+
+
+def test_a_draft_citing_me_stays_unknown(
+    me: TestClient, stranger: TestClient, mine: int, cited: int
+) -> None:
+    draft = write(me, mine, f"@[Nérée]({cited})", publish=False)
+
+    assert (
+        stranger.delete(f"/stories/{draft['id']}/mentions/{cited}").status_code == 404
+    )

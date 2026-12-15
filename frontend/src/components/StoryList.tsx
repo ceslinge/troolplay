@@ -1,5 +1,5 @@
 import { keepPreviousData, useInfiniteQuery, useQuery } from '@tanstack/react-query'
-import { useState } from 'react'
+import { type ReactNode, useState } from 'react'
 import { fetchStories, STORIES_PAGE_SIZE, type StoryFilters, type StoryOrder, type StorySummary } from '../api/stories'
 import { useMember } from '../lib/useMe'
 import MembersOnly from './MembersOnly'
@@ -50,6 +50,8 @@ type Props = {
   onPage?: (page: number) => void
   /** Ce qu'on dit quand la liste est vide. */
   empty: string
+  /** En bas de chaque carte, sur une fiche : ce qu'on peut faire de cette histoire. */
+  action?: (story: StorySummary) => ReactNode
 }
 
 /** Les histoires d'un serveur, ou de tous, page par page, regroupées par personnage. */
@@ -97,7 +99,7 @@ const MORE = 10
  * Sur une fiche, les histoires d'un personnage, ou celles qui le citent (#130) : les plus
  * récentes, puis « Voir plus » jusqu'au bout.
  */
-function CharacterStories({ filters, empty }: Props) {
+function CharacterStories({ filters, empty, action }: Props) {
   const member = useMember()
   const [order, setOrder] = useState<StoryOrder>('newest')
   const stories = useInfiniteQuery({
@@ -145,7 +147,7 @@ function CharacterStories({ filters, empty }: Props) {
       </div>
       <div className={styles.list}>
         {items.map((story) => (
-          <StoryCard key={story.id} story={story} showCharacter={filters.characterId === undefined} />
+          <StoryCard key={story.id} story={story} showCharacter={filters.characterId === undefined} footer={action?.(story)} />
         ))}
       </div>
       {stories.hasNextPage && (

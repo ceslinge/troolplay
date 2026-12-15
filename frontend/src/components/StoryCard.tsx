@@ -1,3 +1,4 @@
+import type { ReactNode } from 'react'
 import { Link } from 'react-router'
 import type { StorySummary } from '../api/stories'
 import { readingLabel, storyDate, WARNING_LABELS } from '../lib/stories'
@@ -11,10 +12,12 @@ type Props = {
   showCharacter?: boolean
   /** Dans une liste de tous les serveurs : on dit lequel. */
   showServer?: boolean
+  /** En bas de la carte : ce qu'on peut y faire, comme retirer le lien vers son personnage. */
+  footer?: ReactNode
 }
 
 /** Une histoire dans une liste : de quoi choisir avant de l'ouvrir. De travers sur le panneau, scellée du sceau de qui la signe. */
-function StoryCard({ story, showCharacter = true, showServer = false }: Props) {
+function StoryCard({ story, showCharacter = true, showServer = false, footer }: Props) {
   const warned = story.content_warnings.length > 0
   return (
     <Sheet
@@ -47,6 +50,7 @@ function StoryCard({ story, showCharacter = true, showServer = false }: Props) {
       ) : (
         story.excerpt && <p className={styles.excerpt}>{story.excerpt}</p>
       )}
+      {footer && <div className={styles.footer}>{footer}</div>}
     </Sheet>
   )
 }

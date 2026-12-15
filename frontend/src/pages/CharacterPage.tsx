@@ -5,6 +5,7 @@ import { fetchStories } from '../api/stories'
 import CopyButton from '../components/CopyButton'
 import type { IconName } from '../components/Icon'
 import Medallion from '../components/Medallion'
+import MentionLinkToggle from '../components/MentionLinkToggle'
 import RetreatControl from '../components/RetreatControl'
 import Seal from '../components/Seal'
 import Section from '../components/Section'
@@ -263,7 +264,10 @@ function CharacterPage() {
   )
 }
 
-/** « Cité dans » (#130) : les histoires des autres qui citent ce personnage. Rien s'il n'y en a pas. */
+/**
+ * « Cité dans » (#130) : les histoires qui citent ce personnage. Rien s'il n'y en a pas. Son
+ * propriétaire peut y retirer un lien, et le rétablir.
+ */
 function CitedIn({ character, member }: { character: Character; member: boolean }) {
   const cited = useQuery({
     queryKey: ['stories', 'cited', character.id],
@@ -277,7 +281,12 @@ function CitedIn({ character, member }: { character: Character; member: boolean 
         <Medallion icon="quill" />
         <h2 id="cite-titre">{agree(character.gender, { feminine: 'Elle est citée dans', masculine: 'Il est cité dans', neutral: 'Cité dans' })}</h2>
       </div>
-      <StoryList filters={{ mentioning: character.id }} ofCharacter empty="" />
+      <StoryList
+        filters={{ mentioning: character.id }}
+        ofCharacter
+        empty=""
+        action={character.is_mine ? (story) => <MentionLinkToggle story={story} character={character} /> : undefined}
+      />
     </section>
   )
 }

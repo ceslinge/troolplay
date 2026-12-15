@@ -34,7 +34,11 @@ def plain(body: str) -> str:
 
 
 def record_mentions(session: Session, story: Story) -> None:
-    """Relève les fiches citées. Un numéro qui ne mène à aucune fiche est laissé au texte."""
+    """Relève les fiches citées. Un numéro qui ne mène à aucune fiche est laissé au texte.
+
+    Un lien retiré par le propriétaire du personnage reste retenu, même si la mention
+    disparaît du texte puis revient : réécrire ne le rétablit pas.
+    """
     ids = mentioned_ids(story.body)
     existing = (
         set(session.scalars(select(Character.id).where(Character.id.in_(ids))))
@@ -42,16 +46,17 @@ def record_mentions(session: Session, story: Story) -> None:
         else set()
     )
     kept = {m.character_id: m for m in story.citations}
-    story.citations = [
-        kept.get(i) or StoryMention(character_id=i) for i in ids if i in existing
-    ]
+    cited = [kept.get(i) or StoryMention(character_id=i) for i in ids if i in existing]
+    refused = [m for m in kept.values() if m.refused_at and m.character_id not in ids]
+    story.citations = cited + refused
 
 
 def visible_mentions(
     session: Session, story: Story, viewer: User
 ) -> list[CharacterSummary]:
-    """Les personnages cités que ce lecteur peut voir : publics, et pas ignorés."""
-    ids = [m.character_id for m in story.citations]
+    """Les personnages cités que ce lecteur peut voir : publics, pas ignorés, et dont le
+    propriétaire n'a pas retiré le lien."""
+    ids = [m.character_id for m in story.citations if m.refused_at is None]
     if not ids:
         return []
     characters = session.scalars(

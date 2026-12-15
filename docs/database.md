@@ -46,7 +46,7 @@ erDiagram
 - **characters** : id, user_id, server_id, is_npc, name, gender, ingame_name, class, level, avatar, seal_wax, seal_form, seal_emblem, hook, appearance, personality, backstory, goals, flaws, rumors, ooc_note, play_days, play_periods, inactive_at, inactive_note, hidden_at, position, created_at, updated_at
 - **character_hangouts** : id, character_id, area, x, y, label, habits
 - **stories** : id, user_id, character_id, title, body, content_warnings, content_note, author_note, published_at, hidden_at, created_at, updated_at
-- **story_mentions** : story_id, character_id. Relevées à chaque enregistrement du texte
+- **story_mentions** : story_id, character_id, refused_at (le propriétaire du personnage a retiré le lien). Relevées à chaque enregistrement du texte ; un lien retiré reste retenu, même si la mention quitte le texte puis revient
 - **favorite_characters** : user_id, character_id, created_at
 - **favorite_stories** : user_id, story_id, created_at
 - **character_links** : source_id, target_id, label
