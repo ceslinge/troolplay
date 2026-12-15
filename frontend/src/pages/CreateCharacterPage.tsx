@@ -143,7 +143,7 @@ function CreateCharacterPage() {
     return (
       <main className={styles.page}>
         <PageTitle>Présenter un nouveau personnage</PageTitle>
-        <h1 className={`paper-tag ${styles.title}`}>Présenter un nouveau personnage</h1>
+        <h1 className="paper-tag page-heading">Présenter un nouveau personnage</h1>
         <Notice>
           <p>
             Tu ne peux pas présenter de nouveau personnage : un compte peut en avoir {MAX_CHARACTERS} au plus. Pour faire de la
@@ -164,7 +164,7 @@ function CreateCharacterPage() {
   return (
     <main className={styles.page}>
       <PageTitle>Présenter un nouveau personnage</PageTitle>
-      <h1 className={`paper-tag ${styles.title}`}>Présenter un nouveau personnage</h1>
+      <h1 className="paper-tag page-heading">Présenter un nouveau personnage</h1>
       <div className={styles.intro}>
         <p>
           {me.data

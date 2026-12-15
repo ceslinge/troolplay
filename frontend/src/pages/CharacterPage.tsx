@@ -95,6 +95,7 @@ function CharacterPage() {
     return (
       <main className={styles.page}>
         <PageTitle>Fiche introuvable</PageTitle>
+        {!query.isPending && <h1 className="paper-tag page-heading">Fiche introuvable</h1>}
         <Sheet>
           <p className={styles.message}>{message}</p>
         </Sheet>

@@ -28,6 +28,7 @@ import MembersOnly from '../components/MembersOnly'
 import Notice from '../components/Notice'
 import PageTitle from '../components/PageTitle'
 import Sheet from '../components/Sheet'
+import Signature from '../components/Signature'
 import StoryText from '../components/StoryText'
 import Unreachable from '../components/Unreachable'
 import { useActiveCharacter, useMyCharacters } from '../lib/activeCharacter'
@@ -337,8 +338,9 @@ function Editor({ initial, characters, defaultCharacter, onCreated }: EditorProp
         </Notice>
       )}
 
+      {/* On écrit sur la feuille où l'histoire sera lue : même largeur, même police, même signature. */}
       <Sheet seed={`histoire-${storyId ?? 'nouvelle'}`} as="section" contentClassName={styles.card}>
-        <div className={styles.row}>
+        <div className={styles.top}>
           <Menu
             label="Signée par"
             value={draft.character_id}
@@ -347,21 +349,7 @@ function Editor({ initial, characters, defaultCharacter, onCreated }: EditorProp
             placeholder="Choisir un personnage"
             error={errors.character_id}
           />
-          {signing?.inactive && <span className="hint">En retrait : il peut raconter ses souvenirs, ou ce qu'il fait loin des autres.</span>}
-        </div>
-
-        <Field label="Titre" name="title" value={draft.title} onChange={(v) => set('title', v)} maxLength={TITLE_MAX} error={errors.title} />
-
-        <div className={styles.editor}>
-          <div className={styles.toolbar}>
-            <div className={styles.modes} role="group" aria-label="Affichage">
-              <button type="button" aria-pressed={!preview} onClick={() => setPreview(false)}>
-                Écrire
-              </button>
-              <button type="button" aria-pressed={preview} onClick={() => setPreview(true)}>
-                Aperçu
-              </button>
-            </div>
+          <div className={styles.tools}>
             {!preview && (
               <div className={styles.marks} role="group" aria-label="Mise en forme">
                 <button type="button" onClick={() => wrap('*')} title="Italique (Ctrl+I)" aria-label="Italique">
@@ -372,7 +360,29 @@ function Editor({ initial, characters, defaultCharacter, onCreated }: EditorProp
                 </button>
               </div>
             )}
+            <div className={styles.modes} role="group" aria-label="Affichage">
+              <button type="button" aria-pressed={!preview} onClick={() => setPreview(false)}>
+                Écrire
+              </button>
+              <button type="button" aria-pressed={preview} onClick={() => setPreview(true)}>
+                Aperçu
+              </button>
+            </div>
           </div>
+        </div>
+        {signing?.inactive && <span className="hint">En retrait : il peut raconter ses souvenirs, ou ce qu'il fait loin des autres.</span>}
+
+        <Field
+          label="Titre"
+          name="title"
+          value={draft.title}
+          onChange={(v) => set('title', v)}
+          maxLength={TITLE_MAX}
+          error={errors.title}
+          inputClassName={styles.titleInput}
+        />
+
+        <div className={styles.editor}>
           {preview ? (
             <div className={styles.preview}>
               {draft.body.trim() ? <StoryText body={draft.body} /> : <p className="hint">Rien à montrer pour l'instant.</p>}
@@ -399,6 +409,8 @@ function Editor({ initial, characters, defaultCharacter, onCreated }: EditorProp
           </p>
           {errors.body && <p className={styles.error}>{errors.body}</p>}
         </div>
+
+        {signing && <Signature character={signing} />}
 
         {/* Facultatifs : repliés tant qu'ils sont vides, pour que l'écran reste celui d'un texte à écrire. */}
         <Disclosure
@@ -439,8 +451,9 @@ function Editor({ initial, characters, defaultCharacter, onCreated }: EditorProp
           />
         </Disclosure>
 
-        {/* Publiée, une histoire ne s'enregistre plus seule : ses corrections attendent le bouton. */}
-        <div className={`${styles.footer} ${published && dirty ? 'save-bar' : ''}`}>
+        {/* À portée, même au bout d'un long texte. Sur téléphone, seulement quand des corrections attendent :
+            publiée, une histoire ne s'enregistre plus seule, ses corrections attendent le bouton. */}
+        <div className={`${styles.footer} save-bar ${published && dirty ? '' : styles.loose}`}>
           <p className={styles.status} aria-live="polite">
             {statusText(status, published, savedAt)}
           </p>
@@ -557,7 +570,7 @@ function WriteStoryPage() {
   const page = (content: ReactNode) => (
     <main className={styles.page}>
       <PageTitle>{heading}</PageTitle>
-      <h1 className={`paper-tag ${styles.title}`}>{heading}</h1>
+      <h1 className="paper-tag page-heading">{heading}</h1>
       {content}
     </main>
   )
