@@ -24,16 +24,16 @@ function groupByCharacter(stories: StorySummary[]): Group[] {
   return groups
 }
 
-function StoryGroup({ group }: { group: Group }) {
+function StoryGroup({ group, showServer }: { group: Group; showServer: boolean }) {
   const [open, setOpen] = useState(false)
   const [first, ...more] = group.stories
   const name = first.character?.name
   return (
     <div className={styles.group}>
-      <StoryCard story={first} />
+      <StoryCard story={first} showServer={showServer} />
       {more.length > 0 &&
         (open ? (
-          more.map((story) => <StoryCard key={story.id} story={story} />)
+          more.map((story) => <StoryCard key={story.id} story={story} showServer={showServer} />)
         ) : (
           <button type="button" className={styles.more} onClick={() => setOpen(true)}>
             Et {plural(more.length, 'autre histoire', 'autres histoires')} {name ? ofName(name) : 'du même personnage'}
@@ -52,7 +52,7 @@ type Props = {
   empty: string
 }
 
-/** Les histoires d'un serveur, page par page, regroupées par personnage. */
+/** Les histoires d'un serveur, ou de tous, page par page, regroupées par personnage. */
 function ServerStories({ filters, onPage, empty }: Props) {
   const member = useMember()
   const stories = useQuery({
@@ -81,7 +81,7 @@ function ServerStories({ filters, onPage, empty }: Props) {
       </p>
       <div className={styles.list}>
         {groupByCharacter(stories.data?.items ?? []).map((group) => (
-          <StoryGroup key={group.key} group={group} />
+          <StoryGroup key={group.key} group={group} showServer={filters.serverId === undefined} />
         ))}
       </div>
       {onPage && <Pagination page={page} pages={pages} onPage={onPage} previous="Plus récentes" next="Plus anciennes" className={styles.pagination} />}

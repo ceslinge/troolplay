@@ -47,7 +47,8 @@ CREATE_WINDOW = timedelta(days=1)
 def list_characters(
     session: SessionDep,
     viewer: OptionalUser,
-    server_id: int,
+    # Sans serveur : tous, pour qu'un nouveau venu voie le panneau vivre.
+    server_id: int | None = None,
     day: Annotated[int | None, Query(ge=1, le=7)] = None,
     period: Period | None = None,
     q: Annotated[str | None, Query(max_length=60)] = None,
@@ -55,14 +56,12 @@ def list_characters(
     limit: Annotated[int, Query(ge=1, le=100)] = 50,
     offset: Annotated[int, Query(ge=0)] = 0,
 ) -> CharacterList:
-    if session.get(GameServer, server_id) is None:
+    if server_id is not None and session.get(GameServer, server_id) is None:
         raise HTTPException(status_code=404, detail="Serveur introuvable")
 
-    query = select(Character).where(
-        Character.server_id == server_id,
-        Character.public,
-        not_ignored(viewer),
-    )
+    query = select(Character).where(Character.public, not_ignored(viewer))
+    if server_id is not None:
+        query = query.where(Character.server_id == server_id)
     if day is not None:
         query = query.where(Character.play_days.contains([day]))
     if period is not None:

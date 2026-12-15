@@ -127,7 +127,7 @@ Pour l'annuaire (story 4). Accessible sans compte.
 
 | Paramètre | Rôle |
 |---|---|
-| `server_id` | obligatoire, le serveur affiché |
+| `server_id` | facultatif, le serveur affiché. Sans lui, tous les serveurs |
 | `day` | facultatif, de 1 à 7 : ceux qui jouent ce jour-là |
 | `period` | facultatif : ceux qui jouent sur ce créneau |
 | `q` | facultatif, 60 caractères au plus : ceux dont le nom ou le nom en jeu contient ce texte, sans tenir compte des accents ni des majuscules. Vide, il est ignoré |
@@ -287,15 +287,15 @@ Seuls les serveurs ouverts sont listés, triés par jeu puis par nom. `classes` 
 
 ## Qui traîne ici ?
 
-`GET /api/servers/{id}/places`, accessible sans compte. Paramètres facultatifs : `day` et `period`, comme pour l'annuaire.
+`GET /api/places`, accessible sans compte. Paramètres facultatifs : `server_id` (sans lui, tous les serveurs), `day` et `period`, comme pour l'annuaire.
 
-Réponse 200 : les lieux du serveur où au moins un personnage a ses habitudes, les plus fréquentés d'abord.
+Réponse 200 : les lieux où au moins un personnage a ses habitudes, les plus fréquentés d'abord, chacun avec son serveur.
 
 ```json
-{"items": [{"area": "Astrub", "x": 5, "y": -18, "label": "Taverne du Bouftou Ivre", "regulars": [{"character": {"id": 42, "name": "Maëlis", "…": "…"}, "habits": "Accoudée au comptoir."}]}]}
+{"items": [{"server": {"id": 3, "name": "Ombrelune", "…": "…"}, "area": "Astrub", "x": 5, "y": -18, "label": "Taverne du Bouftou Ivre", "regulars": [{"character": {"id": 42, "name": "Maëlis", "…": "…"}, "habits": "Accoudée au comptoir."}]}]}
 ```
 
-Un même lieu est reconnu à sa zone et à ses coordonnées, même écrit différemment d'une fiche à l'autre. Son nom est celui que les fiches lui donnent le plus souvent. Les personnages masqués ou en retrait n'y figurent pas. Erreurs : 404 si le serveur n'existe pas, 422 si un filtre est invalide.
+Un même lieu est reconnu à son serveur, sa zone et ses coordonnées : la même taverne sur deux serveurs fait deux lieux, puisqu'on n'y croise pas les mêmes gens. Il est reconnu même écrit différemment d'une fiche à l'autre. Son nom est celui que les fiches lui donnent le plus souvent. Les personnages masqués ou en retrait n'y figurent pas. Erreurs : 404 si le serveur n'existe pas, 422 si un filtre est invalide.
 
 ## L'accueil
 
@@ -363,7 +363,7 @@ Le titre, le personnage, les avertissements, `published_at`, `reading_minutes` (
 
 ### Lister les histoires
 
-`GET /api/stories?server_id=3` ou `GET /api/stories?character_id=42`, l'un des deux.
+`GET /api/stories`, `GET /api/stories?server_id=3` ou `GET /api/stories?character_id=42` : tous les serveurs, un serveur, ou un personnage. Pas un serveur et un personnage à la fois (422).
 
 | Paramètre | |
 |---|---|

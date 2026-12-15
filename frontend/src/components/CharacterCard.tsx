@@ -13,14 +13,18 @@ type Props = {
   pinned?: boolean
   /** Un aperçu, pendant qu'on écrit sa fiche : rien à ouvrir encore. */
   preview?: boolean
+  /** Dans une liste de tous les serveurs : on dit lequel. */
+  showServer?: boolean
 }
 
 /**
  * Un personnage dans une liste : de quoi donner envie d'ouvrir sa fiche. Une carte de travers sur le
  * panneau, son sceau pressé à cheval sur le coin ; une sur trois tient par un bout de ruban adhésif.
  */
-function CharacterCard({ character: c, pinned = false, preview = false }: Props) {
-  const facts = [c.class && CLASS_LABELS[c.class], c.level && `niv. ${c.level}`].filter(Boolean).join(' · ')
+function CharacterCard({ character: c, pinned = false, preview = false, showServer = false }: Props) {
+  const facts = [showServer && c.server?.name, c.class && CLASS_LABELS[c.class], c.level && `niv. ${c.level}`]
+    .filter(Boolean)
+    .join(' · ')
   const schedule = formatSchedule(c.play_days, c.play_periods)
   const fastener = pinned ? 'pin' : c.id % 3 === 1 ? 'tape' : undefined
 

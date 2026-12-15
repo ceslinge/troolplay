@@ -3,6 +3,8 @@
 export const CHARACTER_DRAFT_KEY = 'troolplay:brouillon-personnage'
 export const ACTIVE_CHARACTER_KEY = 'troolplay:personnage-actif'
 export const HOME_SERVER_KEY = 'troolplay:serveur-accueil'
+/** Le dernier choix du menu de la communauté : un serveur, ou « tous ». */
+export const COMMUNITY_SERVER_KEY = 'troolplay:serveur-communaute'
 const STORY_BACKUP_PREFIX = 'troolplay:histoire:'
 
 /** La copie de secours d'une histoire, ou d'une nouvelle histoire pas encore enregistrée. */

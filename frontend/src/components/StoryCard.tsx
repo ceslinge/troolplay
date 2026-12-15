@@ -9,10 +9,12 @@ type Props = {
   story: StorySummary
   /** Sur la fiche d'un personnage, inutile de répéter qui signe. */
   showCharacter?: boolean
+  /** Dans une liste de tous les serveurs : on dit lequel. */
+  showServer?: boolean
 }
 
 /** Une histoire dans une liste : de quoi choisir avant de l'ouvrir. De travers sur le panneau, scellée du sceau de qui la signe. */
-function StoryCard({ story, showCharacter = true }: Props) {
+function StoryCard({ story, showCharacter = true, showServer = false }: Props) {
   const warned = story.content_warnings.length > 0
   return (
     <Sheet
@@ -31,6 +33,7 @@ function StoryCard({ story, showCharacter = true }: Props) {
             <Link to={`/personnages/${story.character.id}`} className={styles.character}>
               {story.character.name}
             </Link>
+            {showServer && story.character.server && ` sur ${story.character.server.name}`}
             {' · '}
           </>
         )}

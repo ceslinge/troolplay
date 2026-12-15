@@ -34,11 +34,16 @@ def test_ignored_characters_leave_the_places(
 ) -> None:
     session.add(CharacterHangout(character_id=mine, area="Astrub", x=5, y=-18))
     session.flush()
-    assert len(stranger.get(f"/servers/{server.id}/places").json()["items"]) == 1
+    assert (
+        len(stranger.get("/places", params={"server_id": server.id}).json()["items"])
+        == 1
+    )
 
     ignore(stranger, mine)
 
-    assert stranger.get(f"/servers/{server.id}/places").json()["items"] == []
+    assert (
+        stranger.get("/places", params={"server_id": server.id}).json()["items"] == []
+    )
 
 
 def test_their_stories_leave_the_server_list_but_not_their_sheet(

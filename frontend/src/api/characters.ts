@@ -90,7 +90,8 @@ export async function fetchCharacter(id: string): Promise<Character | null> {
 }
 
 export type DirectoryFilters = {
-  serverId: number
+  /** Absent : tous les serveurs. */
+  serverId?: number
   day?: number
   period?: Period
   /** Une partie du nom ou du nom en jeu. */
@@ -105,10 +106,10 @@ export async function fetchCharacters(
   filters: DirectoryFilters,
 ): Promise<{ items: CharacterSummary[]; total: number }> {
   const params = new URLSearchParams({
-    server_id: String(filters.serverId),
     limit: String(PAGE_SIZE),
     offset: String((filters.page - 1) * PAGE_SIZE),
   })
+  if (filters.serverId !== undefined) params.set('server_id', String(filters.serverId))
   if (filters.day) params.set('day', String(filters.day))
   if (filters.period) params.set('period', filters.period)
   if (filters.q) params.set('q', filters.q)

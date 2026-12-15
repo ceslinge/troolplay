@@ -9,18 +9,19 @@ import Seal from './Seal'
 import Sheet from './Sheet'
 import { plural } from '../lib/text'
 
-/** Un lieu du panneau « Qui traîne ici ? », avec ses habitués. */
-function PlaceCard({ place }: { place: Place }) {
+/** Un lieu du panneau « Qui traîne ici ? », avec ses habitués. Dans une liste de tous les serveurs, on dit lequel. */
+function PlaceCard({ place, showServer = false }: { place: Place; showServer?: boolean }) {
   const count = place.regulars.length
   const coordinates = `${place.x},${place.y}`
 
   return (
-    <Sheet as="section" fastener="pin" seed={`lieu-${place.area}-${coordinates}`} contentClassName={styles.card}>
+    <Sheet as="section" fastener="pin" seed={`lieu-${place.server.id}-${place.area}-${coordinates}`} contentClassName={styles.card}>
       <div className={styles.head}>
         <Medallion icon="pin" />
         <div className={styles.title}>
           <h2 className={styles.name}>{place.label ?? place.area}</h2>
           <span className={styles.where}>
+            {showServer && `${place.server.name} · `}
             {place.label && `${place.area} `}[{place.x}, {place.y}]
             <CopyButton text={coordinates} label={`Copier les coordonnées de ${place.label ?? place.area}`} />
           </span>
