@@ -2,11 +2,14 @@
 
 import re
 from datetime import UTC, datetime
+from html import unescape
+from pathlib import Path
 
 from fastapi.testclient import TestClient
 from sqlalchemy.orm import Session
 
 from backend.characters.models import Character
+from backend.previews.routes import SITE_LINE
 from backend.servers.models import GameServer
 from backend.stories.models import Story
 from backend.text import quoted
@@ -105,3 +108,31 @@ def test_a_draft_or_hidden_story_gives_only_the_site(
             meta(preview(client, f"/histoires/{story['id']}"), "og:title")
             == "tRoolPlay"
         )
+
+
+def test_any_other_page_gives_the_site_with_the_home_page_words(
+    client: TestClient,
+) -> None:
+    """L'accueil, la communauté… : un lien partagé pour recruter a son aperçu, lui aussi."""
+    for path in ("/", "/communaute/tous", "/inscription"):
+        html = preview(client, path)
+        assert meta(html, "og:title") == "tRoolPlay"
+        assert meta(html, "og:description").startswith(
+            "Le panneau des rôlistes de Dofus."
+        )
+        assert meta(html, "og:url").endswith(path)
+        assert meta(html, "og:image").endswith("/apercu.png")
+
+
+def test_an_address_cannot_inject_markup(client: TestClient) -> None:
+    html = preview(client, '/x"><script>alert(1)</script>')
+
+    assert "<script>" not in html
+
+
+def test_the_site_page_says_the_same_as_its_previews() -> None:
+    """La description de index.html, pour les moteurs de recherche, et celle des aperçus."""
+    index = Path(__file__).resolve().parents[2] / "frontend" / "index.html"
+    found = re.search(r'<meta name="description" content="([^"]*)"', index.read_text())
+
+    assert found and unescape(found.group(1)) == SITE_LINE

@@ -33,11 +33,13 @@ www.{$SITE_DOMAIN} {
 		reverse_proxy backend:8000
 	}
 
-	# Les robots d'aperçu (Discord, Slack, WhatsApp…) lisent la page sans JavaScript : pour
-	# une fiche ou une histoire, l'API leur sert une page de balises d'aperçu (#53).
-	# Les humains reçoivent le site, comme pour toute autre adresse.
+	# Les robots d'aperçu (Discord, Slack, WhatsApp…) lisent la page sans JavaScript : l'API
+	# leur sert une page de balises d'aperçu (#53), celle d'une fiche, d'une histoire, ou du
+	# site pour toute autre page. Seulement les pages : les fichiers (l'image de l'aperçu,
+	# apercu.png) leur arrivent tels quels. Les humains reçoivent le site, comme d'habitude.
 	@apercu {
-		path_regexp ^/(personnages|histoires)/[0-9]+$
+		path_regexp ^/[^.]*$
+		not path /api/*
 		header_regexp User-Agent (?i)(discordbot|slackbot|twitterbot|facebookexternalhit|whatsapp|telegrambot|linkedinbot|mastodon|embedly|skypeuripreview|redditbot)
 	}
 	handle @apercu {

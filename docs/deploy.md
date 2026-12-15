@@ -89,11 +89,12 @@ Pour vérifier : s'inscrire avec une vraie adresse (Gmail, Outlook…), et regar
 
 ## Les aperçus de liens (#53)
 
-Discord, Slack, WhatsApp et les autres affichent un aperçu des liens vers une fiche ou une histoire. Pour vérifier une fois le site en ligne :
+Discord, Slack, WhatsApp et les autres affichent un aperçu des liens : celui d'une fiche, d'une histoire, ou du site pour toute autre page (l'accueil, la communauté…). Pour vérifier une fois le site en ligne :
 
 1. Coller le lien d'une fiche dans un salon Discord : son nom, sa réplique, le serveur, la classe et le niveau, l'image du site.
 2. Coller le lien d'une histoire : « Une histoire de… », rien de son titre ni de son texte.
-3. Sans Discord : `curl -A "Discordbot/2.0" https://<domaine>/personnages/<n°>` montre les balises `og:` reçues par le robot.
+3. Coller le lien de l'accueil : « tRoolPlay », la phrase de l'accueil, l'image du site.
+4. Sans Discord : `curl -A "Discordbot/2.0" https://<domaine>/personnages/<n°>` montre les balises `og:` reçues par le robot.
 
 Discord garde un aperçu en mémoire un moment : après une correction, essayer avec une autre fiche, ou ajouter `?v=2` au lien.
 
