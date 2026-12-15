@@ -11,18 +11,23 @@ type Props = {
   showCharacter?: boolean
 }
 
-/** Une histoire dans une liste : de quoi choisir avant de l'ouvrir. */
+/** Une histoire dans une liste : de quoi choisir avant de l'ouvrir. De travers sur le panneau, scellée du sceau de qui la signe. */
 function StoryCard({ story, showCharacter = true }: Props) {
   const warned = story.content_warnings.length > 0
   return (
-    <Sheet as="article" seed={`histoire-${story.id}-carte`} contentClassName={styles.card}>
+    <Sheet
+      as="article"
+      seed={`histoire-${story.id}-carte`}
+      swing={0.8}
+      corner={story.character && <Seal character={story.character} size="lg" />}
+      contentClassName={styles.card}
+    >
       <h3 className={styles.title}>
         <Link to={`/histoires/${story.id}`}>{story.title}</Link>
       </h3>
       <p className={styles.meta}>
         {showCharacter && story.character && (
           <>
-            <Seal character={story.character} />
             <Link to={`/personnages/${story.character.id}`} className={styles.character}>
               {story.character.name}
             </Link>

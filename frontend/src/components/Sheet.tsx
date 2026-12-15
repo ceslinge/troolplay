@@ -16,6 +16,8 @@ type Props = {
   seed?: string
   /** L'inclinaison au plus, en degrés : une petite carte peut pencher plus qu'une grande feuille. */
   swing?: number
+  /** Posé à cheval sur le coin haut droit, comme un sceau sur une lettre ; la feuille garde la place au-dessus. */
+  corner?: ReactNode
   /** De 0 (neuve) à 1 (vieille) : jaunit les bords du papier. */
   age?: number
 }
@@ -36,6 +38,7 @@ function Sheet({
   contentClassName = '',
   seed,
   swing = 0.4,
+  corner,
   age = 0,
 }: Props) {
   const style = {
@@ -44,8 +47,9 @@ function Sheet({
   } as CSSProperties
 
   return (
-    <Tag className={`${styles.sheet} ${className}`} style={style}>
+    <Tag className={`${styles.sheet} ${corner ? styles.cornered : ''} ${className}`} style={style}>
       {fastener && <span className={styles[fastener]} aria-hidden="true" />}
+      {corner && <span className={styles.corner}>{corner}</span>}
       <div className={`${styles.paper} ${styles[variant]} ${contentClassName}`}>
         {children}
       </div>

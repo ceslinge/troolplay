@@ -24,10 +24,14 @@ function CharacterCard({ character: c, pinned = false }: Props) {
 
   return (
     <Link to={`/personnages/${c.id}`} className={styles.link}>
-      <Sheet as="article" seed={`${c.id}-carte`} swing={1.2} fastener={fastener} contentClassName={styles.card}>
-        <span className={styles.seal}>
-          <Seal character={c} size="lg" />
-        </span>
+      <Sheet
+        as="article"
+        seed={`${c.id}-carte`}
+        swing={1.2}
+        fastener={fastener}
+        corner={<Seal character={c} size="lg" />}
+        contentClassName={styles.card}
+      >
         <div className={styles.identity}>
           <h3 className={styles.name}>{c.name}</h3>
           {facts && <span className={styles.facts}>{facts}</span>}

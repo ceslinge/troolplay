@@ -13,6 +13,17 @@
   margin: 0 0 1em;
 }
 
+/* Une lettrine, comme au début d'un chapitre : la première lettre, grande, en rouge cire. */
+.text > p:first-child::first-letter {
+  float: left;
+  margin: 0.06em 0.1em 0 0;
+  font-family: var(--titre);
+  font-size: 3.6em;
+  font-weight: 700;
+  line-height: 0.8;
+  color: var(--cire);
+}
+
 .text p:last-child {
   margin-bottom: 0;
 }

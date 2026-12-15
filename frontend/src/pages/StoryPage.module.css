@@ -56,8 +56,8 @@
 
 .title {
   margin: 0;
-  font-size: 2.25rem;
-  line-height: 1.2;
+  font-size: clamp(2.125rem, 6vw, 3rem);
+  line-height: 1.1;
 }
 
 .meta {

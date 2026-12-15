@@ -7,8 +7,10 @@
 
 .title {
   margin: 0;
-  font-size: 1.25rem;
-  line-height: 1.3;
+  /* Laisse le coin au sceau. */
+  margin-right: 3.75rem;
+  font-size: 1.4375rem;
+  line-height: 1.25;
 }
 
 .title a {
@@ -51,7 +53,9 @@
 
 .excerpt {
   margin: 0;
-  font-family: var(--titre);
+  composes: recit from global;
+  font-size: 1.0625rem;
+  line-height: 1.55;
   color: var(--encre);
 }
 
