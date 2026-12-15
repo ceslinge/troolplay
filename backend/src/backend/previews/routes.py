@@ -6,7 +6,8 @@ Caddy leur envoie donc ces petites pages, faites seulement des balises d'aperçu
 
 On n'y montre que ce qu'un visiteur voit déjà : une fiche publique, et d'une histoire
 seulement qui la signe, ni son titre ni son texte (réservés aux membres). Une fiche ou
-une histoire masquée, supprimée ou inconnue donne l'aperçu du site, sans plus.
+une histoire masquée, supprimée ou inconnue donne l'aperçu du site, sans plus ; toute
+autre page aussi (l'accueil, la communauté…).
 """
 
 from html import escape
@@ -27,7 +28,11 @@ from backend.text import of_name, quoted
 router = APIRouter(prefix="/preview", tags=["previews"], include_in_schema=False)
 
 SITE = "tRoolPlay"
-SITE_LINE = "Le panneau des rôlistes de Dofus : des fiches, des histoires, et qui croiser en jeu."
+# Les mots de l'accueil : un lien partagé dit la même chose que la page qu'il ouvre.
+SITE_LINE = (
+    "Le panneau des rôlistes de Dofus. "
+    "Présente ton personnage et raconte son histoire au fil du temps."
+)
 # La cire du site, pour la barre de couleur de l'aperçu.
 COLOR = "#7a2e1c"
 
@@ -128,3 +133,9 @@ def story_preview(story_id: int, session: SessionDep) -> HTMLResponse:
         f"Réservée aux membres de {SITE}.",
         kind="article",
     )
+
+
+# En dernier : les routes ci-dessus passent avant. Toute autre page, l'accueil compris.
+@router.get("/{path:path}", response_class=HTMLResponse)
+def site_preview(path: str) -> HTMLResponse:
+    return site(f"/{path}")
