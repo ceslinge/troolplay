@@ -21,6 +21,9 @@
   --punaise-ombre: 0 2px 3px rgba(0, 0, 0, 0.45);
   /* La cire des boutons principaux : vive, comme celle des sceaux. */
   --cire-vive: #b0302a;
+  /* Les textes clairs posés sur le bois, sur une plaque d'ombre. */
+  --clair: #fbf2e2;
+  --clair-doux: #f1e4cc;
 
   /* L'interface ; les titres ; les textes des joueurs (répliques, fiches, histoires). */
   --texte: 'Work Sans Variable', system-ui, sans-serif;
@@ -159,6 +162,15 @@ a:hover {
   display: flex;
   align-items: center;
   gap: 0.5rem;
+}
+
+/* Une ombre portée par la lampe derrière un texte clair posé sur le bois : elle l'assombrit juste
+   assez pour qu'il se lise sur le bois le plus clair (au moins 6:1), avec des bords fondus. */
+.plaque {
+  padding: 1.5rem;
+  border-radius: 2rem;
+  background: rgba(28, 16, 7, 0.58);
+  box-shadow: 0 0 2.5rem 1.5rem rgba(28, 16, 7, 0.58);
 }
 
 /* Les textes des joueurs (répliques, histoires) : le Garamond, à la même hauteur de minuscules

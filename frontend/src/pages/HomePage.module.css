@@ -26,18 +26,13 @@
   }
 }
 
-/* Le texte est posé sur le bois : une ombre portée par la lampe l'assombrit juste derrière lui,
-   pour que le clair se lise sur le bois le plus clair. */
+/* Le texte est posé sur le bois, sur une plaque d'ombre (index.css). */
 .intro {
+  composes: plaque from global;
   display: flex;
   flex-direction: column;
   gap: 1rem;
   min-width: 0;
-  padding: 1.5rem;
-  border-radius: 2rem;
-  background: rgba(28, 16, 7, 0.58);
-  /* Des bords fondus dans le bois : une ombre, pas un cadre. */
-  box-shadow: 0 0 2.5rem 1.5rem rgba(28, 16, 7, 0.58);
 }
 
 .kicker {
@@ -53,7 +48,7 @@
   margin: 0;
   font-size: clamp(2.125rem, 5vw, 3.25rem);
   line-height: 1.06;
-  color: #fbf2e2;
+  color: var(--clair);
   text-shadow: 0 2px 12px rgba(0, 0, 0, 0.45);
 }
 
@@ -63,7 +58,7 @@
   composes: recit from global;
   font-size: 1.3125rem;
   line-height: 1.5;
-  color: #f1e4cc;
+  color: var(--clair-doux);
 }
 
 .actions {
