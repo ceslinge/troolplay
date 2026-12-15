@@ -369,7 +369,7 @@ Le titre, le personnage, les avertissements, `published_at`, `reading_minutes` (
 |---|---|
 | `server_id` | les histoires des personnages de ce serveur (l'onglet Histoires de la communauté) |
 | `character_id` | celles d'un personnage (le bas de sa fiche) |
-| `mentioning` | celles qui citent ce personnage (« Cité dans », sur sa fiche). Celles que signe un personnage ignoré n'y sont pas |
+| `mentioning` | celles qui citent ce personnage (« Cité dans », sur sa fiche). Celles que signe un personnage ignoré n'y sont pas, ni celles dont son propriétaire a retiré le lien, sauf pour lui : il les voit avec `link_removed: true`, pour pouvoir le rétablir |
 | `order` | `newest` (par défaut) ou `oldest` : les plus anciennes d'abord, pour lire un personnage depuis le début |
 | `limit`, `offset` | 20 par défaut, 100 au plus |
 
@@ -380,6 +380,10 @@ Seulement les histoires publiées, ni masquées ni sans signature, de personnage
 `GET /api/stories/{id}`. Un brouillon n'est lisible que par son auteur, une histoire masquée par son auteur et la modération : pour les autres, 404.
 
 `mentions` liste les personnages cités que ce lecteur peut voir (#130), au format des résumés de fiche : ni masqués, ni ignorés par lui. Dans `body`, une mention s'écrit `@[Nérée](42)` ; une mention dont la fiche n'est pas dans `mentions` s'affiche en texte simple, avec le nom écrit. 50 fiches citées au plus. Les extraits des listes montrent les noms, sans le balisage.
+
+### Retirer le lien vers son personnage
+
+`DELETE /api/stories/{id}/mentions/{character_id}` : le propriétaire du personnage cité retire le lien. Le nom reste dans le texte, en texte simple pour tout le monde, et l'histoire quitte « Cité dans ». L'auteur n'est pas prévenu, et réécrire son texte ne rétablit pas le lien. `PUT` sur la même adresse le rétablit. Réponse 204 ; 404 si l'histoire n'est pas lisible, si elle ne cite pas ce personnage, ou s'il n'est pas à soi. Chaque personnage cité se gère à part.
 
 ### Mes histoires
 
