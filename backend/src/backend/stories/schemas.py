@@ -11,10 +11,11 @@ from pydantic import (
 )
 
 from backend.characters.classes import CharacterClass
-from backend.characters.schemas import no_duplicates
+from backend.characters.schemas import CharacterSummary, no_duplicates
 from backend.characters.seals import SealEmblem, SealForm, SealWax
 from backend.fields import filled
 from backend.servers.schemas import ServerOut
+from backend.stories.mentions import plain
 
 Warning = Literal[
     "violence",
@@ -101,7 +102,7 @@ class StorySummary(BaseModel):
         # Une histoire avertie ne se dévoile pas avant qu'on choisisse de la lire.
         if self.content_warnings:
             return None
-        text = " ".join(self.body.split())
+        text = " ".join(plain(self.body).split())
         text = FORMATTING.sub(lambda m: m.group(1) or m.group(2), text)
         text = FORMATTING.sub(
             lambda m: m.group(1) or m.group(2), text
@@ -150,6 +151,8 @@ class StoryOut(BaseModel):
     published_at: datetime | None
     updated_at: datetime
     is_mine: bool = False
+    # Les personnages cités que ce lecteur peut voir (#130) : les autres restent du texte.
+    mentions: list[CharacterSummary] = []
 
     @computed_field
     def published(self) -> bool:

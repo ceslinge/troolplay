@@ -98,7 +98,7 @@ function Reading({ story }: { story: Story }) {
 
         {revealed && (
           <section ref={text} className={styles.text} aria-label="L'histoire">
-            <StoryText body={story.body} />
+            <StoryText body={story.body} mentions={story.mentions} />
           </section>
         )}
 

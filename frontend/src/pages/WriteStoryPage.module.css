@@ -63,6 +63,8 @@
 }
 
 .editor {
+  /* La liste des personnages à citer se pose ici, sous le @ (MentionPicker). */
+  position: relative;
   display: flex;
   flex-direction: column;
   gap: 0.5rem;

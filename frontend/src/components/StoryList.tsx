@@ -93,12 +93,15 @@ function ServerStories({ filters, onPage, empty }: Props) {
 const FIRST = 5
 const MORE = 10
 
-/** Les histoires d'un personnage, sur sa fiche : les plus récentes, puis « Voir plus » jusqu'au bout. */
+/**
+ * Sur une fiche, les histoires d'un personnage, ou celles qui le citent (#130) : les plus
+ * récentes, puis « Voir plus » jusqu'au bout.
+ */
 function CharacterStories({ filters, empty }: Props) {
   const member = useMember()
   const [order, setOrder] = useState<StoryOrder>('newest')
   const stories = useInfiniteQuery({
-    queryKey: ['stories', 'character', filters.characterId, order],
+    queryKey: ['stories', 'character', filters.characterId, filters.mentioning, order],
     // pageParam : combien d'histoires sont déjà affichées. Les premières, puis un paquet de plus à chaque clic.
     queryFn: ({ pageParam }) => fetchStories({ ...filters, order }, pageParam === 0 ? FIRST : MORE, pageParam),
     initialPageParam: 0,
@@ -142,7 +145,7 @@ function CharacterStories({ filters, empty }: Props) {
       </div>
       <div className={styles.list}>
         {items.map((story) => (
-          <StoryCard key={story.id} story={story} showCharacter={false} />
+          <StoryCard key={story.id} story={story} showCharacter={filters.characterId === undefined} />
         ))}
       </div>
       {stories.hasNextPage && (

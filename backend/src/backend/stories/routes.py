@@ -13,7 +13,8 @@ from backend.characters.models import Character
 from backend.db import SessionDep
 from backend.errors import field_error
 from backend.ignores.filters import not_ignored
-from backend.stories.models import Story
+from backend.stories.mentions import record_mentions, visible_mentions
+from backend.stories.models import Story, StoryMention
 from backend.stories.schemas import (
     MyStories,
     MyStorySummary,
@@ -62,11 +63,14 @@ def load_mine(session: Session, story_id: int, user: User) -> Story:
     return story
 
 
-def present(story: Story, viewer: User) -> StoryOwnedOut | StoryOut:
+def present(session: Session, story: Story, viewer: User) -> StoryOwnedOut | StoryOut:
     mine = story.user_id == viewer.id
+    mentions = visible_mentions(session, story, viewer)
     if mine or can(viewer, Capability.SEE_HIDDEN):
-        return StoryOwnedOut.model_validate(story).model_copy(update={"is_mine": mine})
-    return StoryOut.model_validate(story)
+        return StoryOwnedOut.model_validate(story).model_copy(
+            update={"is_mine": mine, "mentions": mentions}
+        )
+    return StoryOut.model_validate(story).model_copy(update={"mentions": mentions})
 
 
 def check_room_for_a_draft(session: Session, user: User) -> None:
@@ -95,14 +99,17 @@ def list_stories(
     user: CurrentUser,
     server_id: int | None = None,
     character_id: int | None = None,
+    # Les histoires qui citent ce personnage (#130) : « Cité dans », sur sa fiche.
+    mentioning: int | None = None,
     limit: Annotated[int, Query(ge=1, le=100)] = 20,
     offset: Annotated[int, Query(ge=0)] = 0,
     # Les plus anciennes d'abord : lire un personnage depuis le début de son histoire.
     order: Literal["newest", "oldest"] = "newest",
 ) -> StoryList:
-    if server_id is not None and character_id is not None:
+    if sum(x is not None for x in (server_id, character_id, mentioning)) > 1:
         raise HTTPException(
-            status_code=422, detail="Un serveur ou un personnage, pas les deux"
+            status_code=422,
+            detail="Un serveur, un personnage ou une mention, pas plusieurs",
         )
     query = (
         select(Story)
@@ -115,6 +122,12 @@ def list_stories(
     )
     if character_id is not None:
         query = query.where(Story.character_id == character_id)
+    elif mentioning is not None:
+        # Celles que signent des personnages qu'on ignore restent tues, comme dans les listes.
+        query = query.where(
+            Story.citations.any(StoryMention.character_id == mentioning),
+            not_ignored(user),
+        )
     else:
         # Les listes (d'un serveur, ou de tous) taisent les personnages ignorés ; sur leur fiche, on les a ouverts exprès.
         query = query.where(not_ignored(user))
@@ -143,7 +156,7 @@ def list_stories(
 def read_story(
     story_id: int, session: SessionDep, user: CurrentUser
 ) -> StoryOwnedOut | StoryOut:
-    return present(load_story(session, story_id, user), user)
+    return present(session, load_story(session, story_id, user), user)
 
 
 @router.post("", status_code=201)
@@ -155,8 +168,9 @@ def create_story(
     throttle(session, "story", str(user.id), limit=CREATE_LIMIT, window=CREATE_WINDOW)
     story = Story(user_id=user.id, **data.model_dump())
     session.add(story)
+    record_mentions(session, story)
     session.commit()
-    return present(load_story(session, story.id, user), user)
+    return present(session, load_story(session, story.id, user), user)
 
 
 @router.patch("/{story_id}")
@@ -175,8 +189,10 @@ def update_story(
         raise field_error("body", "Une histoire publiée ne peut pas être vide")
     for field, value in changes.items():
         setattr(story, field, value)
+    if "body" in changes:
+        record_mentions(session, story)
     session.commit()
-    return present(load_story(session, story.id, user), user)
+    return present(session, load_story(session, story.id, user), user)
 
 
 @router.post("/{story_id}/publish")
@@ -196,7 +212,7 @@ def publish_story(
         )
         story.published_at = datetime.now(UTC)
         session.commit()
-    return present(load_story(session, story.id, user), user)
+    return present(session, load_story(session, story.id, user), user)
 
 
 @router.post("/{story_id}/unpublish")
@@ -208,7 +224,7 @@ def unpublish_story(
         check_room_for_a_draft(session, user)
     story.published_at = None
     session.commit()
-    return present(load_story(session, story.id, user), user)
+    return present(session, load_story(session, story.id, user), user)
 
 
 @router.delete("/{story_id}", status_code=204)

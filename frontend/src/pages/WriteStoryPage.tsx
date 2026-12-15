@@ -23,6 +23,7 @@ import Button from '../components/Button'
 import Disclosure from '../components/Disclosure'
 import Field from '../components/Field'
 import Menu from '../components/Menu'
+import { useMentionPicker } from '../components/MentionPicker'
 import MultiChips from '../components/MultiChips'
 import MembersOnly from '../components/MembersOnly'
 import Notice from '../components/Notice'
@@ -285,6 +286,7 @@ function Editor({ initial, characters, defaultCharacter, onCreated }: EditorProp
   }
 
   function shortcuts(event: KeyboardEvent<HTMLTextAreaElement>) {
+    if (mentions.onKeyDown(event)) return
     if (!(event.ctrlKey || event.metaKey) || event.altKey) return
     const key = event.key.toLowerCase()
     if (key === 'i' || key === 'b') {
@@ -302,6 +304,16 @@ function Editor({ initial, characters, defaultCharacter, onCreated }: EditorProp
       .map((c) => ({ value: c.id, label: c.name, group: server || undefined })),
   )
   const signing = characters.find((c) => c.id === draft.character_id)
+  // Citer avec @ (#130) : ceux du serveur de celui qui signe.
+  const mentions = useMentionPicker({
+    field: body,
+    serverId: signing?.server?.id,
+    exclude: signing?.id,
+    onInsert: (text, caret) => {
+      set('body', text)
+      requestAnimationFrame(() => body.current?.setSelectionRange(caret, caret))
+    },
+  })
   const nearLimit = draft.body.length > BODY_MAX * 0.9
   const blocking = failure && failure.status !== 422 && failure.status !== 0
 
@@ -395,14 +407,17 @@ function Editor({ initial, characters, defaultCharacter, onCreated }: EditorProp
               value={draft.body}
               onChange={(event) => set('body', event.target.value)}
               onKeyDown={shortcuts}
+              {...mentions.fieldProps}
               maxLength={BODY_MAX}
               aria-invalid={errors.body ? true : undefined}
               aria-describedby="aide-texte"
               placeholder="Il était une fois, à Astrub…"
             />
           )}
+          {!preview && mentions.list}
           <p id="aide-texte" className="hint">
-            Une ligne vide entre deux paragraphes. *Italique* et **gras** entre astérisques, comme sur Discord.{' '}
+            Une ligne vide entre deux paragraphes. *Italique* et **gras** entre astérisques, comme sur Discord. @ pour
+            citer un personnage.{' '}
             <span className={nearLimit ? styles.limit : undefined}>
               {draft.body.length.toLocaleString('fr-FR')} / {BODY_MAX.toLocaleString('fr-FR')} caractères.
             </span>

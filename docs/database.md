@@ -9,8 +9,8 @@ erDiagram
     characters ||--o{ character_hangouts : frequente
     users ||--o{ stories : possede
     characters |o--o{ stories : signe
-    stories ||--o{ story_characters : implique
-    characters ||--o{ story_characters : participe
+    stories ||--o{ story_mentions : cite
+    characters ||--o{ story_mentions : est_cite
     users ||--o{ favorite_characters : garde
     characters ||--o{ favorite_characters : cible
     users ||--o{ favorite_stories : garde
@@ -28,7 +28,7 @@ erDiagram
 | characters | fiche publique | user_id et server_id, NULL pour un PNJ seulement | suit le compte |
 | character_hangouts | lieu de prédilection | (character_id, area, x, y) unique, 3 par personnage | suit le personnage |
 | stories | histoire | user_id possède, character_id signe | suit le compte, survit au personnage |
-| story_characters (après V1) | personnages impliqués | PK (story_id, character_id) | suit les deux |
+| story_mentions | personnage cité dans le texte (#130) | PK (story_id, character_id), index sur character_id | suit les deux |
 | favorite_characters (après V1) | favori privé | PK (user_id, character_id) | suit les deux |
 | favorite_stories (après V1) | favori privé | PK (user_id, story_id) | suit les deux |
 | character_links (après V1) | source considère cible comme… | PK (source_id, target_id), source différente de cible | suit les deux |
@@ -46,7 +46,7 @@ erDiagram
 - **characters** : id, user_id, server_id, is_npc, name, gender, ingame_name, class, level, avatar, seal_wax, seal_form, seal_emblem, hook, appearance, personality, backstory, goals, flaws, rumors, ooc_note, play_days, play_periods, inactive_at, inactive_note, hidden_at, position, created_at, updated_at
 - **character_hangouts** : id, character_id, area, x, y, label, habits
 - **stories** : id, user_id, character_id, title, body, content_warnings, content_note, author_note, published_at, hidden_at, created_at, updated_at
-- **story_characters** : story_id, character_id, accepted_at, created_at
+- **story_mentions** : story_id, character_id. Relevées à chaque enregistrement du texte
 - **favorite_characters** : user_id, character_id, created_at
 - **favorite_stories** : user_id, story_id, created_at
 - **character_links** : source_id, target_id, label
@@ -83,6 +83,7 @@ Tous ces champs sont facultatifs.
 - `character_id` : passe à NULL si le personnage est supprimé. L'histoire reste, sans signature, hors des listes, jusqu'à ce que son auteur la signe d'un autre personnage.
 - `content_warnings` : `varchar[]` parmi violence, death, torture, sexual_themes, abuse, self_harm, addiction, phobia. `content_note` précise librement.
 - Le serveur d'une histoire est celui de son personnage : elle le suit s'il déménage (décision 29).
+- `story_mentions` : les fiches citées par `@[Nom](numéro)` dans `body` (#130), relevées à chaque enregistrement. Le texte garde le nom écrit ; une fiche supprimée emporte le lien, la mention retombe en texte simple. Pas d'acceptation : les liens sont unilatéraux (décision 4), une mention malveillante se signale.
 
 ## Les signalements
 - `reason` : un motif de la charte de modération (off_topic, disrespect, hate, explicit, personal_info, impersonation, spam, illegal, other). `details` précise, obligatoire avec other.

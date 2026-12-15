@@ -64,3 +64,24 @@ class Story(Timestamps, Base):
     hidden_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
 
     character: Mapped[Character | None] = relationship()
+    # Les personnages cités dans le texte (#130), relevés à chaque enregistrement.
+    citations: Mapped[list["StoryMention"]] = relationship(
+        cascade="all, delete-orphan", lazy="selectin"
+    )
+
+
+class StoryMention(Base):
+    """Un personnage cité dans une histoire : de quoi montrer « Cité dans » sur sa fiche.
+
+    Le texte garde le nom écrit ; le lien, lui, suit la fiche. Une fiche supprimée emporte
+    le lien, et la mention retombe en texte simple.
+    """
+
+    __tablename__ = "story_mentions"
+
+    story_id: Mapped[int] = mapped_column(
+        ForeignKey("stories.id", ondelete="CASCADE"), primary_key=True
+    )
+    character_id: Mapped[int] = mapped_column(
+        ForeignKey("characters.id", ondelete="CASCADE"), primary_key=True, index=True
+    )
