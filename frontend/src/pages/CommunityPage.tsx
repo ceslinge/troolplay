@@ -24,8 +24,15 @@ import StatusPage from '../components/StatusPage'
 import buttons from '../components/Button.module.css'
 import Pagination from '../components/Pagination'
 import { newSheetOn } from '../lib/next'
+import { COMMUNITY_SERVER_KEY, readStored, store } from '../lib/storage'
 
-/** /communaute tout court : le serveur du personnage actif, ou à défaut le premier. */
+/** Dans l'adresse, à la place d'un serveur : tous à la fois. */
+const ALL = 'tous'
+
+/**
+ * /communaute tout court : le dernier choix fait sur cet appareil ; sinon, pour un joueur, le serveur
+ * de son personnage actif ; sinon tous les serveurs, pour qu'un nouveau venu voie le panneau vivre.
+ */
 export function CommunityIndex() {
   const servers = useQuery({ queryKey: ['servers'], queryFn: fetchServers })
   const me = useMe()
@@ -35,10 +42,14 @@ export function CommunityIndex() {
   // Connecté, on attend ses personnages pour ne pas ouvrir un serveur puis sauter à un autre.
   if (servers.isPending || me.isPending || (me.data && mine === undefined)) return null
   const list = servers.data ?? []
-  // Un serveur fermé depuis n'est plus dans la liste : on retombe alors sur le premier.
-  const target = list.find((s) => s.id === active?.server?.id) ?? list[0]
-  return target ? (
-    <Navigate to={`/communaute/${target.id}`} replace />
+  // Un serveur fermé depuis n'est plus dans la liste : on passe alors au choix suivant.
+  const remembered = readStored(COMMUNITY_SERVER_KEY)
+  const target =
+    remembered === ALL
+      ? ALL
+      : (list.find((s) => String(s.id) === remembered) ?? list.find((s) => s.id === active?.server?.id))?.id ?? ALL
+  return list.length > 0 ? (
+    <Navigate to={`/communaute/${target}`} replace />
   ) : (
     <StatusPage
       tab="Aucun serveur"
@@ -67,11 +78,12 @@ function CommunityPage({ tab }: { tab: Tab }) {
   const navigate = useNavigate()
 
   const servers = useQuery({ queryKey: ['servers'], queryFn: fetchServers })
-  const server = servers.data?.find((s) => String(s.id) === serverId)
+  const all = serverId === ALL
+  const server = all ? undefined : servers.data?.find((s) => String(s.id) === serverId)
 
   // Les filtres vivent dans l'adresse : une recherche se partage par un simple lien.
   const filters: DirectoryFilters = {
-    serverId: Number(serverId),
+    serverId: server?.id,
     day: Number(params.get('day')) || undefined,
     period: (params.get('period') as Period | null) ?? undefined,
     q: params.get('q')?.trim().slice(0, 60) || undefined,
@@ -82,13 +94,13 @@ function CommunityPage({ tab }: { tab: Tab }) {
   const characters = useQuery({
     queryKey: ['characters', filters],
     queryFn: () => fetchCharacters(filters),
-    enabled: server !== undefined && tab === 'personnages',
+    enabled: (all || server !== undefined) && tab === 'personnages',
     placeholderData: keepPreviousData,
   })
   const places = useQuery({
     queryKey: ['places', filters.serverId, filters.day, filters.period],
     queryFn: () => fetchPlaces(filters.serverId, filters),
-    enabled: server !== undefined && tab === 'lieux',
+    enabled: (all || server !== undefined) && tab === 'lieux',
     placeholderData: keepPreviousData,
   })
 
@@ -149,7 +161,7 @@ function CommunityPage({ tab }: { tab: Tab }) {
   if (servers.isPending) {
     return null
   }
-  if (!server) {
+  if (!all && !server) {
     return (
       <StatusPage
         tab="Serveur introuvable"
@@ -164,26 +176,31 @@ function CommunityPage({ tab }: { tab: Tab }) {
     )
   }
 
+  const of = server ? ofName(server.name) : 'de tous les serveurs'
   const total = characters.data?.total ?? 0
   const pages = Math.max(1, Math.ceil(total / PAGE_SIZE))
 
   return (
     <main className={styles.page}>
-      <PageTitle>{`Communauté ${ofName(server.name)}`}</PageTitle>
+      <PageTitle>{`Communauté ${of}`}</PageTitle>
       <div className={styles.top}>
-        <Sheet seed={`${server.id}-titre`} contentClassName={styles.title}>
+        <Sheet seed={`${serverId}-titre`} contentClassName={styles.title}>
           {/* Le titre se lit « Communauté du serveur » et le menu des serveurs : le h1 le dit d'un trait. */}
-          <h1 className="visually-hidden">Communauté {ofName(server.name)}</h1>
+          <h1 className="visually-hidden">Communauté {of}</h1>
           <span className={styles.kicker} aria-hidden="true">
-            Communauté du serveur
+            {server ? 'Communauté du serveur' : 'Communauté de'}
           </span>
           <Menu
             label="Changer de serveur"
             hideLabel
             variant="title"
-            value={server.id}
-            options={serverOptions(servers.data, (s) => s.id)}
-            onChange={(id) => navigate(tabLink(tab, id))}
+            value={server ? String(server.id) : ALL}
+            options={[{ value: ALL, label: 'Tous les serveurs' }, ...serverOptions(servers.data, (s) => String(s.id))]}
+            onChange={(id) => {
+              // Retenu sur l'appareil : /communaute y ramène la prochaine fois.
+              store(COMMUNITY_SERVER_KEY, id)
+              navigate(tabLink(tab, id))
+            }}
           />
         </Sheet>
 
@@ -256,9 +273,9 @@ function CommunityPage({ tab }: { tab: Tab }) {
 
       {tab === 'histoires' ? (
         <StoryList
-          filters={{ serverId: Number(serverId), page: Number(params.get('page')) || 1 }}
+          filters={{ serverId: server?.id, page: Number(params.get('page')) || 1 }}
           onPage={goToPage}
-          empty={`Aucune histoire sur ${server.name} pour l'instant. La première attend peut-être la tienne.`}
+          empty={`Aucune histoire${server ? ` sur ${server.name}` : ''} pour l'instant. La première attend peut-être la tienne.`}
         />
       ) : tab === 'lieux' ? (
         <>
@@ -277,7 +294,7 @@ function CommunityPage({ tab }: { tab: Tab }) {
           )}
           <div className={styles.places}>
             {places.data?.map((place) => (
-              <PlaceCard key={`${place.area}-${place.x}-${place.y}`} place={place} />
+              <PlaceCard key={`${place.server.id}-${place.area}-${place.x}-${place.y}`} place={place} showServer={all} />
             ))}
           </div>
         </>
@@ -299,13 +316,15 @@ function CommunityPage({ tab }: { tab: Tab }) {
           {/* Un serveur encore vide, sans filtre : on invite à y présenter le premier (#139). */}
           {characters.isSuccess && total === 0 && active === 0 && (
             <p className={`paper-tag ${styles.invite}`}>
-              <Link to={newSheetOn(server.id)}>Présenter le premier personnage {ofName(server.name)}</Link>
+              <Link to={server ? newSheetOn(server.id) : '/personnages/nouveau'}>
+                Présenter le premier personnage{server && ` ${ofName(server.name)}`}
+              </Link>
             </p>
           )}
 
           <div className={styles.grid}>
             {characters.data?.items.map((character) => (
-              <CharacterCard key={character.id} character={character} />
+              <CharacterCard key={character.id} character={character} showServer={all} />
             ))}
           </div>
 

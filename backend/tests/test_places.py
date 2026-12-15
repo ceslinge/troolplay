@@ -36,7 +36,7 @@ def add(
 
 
 def places(client: TestClient, server: GameServer, **params) -> list[dict]:
-    response = client.get(f"/servers/{server.id}/places", params=params)
+    response = client.get("/places", params={"server_id": server.id, **params})
     assert response.status_code == 200
     return response.json()["items"]
 
@@ -138,7 +138,7 @@ def test_a_place_without_regulars_at_that_time_is_not_listed(
 
 
 def test_an_unknown_server_is_not_found(client: TestClient) -> None:
-    assert client.get("/servers/999999999/places").status_code == 404
+    assert client.get("/places", params={"server_id": 999999999}).status_code == 404
 
 
 @pytest.mark.parametrize("params", [{"day": 0}, {"period": "midi"}])
@@ -146,7 +146,9 @@ def test_invalid_filters_are_refused(
     client: TestClient, map_of_test: GameServer, params: dict
 ) -> None:
     assert (
-        client.get(f"/servers/{map_of_test.id}/places", params=params).status_code
+        client.get(
+            "/places", params={"server_id": map_of_test.id, **params}
+        ).status_code
         == 422
     )
 
@@ -154,7 +156,25 @@ def test_invalid_filters_are_refused(
 def test_places_never_reveal_owners(
     client: TestClient, map_of_test: GameServer, user: User
 ) -> None:
-    response = client.get(f"/servers/{map_of_test.id}/places")
+    response = client.get("/places", params={"server_id": map_of_test.id})
 
     assert "user_id" not in response.text
     assert user.email not in response.text
+
+
+def test_without_a_server_every_server_shows_its_own_places(
+    client: TestClient, session: Session, user: User, map_of_test: GameServer
+) -> None:
+    """La même taverne sur deux serveurs, ce sont deux lieux : on n'y croise pas les mêmes gens."""
+    elsewhere = GameServer(game="dofus", name="Autre serveur de test")
+    session.add(elsewhere)
+    session.flush()
+    add(session, user, elsewhere, "Ysolde", [("Astrub", 5, -18, "Taverne de test")])
+
+    response = client.get("/places")
+
+    assert response.status_code == 200
+    taverns = [p for p in response.json()["items"] if p["label"] == "Taverne de test"]
+    assert {p["server"]["name"] for p in taverns} == {map_of_test.name, elsewhere.name}
+    there = next(p for p in taverns if p["server"]["id"] == elsewhere.id)
+    assert [r["character"]["name"] for r in there["regulars"]] == ["Ysolde"]

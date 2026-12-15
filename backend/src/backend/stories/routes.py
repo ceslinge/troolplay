@@ -100,9 +100,9 @@ def list_stories(
     # Les plus anciennes d'abord : lire un personnage depuis le début de son histoire.
     order: Literal["newest", "oldest"] = "newest",
 ) -> StoryList:
-    if (server_id is None) == (character_id is None):
+    if server_id is not None and character_id is not None:
         raise HTTPException(
-            status_code=422, detail="Indique un serveur ou un personnage"
+            status_code=422, detail="Un serveur ou un personnage, pas les deux"
         )
     query = (
         select(Story)
@@ -113,11 +113,13 @@ def list_stories(
             Character.public,
         )
     )
-    if server_id is not None:
-        # Les listes du serveur taisent les personnages ignorés ; sur leur fiche, on les a ouverts exprès.
-        query = query.where(Character.server_id == server_id, not_ignored(user))
-    else:
+    if character_id is not None:
         query = query.where(Story.character_id == character_id)
+    else:
+        # Les listes (d'un serveur, ou de tous) taisent les personnages ignorés ; sur leur fiche, on les a ouverts exprès.
+        query = query.where(not_ignored(user))
+        if server_id is not None:
+            query = query.where(Character.server_id == server_id)
 
     total = session.scalar(select(func.count()).select_from(query.subquery())) or 0
     stories = session.scalars(

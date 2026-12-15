@@ -124,6 +124,23 @@ def test_the_list_never_reveals_owners(
     assert user.email not in response.text
 
 
+def test_without_a_server_every_server_is_listed(
+    client: TestClient, directory: GameServer
+) -> None:
+    """Pour qu'un nouveau venu voie le panneau vivre, pas un serveur vide."""
+
+    def found(name: str) -> list[str]:
+        response = client.get("/characters", params={"q": name})
+        assert response.status_code == 200
+        return [c["name"] for c in response.json()["items"]]
+
+    assert found("Ailleurs") == ["Ailleurs"]
+    assert found("Bruyère") == ["Bruyère"]
+    # Les mêmes règles qu'un serveur seul : ni fiche masquée, ni personnage en retrait.
+    assert found("Discrète") == []
+    assert found("Cendre") == []
+
+
 def test_an_unknown_server_is_not_found(client: TestClient) -> None:
     response = client.get("/characters", params={"server_id": 999999999})
 
@@ -132,12 +149,11 @@ def test_an_unknown_server_is_not_found(client: TestClient) -> None:
 
 @pytest.mark.parametrize(
     "params",
-    [{"day": 8}, {"period": "midi"}, {"q": "x" * 61}, {"limit": 500}, {}],
+    [{"day": 8}, {"period": "midi"}, {"q": "x" * 61}, {"limit": 500}],
 )
 def test_invalid_parameters_are_refused(
     client: TestClient, directory: GameServer, params: dict
 ) -> None:
-    query = {"server_id": directory.id, **params} if params else {}
-    response = client.get("/characters", params=query)
+    response = client.get("/characters", params={"server_id": directory.id, **params})
 
     assert response.status_code == 422

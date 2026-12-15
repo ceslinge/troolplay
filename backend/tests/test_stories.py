@@ -237,9 +237,29 @@ def test_a_character_page_lists_its_stories(
     assert [s["id"] for s in body["items"]] == [published]
 
 
-def test_listing_needs_a_server_or_a_character(me: TestClient, server) -> None:
-    assert me.get("/stories").status_code == 422
+def test_listing_takes_a_server_or_a_character_not_both(me: TestClient, server) -> None:
     assert me.get(f"/stories?server_id={server.id}&character_id=1").status_code == 422
+
+
+def test_without_a_server_the_community_lists_every_server(
+    me: TestClient, stranger: TestClient, session: Session, mine: int, published: int
+) -> None:
+    """Pour qu'un nouveau venu voie le panneau vivre, pas un serveur vide."""
+    elsewhere = GameServer(game="dofus", name="Autre serveur de test")
+    session.add(elsewhere)
+    session.flush()
+    other = me.post(
+        "/characters", json={"name": "Ysolde", "server_id": elsewhere.id}
+    ).json()["id"]
+    story = me.post(
+        "/stories", json={"character_id": other, "title": "Ailleurs", "body": TEXT}
+    ).json()["id"]
+    me.post(f"/stories/{story}/publish")
+
+    listed = [s["id"] for s in stranger.get("/stories?limit=100").json()["items"]]
+
+    assert story in listed
+    assert published in listed
 
 
 def test_a_warned_story_shows_no_excerpt(
