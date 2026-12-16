@@ -1,20 +1,14 @@
-import re
 from datetime import UTC, datetime, timedelta
 
 from fastapi.testclient import TestClient
 from sqlalchemy import select
 from sqlalchemy.orm import Session
+from support import link_token
 
 from backend.accounts.models import EmailToken, User
 from backend.main import app
 
 NEW_PASSWORD = "une toute nouvelle phrase de passe"
-
-
-def link_token(email: dict[str, str]) -> str:
-    match = re.search(r"jeton=([\w-]+)", email["body"])
-    assert match, "pas de lien dans l'email"
-    return match.group(1)
 
 
 def log_in(client: TestClient, email: str, password: str):
@@ -56,7 +50,7 @@ def test_resetting_replaces_the_password(
         json={"token": link_token(outbox[0]), "password": NEW_PASSWORD},
     )
 
-    assert reset.status_code == 204
+    assert reset.status_code == 200
     assert log_in(client, member.email, member_password).status_code == 401
     assert log_in(client, member.email, NEW_PASSWORD).status_code == 204
 
@@ -94,7 +88,7 @@ def test_a_reset_link_works_once_and_cancels_older_links(
         "/password/reset", json={"token": older, "password": NEW_PASSWORD}
     )
 
-    assert first.status_code == 204
+    assert first.status_code == 200
     assert again.status_code == 400
     assert stale.status_code == 400
 

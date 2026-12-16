@@ -30,6 +30,17 @@ function ResetPasswordPage() {
             <Notice tone="success">
               <p>C'est fait. Par sécurité, toutes tes sessions ont été fermées : reconnecte-toi avec ton nouveau mot de passe.</p>
             </Notice>
+            {/* Une adresse jamais confirmée, reprise : quelqu'un d'autre a pu créer le compte et y épingler des fiches. */}
+            {reset.data.earlier_characters.length > 0 && (
+              <Notice>
+                <p>
+                  {reset.data.earlier_characters.length > 1 ? 'Ces fiches étaient' : 'Cette fiche était'} déjà sur ce compte :{' '}
+                  {reset.data.earlier_characters.join(', ')}.{' '}
+                  {reset.data.earlier_characters.length > 1 ? "Si l'une n'est pas de toi" : "Si elle n'est pas de toi"},
+                  supprime-la depuis ton compte, une fois connecté.
+                </p>
+              </Notice>
+            )}
             <Link to="/connexion">Se connecter</Link>
           </>
         ) : (

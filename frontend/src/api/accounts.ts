@@ -45,6 +45,16 @@ export const signUp = (body: { email: string; password: string; accept_rules: bo
 
 export const verifyEmail = (token: string) => apiFetch('/accounts/verify', { method: 'POST', body: { token } })
 
+/** Ce qu'un lien de confirmation confirmerait : quelqu'un a pu s'inscrire avec l'adresse d'un autre. */
+export type VerifyPreview = { email: string; created_at: string; characters: string[] }
+
+export const checkVerification = (token: string) =>
+  apiFetch<VerifyPreview>('/accounts/verify/check', { method: 'POST', body: { token } })
+
+/** « Ce n'est pas moi » : le compte créé avec cette adresse s'efface, ses fiches avec. */
+export const refuseVerification = (token: string) =>
+  apiFetch('/accounts/verify/refuse', { method: 'POST', body: { token } })
+
 export const resendVerification = (email: string) =>
   apiFetch<Message>('/accounts/verify/resend', { method: 'POST', body: { email } })
 
@@ -55,8 +65,9 @@ export const logOut = () => apiFetch('/session', { method: 'DELETE' })
 export const forgotPassword = (email: string) =>
   apiFetch<Message>('/password/forgot', { method: 'POST', body: { email } })
 
+/** earlier_characters : une adresse jamais confirmée, reprise ; les fiches déjà là, à vérifier. */
 export const resetPassword = (body: { token: string; password: string }) =>
-  apiFetch('/password/reset', { method: 'POST', body })
+  apiFetch<{ earlier_characters: string[] }>('/password/reset', { method: 'POST', body })
 
 export const changePassword = (body: { current_password: string; new_password: string }) =>
   apiFetch('/me/password', { method: 'PATCH', body })

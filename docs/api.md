@@ -379,7 +379,7 @@ Seulement les histoires publiées, ni masquées ni sans signature, de personnage
 
 `GET /api/stories/{id}`. Un brouillon n'est lisible que par son auteur, une histoire masquée par son auteur et la modération : pour les autres, 404.
 
-`mentions` liste les personnages cités que ce lecteur peut voir (#130), au format des résumés de fiche : ni masqués, ni ignorés par lui. Dans `body`, une mention s'écrit `@[Nérée](42)` ; une mention dont la fiche n'est pas dans `mentions` s'affiche en texte simple, avec le nom écrit. 50 fiches citées au plus. Les extraits des listes montrent les noms, sans le balisage.
+`mentions` liste les personnages cités que ce lecteur peut voir (#130), au format des résumés de fiche : ni masqués, ni ignorés par lui. Dans `body`, une mention s'écrit `@[Nérée](42)` ; une mention dont la fiche n'est pas dans `mentions` s'affiche en texte simple, avec le nom écrit. 50 fiches citées au plus, du même serveur que celui qui signe : une mention vers une fiche d'un autre serveur reste du texte. Les extraits des listes montrent les noms, sans le balisage.
 
 ### Retirer le lien vers son personnage
 
@@ -633,7 +633,12 @@ Corps : `{"token": "…"}`, le jeton du lien reçu.
 
 Réponse 204. Erreurs : 400 si le jeton est inconnu, expiré ou déjà utilisé.
 
-`POST /api/accounts/verify/resend` avec `{"email": "…"}` renvoie un lien. Réponse 202, toujours.
+Quelqu'un a pu s'inscrire avec l'adresse d'un autre : la personne qui reçoit le mail doit pouvoir reconnaître le compte avant de le confirmer.
+
+- `POST /api/accounts/verify/check` avec le même corps montre ce que le lien confirmerait, sans le consommer : `{"email", "created_at", "characters": ["Nom", …]}`, les fiches déjà épinglées. 400 si le lien ne vaut plus rien.
+- `POST /api/accounts/verify/refuse` avec le même corps : « Ce n'est pas moi ». Le compte s'efface, ses fiches avec, et le lien est consommé. Réponse 204 ; 400 si le lien ne vaut plus rien ; 409 si le compte est déjà confirmé (un lien n'efface jamais un compte confirmé : le mot de passe oublié le rend).
+
+`POST /api/accounts/verify/resend` avec `{"email": "…"}` renvoie un lien. Réponse 202, toujours. 3 par heure et 5 par jour au plus pour une même adresse.
 
 ### Se connecter
 
@@ -679,7 +684,7 @@ Erreurs : 401.
 
 `POST /api/password/forgot` avec `{"email": "…"}`. Réponse 202, toujours.
 
-`POST /api/password/reset` avec `{"token": "…", "password": "…"}`. Réponse 204. Toutes les sessions du compte sont fermées : si quelqu'un d'autre était connecté, il ne l'est plus. Le lien prouve aussi que l'adresse est la sienne : un compte pas encore vérifié le devient.
+`POST /api/password/reset` avec `{"token": "…", "password": "…"}`. Réponse 200 : `{"earlier_characters": ["Nom", …]}`. Toutes les sessions du compte sont fermées : si quelqu'un d'autre était connecté, il ne l'est plus. Le lien prouve aussi que l'adresse est la sienne : un compte pas encore vérifié le devient. Quelqu'un d'autre a pu le créer avec cette adresse : `earlier_characters` liste alors les fiches qui y étaient déjà, à vérifier ; vide pour un compte déjà vérifié.
 
 Erreurs : 400 (jeton inconnu, expiré ou utilisé), 422.
 

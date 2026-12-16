@@ -46,6 +46,22 @@ class Message(BaseModel):
     detail: str
 
 
+class VerifyPreview(BaseModel):
+    """Ce qu'un lien de confirmation confirme : de quoi reconnaître son compte, ou pas."""
+
+    email: str
+    created_at: datetime
+    # Les fiches déjà épinglées sur ce compte : quelqu'un d'autre a pu le créer avec cette adresse.
+    characters: list[str]
+
+
+class PasswordResetOut(BaseModel):
+    """Une adresse jamais confirmée, reprise par le mot de passe oublié : les fiches qui
+    étaient déjà là, à vérifier. Vide pour un compte déjà confirmé."""
+
+    earlier_characters: list[str]
+
+
 class PasswordResetIn(BaseModel):
     token: str = Field(max_length=100)
     password: NewPassword

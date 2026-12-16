@@ -29,8 +29,10 @@ from backend.accounts.schemas import (
     Message,
     PasswordChangeIn,
     PasswordResetIn,
+    PasswordResetOut,
     SignupIn,
     TokenIn,
+    VerifyPreview,
 )
 from backend.accounts.security import hash_password, verify_password
 from backend.accounts.sessions import (
@@ -42,7 +44,8 @@ from backend.accounts.sessions import (
     open_session,
 )
 from backend.accounts.throttle import throttle
-from backend.accounts.tokens import issue_token, use_token
+from backend.accounts.tokens import find_token, issue_token, use_token
+from backend.characters.models import Character
 from backend.config import settings
 from backend.db import SessionDep
 from backend.errors import field_error
@@ -218,6 +221,47 @@ def sign_up(
     background.add_task(emails.send_email, user.email, *verification_email(token))
 
 
+def own_characters(session: Session, user: User) -> list[str]:
+    return list(
+        session.scalars(
+            select(Character.name)
+            .where(Character.user_id == user.id)
+            .order_by(Character.created_at, Character.id)
+        )
+    )
+
+
+@router.post("/accounts/verify/check")
+def check_verification(data: TokenIn, session: SessionDep) -> VerifyPreview:
+    """Ce que le lien confirme, sans rien confirmer encore : quelqu'un a pu s'inscrire avec
+    cette adresse, et la personne qui reçoit le mail doit pouvoir le reconnaître."""
+    found = find_token(session, data.token, "verify")
+    user = session.get(User, found.user_id) if found else None
+    if user is None:
+        raise HTTPException(status_code=400, detail="Ce lien n'est plus valable")
+    return VerifyPreview(
+        email=user.email,
+        created_at=user.created_at,
+        characters=own_characters(session, user),
+    )
+
+
+@router.post("/accounts/verify/refuse", status_code=204)
+def refuse_verification(data: TokenIn, session: SessionDep) -> None:
+    """« Ce n'est pas moi » : le compte créé avec cette adresse s'efface, ses fiches avec.
+    Un compte déjà confirmé ne s'efface pas par un lien : le mot de passe oublié le rend."""
+    user = use_token(session, data.token, "verify")
+    if user is None:
+        raise HTTPException(status_code=400, detail="Ce lien n'est plus valable")
+    if user.email_verified_at is not None:
+        raise HTTPException(
+            status_code=409,
+            detail="Ce compte est déjà confirmé : pour le reprendre, passe par le mot de passe oublié.",
+        )
+    erase_account(session, user)
+    session.commit()
+
+
 @router.post("/accounts/verify", status_code=204)
 def verify_email(data: TokenIn, session: SessionDep) -> None:
     user = use_token(session, data.token, "verify")
@@ -234,6 +278,8 @@ def resend_verification(
 ) -> Message:
     email = data.email.lower()
     throttle(session, "resend", email, limit=3, window=timedelta(hours=1))
+    # Et pas plus de 5 par jour : on ne fait pas d'une adresse la cible d'une pluie de mails.
+    throttle(session, "resend-day", email, limit=5, window=timedelta(days=1))
     user = find_user(session, email)
     if user is not None and user.email_verified_at is None:
         token = issue_token(session, user, "verify")
@@ -271,18 +317,22 @@ def forgot_password(
     return Message(detail=FORGOT_SENT)
 
 
-@router.post("/password/reset", status_code=204)
-def reset_password(data: PasswordResetIn, session: SessionDep) -> None:
+@router.post("/password/reset")
+def reset_password(data: PasswordResetIn, session: SessionDep) -> PasswordResetOut:
     user = use_token(session, data.token, "reset")
     if user is None:
         raise HTTPException(status_code=400, detail="Ce lien n'est plus valable")
     user.password_hash = hash_password(data.password)
-    # Le lien est arrivé dans sa boîte : l'adresse est donc bien la sienne.
+    # Le lien est arrivé dans sa boîte : l'adresse est donc bien la sienne. Mais quelqu'un
+    # d'autre a pu créer le compte avec : les fiches déjà là sont à vérifier.
+    earlier: list[str] = []
     if user.email_verified_at is None:
         user.email_verified_at = datetime.now(UTC)
+        earlier = own_characters(session, user)
     # Si quelqu'un d'autre était connecté, il ne l'est plus.
     close_all_sessions(session, user)
     session.commit()
+    return PasswordResetOut(earlier_characters=earlier)
 
 
 @router.patch("/me/password", status_code=204)
