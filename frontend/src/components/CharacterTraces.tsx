@@ -36,7 +36,13 @@ function CharacterTraces({ character }: { character: Character }) {
           />
         </Sheet>
       )}
-      <TraceList filters={{ characterId: character.id }} first={5} more={10} empty="Pas encore de trace." />
+      <TraceList
+        filters={{ characterId: character.id }}
+        first={5}
+        more={10}
+        empty="Pas encore de trace."
+        citedAs={character.is_mine ? character : undefined}
+      />
     </div>
   )
 }

@@ -15,10 +15,12 @@ type Props = {
   empty: string
   /** Dans une liste de tous les serveurs : chaque trace dit le sien. */
   showServer?: boolean
+  /** Sur la fiche d'un de mes personnages : on peut retirer le lien des traces qui le citent. */
+  citedAs?: { id: number; name: string }
 }
 
 /** Des traces (#198), les plus récentes d'abord. Rien pour qui n'est pas membre : chaque page le dit à sa façon. */
-function TraceList({ filters, first, more, empty, showServer = false }: Props) {
+function TraceList({ filters, first, more, empty, showServer = false, citedAs }: Props) {
   const member = useMember()
   const traces = useInfiniteQuery({
     queryKey: ['traces', filters, first],
@@ -55,7 +57,7 @@ function TraceList({ filters, first, more, empty, showServer = false }: Props) {
       )}
       <div className={styles.list}>
         {items.map((trace) => (
-          <TraceCard key={trace.id} trace={trace} showServer={showServer} />
+          <TraceCard key={trace.id} trace={trace} showServer={showServer} citedAs={citedAs} />
         ))}
       </div>
       {traces.hasNextPage && (

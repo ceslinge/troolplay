@@ -29,6 +29,7 @@ erDiagram
 | character_hangouts | lieu de prédilection | (character_id, area, x, y) unique, 3 par personnage | suit le personnage |
 | stories | histoire | user_id possède, character_id signe | suit le compte, survit au personnage |
 | story_mentions | personnage cité dans le texte (#130) | PK (story_id, character_id), index sur character_id | suit les deux |
+| mention_blocks | liens retirés d'office : character_id ne veut plus de lien depuis ce que signe author_id | PK (character_id, author_id) | suit les deux |
 | favorite_characters (après V1) | favori privé | PK (user_id, character_id) | suit les deux |
 | favorite_stories (après V1) | favori privé | PK (user_id, story_id) | suit les deux |
 | character_links (après V1) | source considère cible comme… | PK (source_id, target_id), source différente de cible | suit les deux |
@@ -46,6 +47,7 @@ erDiagram
 - **characters** : id, user_id, server_id, is_npc, name, title (#216), gender, ingame_name, class, level, avatar, seal_wax, seal_form, seal_emblem, hook, appearance, personality, backstory, goals, flaws, rumors, ooc_note, play_days, play_periods, inactive_at, inactive_note, hidden_at, position, created_at, updated_at
 - **character_hangouts** : id, character_id, area, x, y, label, habits
 - **stories** : id, user_id, character_id, kind (story, ou trace pour une trace, #198), title (NULL pour une trace), body, content_warnings, content_note, author_note, published_at, hidden_at, created_at, updated_at
+- **mention_blocks** : character_id, author_id, created_at
 - **story_mentions** : story_id, character_id, refused_at (le propriétaire du personnage a retiré le lien). Relevées à chaque enregistrement du texte ; un lien retiré reste retenu, même si la mention quitte le texte puis revient
 - **favorite_characters** : user_id, character_id, created_at
 - **favorite_stories** : user_id, story_id, created_at

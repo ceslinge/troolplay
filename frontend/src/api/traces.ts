@@ -12,6 +12,9 @@ export type Trace = {
   is_mine: boolean
   /** Les personnages cités que je peux voir : les autres mentions restent du texte. */
   mentions: CharacterSummary[]
+  /** Sur la fiche d'un de mes personnages cité : j'ai retiré ce lien, ou tous ceux de l'auteur. */
+  link_removed: boolean
+  author_blocked: boolean
 }
 
 // La limite du serveur (docs/api.md, « Les traces »).

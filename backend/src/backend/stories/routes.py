@@ -2,7 +2,7 @@ from datetime import UTC, datetime, timedelta
 from typing import Annotated, Literal
 
 from fastapi import APIRouter, HTTPException, Query
-from sqlalchemy import and_, func, select
+from sqlalchemy import and_, delete, func, select, update
 from sqlalchemy.orm import Session, selectinload
 
 from backend.accounts.models import User
@@ -13,8 +13,13 @@ from backend.characters.models import Character
 from backend.db import SessionDep
 from backend.errors import field_error
 from backend.ignores.filters import not_ignored
-from backend.stories.mentions import record_mentions, visible_mentions
-from backend.stories.models import Story, StoryMention
+from backend.stories.mentions import (
+    blocked_authors,
+    citation_flags,
+    record_mentions,
+    visible_mentions,
+)
+from backend.stories.models import MentionBlock, Story, StoryMention
 from backend.stories.schemas import (
     MyStories,
     MyStorySummary,
@@ -159,22 +164,21 @@ def list_stories(
         .limit(limit)
         .offset(offset)
     )
+    if not (owner and mentioning is not None):
+        return StoryList(
+            items=[StorySummary.model_validate(s) for s in stories], total=total
+        )
+    # Pour le propriétaire du personnage cité : les liens qu'il a retirés, un par un ou d'office.
+    blocked = blocked_authors(session, mentioning)
     return StoryList(
-        items=[summarize(s, mentioning if owner else None) for s in stories],
+        items=[
+            StorySummary.model_validate(s).model_copy(
+                update=citation_flags(s, mentioning, blocked)
+            )
+            for s in stories
+        ],
         total=total,
     )
-
-
-def summarize(story: Story, removed_for: int | None) -> StorySummary:
-    """Le résumé ; pour le propriétaire d'un personnage cité, s'il en a retiré le lien."""
-    item = StorySummary.model_validate(story)
-    if removed_for is None:
-        return item
-    removed = any(
-        m.character_id == removed_for and m.refused_at is not None
-        for m in story.citations
-    )
-    return item.model_copy(update={"link_removed": removed})
 
 
 def owns(session: Session, character_id: int, user: User) -> bool:
@@ -306,3 +310,64 @@ def list_my_stories(user: CurrentUser, session: SessionDep) -> MyStories:
         .order_by(Story.updated_at.desc(), Story.id.desc())
     )
     return MyStories(items=[MyStorySummary.model_validate(s) for s in stories])
+
+
+# Retirer d'office tous les liens d'un personnage vers le sien : présents et à venir.
+blocks_router = APIRouter(prefix="/characters", tags=["stories"])
+
+
+def own_block(session: Session, character_id: int, author_id: int, user: User) -> None:
+    """Mon personnage, et un autre personnage qui existe, ou 404."""
+    if (
+        not owns(session, character_id, user)
+        or author_id == character_id
+        or session.get(Character, author_id) is None
+    ):
+        raise HTTPException(status_code=404, detail="Personnage introuvable")
+
+
+def citations_by(character_id: int, author_id: int):
+    """Les citations de ce personnage dans ce que signe cet auteur."""
+    return and_(
+        StoryMention.character_id == character_id,
+        StoryMention.story_id.in_(
+            select(Story.id).where(Story.character_id == author_id)
+        ),
+    )
+
+
+@blocks_router.put("/{character_id}/mention-blocks/{author_id}", status_code=204)
+def block_mentions(
+    character_id: int, author_id: int, user: CurrentUser, session: SessionDep
+) -> None:
+    """Plus aucun lien vers mon personnage depuis ce que signe cet auteur, ni maintenant ni
+    plus tard. Il n'en est pas prévenu."""
+    own_block(session, character_id, author_id, user)
+    if session.get(MentionBlock, (character_id, author_id)) is None:
+        session.add(MentionBlock(character_id=character_id, author_id=author_id))
+    session.execute(
+        update(StoryMention)
+        .where(citations_by(character_id, author_id), StoryMention.refused_at.is_(None))
+        .values(refused_at=datetime.now(UTC))
+    )
+    session.commit()
+
+
+@blocks_router.delete("/{character_id}/mention-blocks/{author_id}", status_code=204)
+def unblock_mentions(
+    character_id: int, author_id: int, user: CurrentUser, session: SessionDep
+) -> None:
+    """Retiré par erreur : tous les liens de cet auteur reviennent."""
+    own_block(session, character_id, author_id, user)
+    session.execute(
+        delete(MentionBlock).where(
+            MentionBlock.character_id == character_id,
+            MentionBlock.author_id == author_id,
+        )
+    )
+    session.execute(
+        update(StoryMention)
+        .where(citations_by(character_id, author_id))
+        .values(refused_at=None)
+    )
+    session.commit()

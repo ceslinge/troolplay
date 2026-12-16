@@ -5,6 +5,7 @@ import { deleteStory } from '../api/stories'
 import { type Trace, updateTrace } from '../api/traces'
 import { storyDate } from '../lib/stories'
 import { useToast } from '../lib/toast'
+import MentionLinkToggle from './MentionLinkToggle'
 import ReportButton from './ReportButton'
 import Seal from './Seal'
 import Sheet from './Sheet'
@@ -13,8 +14,15 @@ import TraceForm from './TraceForm'
 import styles from './TraceCard.module.css'
 
 /** Une trace (#198) : un bout de papier scotché, signé, avec ceux qu'elle cite. */
-/** showServer : dans une liste de tous les serveurs, on dit lequel. */
-function TraceCard({ trace, showServer = false }: { trace: Trace; showServer?: boolean }) {
+type Props = {
+  trace: Trace
+  /** Dans une liste de tous les serveurs : on dit lequel. */
+  showServer?: boolean
+  /** Sur la fiche d'un de mes personnages : celui que cette trace cite, dont je peux retirer le lien. */
+  citedAs?: { id: number; name: string }
+}
+
+function TraceCard({ trace, showServer = false, citedAs }: Props) {
   const queryClient = useQueryClient()
   const toast = useToast()
   const [editing, setEditing] = useState(false)
@@ -87,7 +95,10 @@ function TraceCard({ trace, showServer = false }: { trace: Trace; showServer?: b
               </>
             )
           ) : (
-            <ReportButton target="story" targetId={trace.id} mine={false} />
+            <>
+              {citedAs && c && c.id !== citedAs.id && <MentionLinkToggle citing={trace} character={citedAs} />}
+              <ReportButton target="story" targetId={trace.id} mine={false} />
+            </>
           )}
         </div>
       )}

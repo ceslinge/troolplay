@@ -384,7 +384,11 @@ Seulement les histoires publiées, ni masquées ni sans signature, de personnage
 
 ### Retirer le lien vers son personnage
 
-`DELETE /api/stories/{id}/mentions/{character_id}` : le propriétaire du personnage cité retire le lien. Le nom reste dans le texte, en texte simple pour tout le monde, et l'histoire quitte « Cité dans ». L'auteur n'est pas prévenu, et réécrire son texte ne rétablit pas le lien. `PUT` sur la même adresse le rétablit. Réponse 204 ; 404 si l'histoire n'est pas lisible, si elle ne cite pas ce personnage, ou s'il n'est pas à soi. Chaque personnage cité se gère à part.
+`DELETE /api/stories/{id}/mentions/{character_id}` : le propriétaire du personnage cité retire le lien. Le nom reste dans le texte, en texte simple pour tout le monde, et l'histoire quitte « Cité dans ». L'auteur n'est pas prévenu, et réécrire son texte ne rétablit pas le lien. `PUT` sur la même adresse le rétablit. Réponse 204 ; 404 si l'histoire n'est pas lisible, si elle ne cite pas ce personnage, ou s'il n'est pas à soi. Chaque personnage cité se gère à part. Une trace se gère de même (c'est une histoire courte).
+
+### Retirer tous les liens d'un personnage vers le sien
+
+`PUT /api/characters/{id}/mention-blocks/{author_id}` : le propriétaire du personnage `id` retire d'office tous les liens depuis ce que signe `author_id`, histoires et traces, présentes et à venir. L'auteur n'en est pas prévenu. `DELETE` sur la même adresse les rétablit tous. Réponse 204 ; 404 si `id` n'est pas à soi, si `author_id` n'existe pas, ou s'il s'agit du même personnage. Dans « Cité dans » et « Croisés en jeu », le propriétaire voit ces citations avec `author_blocked: true`.
 
 ### Mes histoires
 
@@ -423,7 +427,7 @@ Un mot rapide après une scène, signé d'un personnage : « Croisé @[Nérée](
 
 | Paramètre | |
 |---|---|
-| `character_id` | sur une fiche, « Croisés en jeu » : celles que ce personnage signe, et celles qui le citent (sans lien retiré). Celles qui le citent depuis un personnage ignoré n'y sont pas |
+| `character_id` | sur une fiche, « Croisés en jeu » : celles que ce personnage signe, et celles qui le citent (sans lien retiré). Celles qui le citent depuis un personnage ignoré n'y sont pas. Son propriétaire voit aussi celles dont il a retiré le lien, avec `link_removed` et `author_blocked`, pour pouvoir le rétablir |
 | `server_id` | celles d'un serveur ; sans paramètre, de tous les serveurs. Sans les personnages ignorés |
 | `limit`, `offset` | 20 par défaut, 100 au plus |
 
