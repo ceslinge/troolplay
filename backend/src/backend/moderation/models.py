@@ -39,9 +39,11 @@ class Report(Base):
 
     __tablename__ = "reports"
     __table_args__ = (
-        # Une cible au plus : un personnage ou une histoire. Les deux peuvent avoir disparu depuis.
+        # Une cible au plus : un personnage, une histoire, ou un joueur pour son pseudo (#201).
+        # Elle peut avoir disparu depuis.
         CheckConstraint(
-            "target_character_id IS NULL OR target_story_id IS NULL", name="one_target"
+            "num_nonnulls(target_character_id, target_story_id, target_user_id) <= 1",
+            name="one_target",
         ),
         CheckConstraint(f"reason IN ({sql_list(REASONS)})", name="reason"),
         CheckConstraint(
@@ -63,6 +65,10 @@ class Report(Base):
     )
     target_story_id: Mapped[int | None] = mapped_column(
         ForeignKey("stories.id", ondelete="SET NULL"), index=True
+    )
+    # Un joueur signalé pour son pseudo (#201) : on le désigne par son pseudo, jamais par ce numéro.
+    target_user_id: Mapped[int | None] = mapped_column(
+        ForeignKey("users.id", ondelete="SET NULL"), index=True
     )
     reason: Mapped[str] = mapped_column(String(20))
     details: Mapped[str | None] = mapped_column(Text)
@@ -96,9 +102,12 @@ ACTIONS = (
     "close_server",
     "reopen_server",
     "answer_contest",
+    # Un pseudo de joueur retiré par l'équipe, et rendu si une contestation est levée (#201).
+    "clear_pseudo",
+    "restore_pseudo",
 )
 # Ce qu'une personne peut contester : les décisions qui la visent et dont le mail le propose.
-CONTESTABLE = ("hide", "auto_hide", "suspend", "revoke_reporting")
+CONTESTABLE = ("hide", "auto_hide", "suspend", "revoke_reporting", "clear_pseudo")
 OUTCOMES = ("upheld", "lifted")
 DECISIONS = ("founded", "no_action", "abusive")
 

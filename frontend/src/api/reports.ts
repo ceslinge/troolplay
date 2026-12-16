@@ -12,8 +12,10 @@ export type ReportReason =
   | 'other'
 
 export type ReportIn = {
-  target: 'character' | 'story'
-  target_id: number
+  target: 'character' | 'story' | 'player'
+  /** Une fiche ou une histoire, par son numéro ; un joueur, par son pseudo (#201). */
+  target_id?: number
+  target_pseudo?: string
   reason: ReportReason
   details?: string
 }

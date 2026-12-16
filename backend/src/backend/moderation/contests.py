@@ -30,6 +30,7 @@ from backend.moderation.schemas import (
     TeamContests,
 )
 from backend.moderation.team import Moderator, check_rank, log, tell
+from backend.players.routes import key_of
 from backend.stories.models import Story
 
 me_router = APIRouter(prefix="/me/decisions", tags=["moderation"])
@@ -45,6 +46,9 @@ def target_name(session: Session, action: ModerationAction) -> str | None:
     if action.target_story_id is not None:
         story = session.get(Story, action.target_story_id)
         return story.label if story else None
+    # Un pseudo retiré (#201) : le journal en garde l'ancien nom.
+    if action.action == "clear_pseudo":
+        return action.detail
     return None
 
 
@@ -184,6 +188,23 @@ def lift(session: Session, actor: User, action: ModerationAction, reason: str) -
     elif action.action == "revoke_reporting" and owner.report_banned_at is not None:
         owner.report_banned_at = None
         log(session, actor, "restore_reporting", reason, user_id=owner.id)
+    elif action.action == "clear_pseudo" and owner.pseudo is None and action.detail:
+        # L'ancien pseudo revient, s'il est encore libre ; sinon, le joueur en choisit un autre.
+        key = key_of(action.detail)
+        if session.scalar(select(User.id).where(User.pseudo_key == key)) is None:
+            owner.pseudo, owner.pseudo_key, owner.show_together = (
+                action.detail,
+                key,
+                True,
+            )
+            log(
+                session,
+                actor,
+                "restore_pseudo",
+                reason,
+                user_id=owner.id,
+                detail=action.detail,
+            )
 
 
 @router.post("/{contest_id}/answer")

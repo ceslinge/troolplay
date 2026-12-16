@@ -16,7 +16,8 @@ Reason = Literal[
     "illegal",
     "other",
 ]
-Target = Literal["character", "story"]
+# Un joueur se signale pour son pseudo (#201), désigné par ce pseudo côté public.
+Target = Literal["character", "story", "player"]
 Decision = Literal["founded", "no_action", "abusive"]
 Duration = Literal["day", "week", "month", "forever"]
 
@@ -28,9 +29,19 @@ class ReportIn(BaseModel):
     model_config = ConfigDict(extra="forbid")
 
     target: Target
-    target_id: int
+    # Une fiche ou une histoire, par son numéro ; un joueur, par son pseudo.
+    target_id: int | None = None
+    target_pseudo: Annotated[str | None, Field(max_length=60)] = None
     reason: Reason
     details: Annotated[str | None, Field(max_length=1000)] = None
+
+    @model_validator(mode="after")
+    def one_way_to_name_it(self) -> "ReportIn":
+        if self.target == "player" and not (self.target_pseudo or "").strip():
+            raise ValueError("Indique le pseudo du joueur")
+        if self.target != "player" and self.target_id is None:
+            raise ValueError("Indique le numéro du contenu")
+        return self
 
     @model_validator(mode="after")
     def explain_other(self) -> "ReportIn":
@@ -143,6 +154,8 @@ class TeamAccount(BaseModel):
     characters: list[TeamCharacter]
     reports_received: int
     reports_sent: int
+    # Son pseudo de joueur (#201), s'il en a un : l'équipe peut le retirer.
+    pseudo: str | None = None
 
 
 class TeamContent(BaseModel):

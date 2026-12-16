@@ -11,7 +11,9 @@ from backend.players.routes import NEEDED, TAKEN
 from backend.servers.models import GameServer
 
 
-def together(client: TestClient, pseudo: str | None = "Camesl", on: bool = True):
+def together(
+    client: TestClient, pseudo: str | None = "Joueur-de-test", on: bool = True
+):
     body: dict = {"show_together": on}
     if pseudo is not None:
         body["pseudo"] = pseudo
@@ -33,7 +35,7 @@ def test_by_default_nothing_links_a_player_to_their_characters(
     me: TestClient, stranger: TestClient, two: tuple[int, int]
 ) -> None:
     assert stranger.get(f"/characters/{two[0]}").json()["player"] is None
-    assert stranger.get("/players/Camesl").status_code == 404
+    assert stranger.get("/players/Joueur-de-test").status_code == 404
 
 
 def test_showing_together_needs_a_pseudo(me: TestClient, two: tuple[int, int]) -> None:
@@ -48,12 +50,12 @@ def test_the_player_page_lists_their_characters(
 ) -> None:
     assert together(me).status_code == 200
 
-    page = stranger.get("/players/camésl")
+    page = stranger.get("/players/jöueur-de-test")
     assert page.status_code == 200
-    assert page.json()["pseudo"] == "Camesl"
+    assert page.json()["pseudo"] == "Joueur-de-test"
     assert names(page) == ["Maëlis", "Oswin"]
-    assert stranger.get(f"/characters/{two[1]}").json()["player"] == "Camesl"
-    assert me.get("/me").json()["pseudo"] == "Camesl"
+    assert stranger.get(f"/characters/{two[1]}").json()["player"] == "Joueur-de-test"
+    assert me.get("/me").json()["pseudo"] == "Joueur-de-test"
     # Rien d'autre du compte : ni adresse, ni numéro interne.
     assert "user_id" not in page.text
     assert "proprietaire.test@example.com" not in page.text
@@ -64,12 +66,12 @@ def test_a_pseudo_is_unique_whatever_the_case_or_accents(
 ) -> None:
     together(me)
 
-    response = together(stranger, "CAMÉSL")
+    response = together(stranger, "JOUEUR-DE-TÉST")
 
     assert response.status_code == 422
     assert response.json()["detail"][0]["msg"] == TAKEN
     # Son propre pseudo, lui, se réécrit librement.
-    assert together(me, "camesl").status_code == 200
+    assert together(me, "joueur-de-test").status_code == 200
 
 
 @pytest.mark.parametrize("pseudo", ["C", "x" * 31, "<script>", "   "])
@@ -83,7 +85,7 @@ def test_a_character_kept_apart_shows_nowhere_with_the_others(
     together(me)
     me.patch(f"/characters/{two[1]}", json={"apart": True})
 
-    assert names(stranger.get("/players/Camesl")) == ["Maëlis"]
+    assert names(stranger.get("/players/Joueur-de-test")) == ["Maëlis"]
     fiche = stranger.get(f"/characters/{two[1]}").json()
     assert fiche["player"] is None
     # Que ce personnage est à part, seul son propriétaire le sait.
@@ -98,7 +100,7 @@ def test_unchecking_hides_everything_again(
 
     together(me, pseudo=None, on=False)
 
-    assert stranger.get("/players/Camesl").status_code == 404
+    assert stranger.get("/players/Joueur-de-test").status_code == 404
     assert stranger.get(f"/characters/{two[0]}").json()["player"] is None
 
 
@@ -108,7 +110,7 @@ def test_ignored_characters_stay_out_of_the_page(
     together(me)
     stranger.put(f"/me/ignored/{two[1]}")
 
-    assert names(stranger.get("/players/Camesl")) == ["Maëlis"]
+    assert names(stranger.get("/players/Joueur-de-test")) == ["Maëlis"]
 
 
 def test_a_suspended_player_has_no_page(
@@ -118,4 +120,4 @@ def test_a_suspended_player_has_no_page(
     owner.banned_at = datetime.now(UTC)
     session.flush()
 
-    assert stranger.get("/players/Camesl").status_code == 404
+    assert stranger.get("/players/Joueur-de-test").status_code == 404

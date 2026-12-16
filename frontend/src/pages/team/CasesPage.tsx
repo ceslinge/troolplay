@@ -42,12 +42,12 @@ function Cases() {
               <li key={`${c.target}-${c.target_id}`} className={styles.row}>
                 <span>
                   <strong>
-                    <Link to={`/equipe/signalements/${c.target === 'character' ? 'personnage' : 'histoire'}/${c.target_id}`}>
+                    <Link to={`/equipe/signalements/${{ character: 'personnage', story: 'histoire', player: 'joueur' }[c.target]}/${c.target_id}`}>
                       {c.label}
                     </Link>
                   </strong>{' '}
                   <span className={styles.muted}>
-                    {c.target === 'character' ? 'Fiche' : 'Histoire'}
+                    {{ character: 'Fiche', story: 'Histoire', player: 'Pseudo' }[c.target]}
                     {!c.exists && ', supprimée depuis'} · dernier signalement le {teamDate(c.last_reported_at)}
                   </span>
                 </span>
