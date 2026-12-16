@@ -1,6 +1,7 @@
 import { useMutation, useQuery } from '@tanstack/react-query'
 import { useState } from 'react'
 import { Link } from 'react-router'
+import TraceList from '../components/TraceList'
 import type { Period } from '../api/characters'
 import { fetchHome, fetchOverheard, type Overheard, type RightNow } from '../api/home'
 import { fetchServers } from '../api/servers'
@@ -12,7 +13,7 @@ import Sheet from '../components/Sheet'
 import { serverOptions } from '../lib/games'
 import { HOME_SERVER_KEY, readStored, store } from '../lib/storage'
 import { useToast } from '../lib/toast'
-import { useMe } from '../lib/useMe'
+import { useMe, useMember } from '../lib/useMe'
 import PageTitle from '../components/PageTitle'
 import buttons from '../components/Button.module.css'
 import styles from './HomePage.module.css'
@@ -156,6 +157,7 @@ function Steps() {
 
 function HomePage() {
   const me = useMe()
+  const member = useMember()
   const [serverId, setServerId] = useState(savedServer)
   // Gardé quelques minutes : sinon la réplique du comptoir changerait à chaque retour sur l'onglet.
   const home = useQuery({ queryKey: ['home', serverId], queryFn: () => fetchHome(serverId), staleTime: 5 * 60_000 })
@@ -223,7 +225,7 @@ function HomePage() {
 
           {others.length > 0 && (
             <section className={styles.recent} aria-labelledby="recents">
-              <h2 id="recents" className={styles.band}>
+              <h2 id="recents" className="band">
                 Fraîchement épinglés
               </h2>
               <div className={styles.grid}>
@@ -231,6 +233,19 @@ function HomePage() {
                   <CharacterCard key={character.id} character={character} />
                 ))}
               </div>
+            </section>
+          )}
+
+          {/* Les dernières traces de scène (#198), pour les membres : elles se lisent entre membres. */}
+          {member && (
+            <section className={styles.recent} aria-labelledby="traces">
+              <div className={styles.bandRow}>
+                <h2 id="traces" className="band">
+                  Croisés en jeu
+                </h2>
+                <Link to="/communaute/tous/histoires">Toutes les traces</Link>
+              </div>
+              <TraceList filters={{}} first={3} empty="Pas encore de trace : note la première depuis la fiche de ton personnage." showServer />
             </section>
           )}
         </>

@@ -17,10 +17,13 @@ export type Trace = {
 // La limite du serveur (docs/api.md, « Les traces »).
 export const TRACE_MAX = 500
 
-/** Sur une fiche : celles que ce personnage signe, et celles qui le citent. */
-export function fetchTraces({ characterId }: { characterId?: number }, limit: number, offset: number) {
+/** Sur une fiche, celles que ce personnage signe et celles qui le citent ; sinon d'un serveur, ou de tous. */
+export type TraceFilters = { characterId?: number; serverId?: number }
+
+export function fetchTraces({ characterId, serverId }: TraceFilters, limit: number, offset: number) {
   const params = new URLSearchParams({ limit: String(limit), offset: String(offset) })
   if (characterId !== undefined) params.set('character_id', String(characterId))
+  if (serverId !== undefined) params.set('server_id', String(serverId))
   return apiFetch<{ items: Trace[]; total: number }>(`/traces?${params}`)
 }
 

@@ -15,6 +15,10 @@
   color: var(--encre-douce);
 }
 
+.when {
+  white-space: nowrap;
+}
+
 .who {
   font-weight: 600;
   color: var(--encre);

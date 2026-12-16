@@ -11,10 +11,11 @@ import Menu from '../components/Menu'
 import PlaceCard from '../components/PlaceCard'
 import Sheet from '../components/Sheet'
 import StoryList from '../components/StoryList'
+import TraceList from '../components/TraceList'
 import Unreachable from '../components/Unreachable'
 import { useActiveCharacter, useMyCharacters } from '../lib/activeCharacter'
 import { DAY_OPTIONS, PERIOD_OPTIONS } from '../lib/schedule'
-import { useMe } from '../lib/useMe'
+import { useMe, useMember } from '../lib/useMe'
 import { serverOptions } from '../lib/games'
 import PageTitle from '../components/PageTitle'
 import styles from './CommunityPage.module.css'
@@ -79,6 +80,7 @@ function CommunityPage({ tab }: { tab: Tab }) {
 
   const servers = useQuery({ queryKey: ['servers'], queryFn: fetchServers })
   const all = serverId === ALL
+  const member = useMember()
   const server = all ? undefined : servers.data?.find((s) => String(s.id) === serverId)
 
   // Les filtres vivent dans l'adresse : une recherche se partage par un simple lien.
@@ -272,11 +274,34 @@ function CommunityPage({ tab }: { tab: Tab }) {
       )}
 
       {tab === 'histoires' ? (
-        <StoryList
-          filters={{ serverId: server?.id, page: Number(params.get('page')) || 1 }}
-          onPage={goToPage}
-          empty={`Aucune histoire${server ? ` sur ${server.name}` : ''} pour l'instant. La première attend peut-être la tienne.`}
-        />
+        <>
+          {/* Les traces de scène (#198) d'abord : courtes, elles disent ce qui se joue en ce moment.
+              Entre membres seulement : un visiteur trouve juste dessous de quoi se connecter. */}
+          {member && (
+            <section className={styles.part} aria-labelledby="traces">
+              <h3 id="traces" className="band">
+                Croisés en jeu
+              </h3>
+              <TraceList
+                filters={{ serverId: server?.id }}
+                first={6}
+                more={12}
+                empty={`Pas encore de trace${server ? ` sur ${server.name}` : ''}.`}
+                showServer={all}
+              />
+            </section>
+          )}
+          <section className={styles.part} aria-labelledby="histoires">
+            <h3 id="histoires" className="band">
+              Histoires
+            </h3>
+            <StoryList
+              filters={{ serverId: server?.id, page: Number(params.get('page')) || 1 }}
+              onPage={goToPage}
+              empty={`Aucune histoire${server ? ` sur ${server.name}` : ''} pour l'instant. La première attend peut-être la tienne.`}
+            />
+          </section>
+        </>
       ) : tab === 'lieux' ? (
         <>
           {/* En panne, on ne compte rien : « personne » serait faux. */}

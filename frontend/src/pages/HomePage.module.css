@@ -208,19 +208,24 @@
   gap: 1rem;
 }
 
-.band {
-  margin: 0;
-  align-self: flex-start;
-  padding: 0.25rem 0.75rem;
-  background: var(--bois);
-  color: var(--papier);
-  border-radius: 2px;
-  font-size: 1.25rem;
-}
 
 .grid {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(16rem, 1fr));
   gap: 1.25rem;
   align-items: start;
+}
+
+.bandRow {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem 1rem;
+}
+
+.bandRow a {
+  padding: 0.125rem 0.5rem;
+  border-radius: 2px;
+  background: var(--papier);
+  font-size: 0.9375rem;
 }
