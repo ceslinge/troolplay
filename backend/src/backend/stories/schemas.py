@@ -139,12 +139,13 @@ class MyStories(BaseModel):
 
 
 class StoryOut(BaseModel):
-    """L'histoire complète."""
+    """L'histoire complète. Une trace se lit aussi ainsi : sans titre."""
 
     model_config = ConfigDict(from_attributes=True)
 
     id: int
-    title: str
+    kind: str
+    title: str | None
     body: str
     character: StoryCharacter | None
     content_warnings: list[str]

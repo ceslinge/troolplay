@@ -44,7 +44,7 @@ def target_name(session: Session, action: ModerationAction) -> str | None:
         return character.name if character else None
     if action.target_story_id is not None:
         story = session.get(Story, action.target_story_id)
-        return story.title if story else None
+        return story.label if story else None
     return None
 
 

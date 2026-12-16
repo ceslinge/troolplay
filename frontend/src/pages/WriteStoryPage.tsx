@@ -34,11 +34,11 @@ import StoryText from '../components/StoryText'
 import Unreachable from '../components/Unreachable'
 import { useActiveCharacter, useMyCharacters } from '../lib/activeCharacter'
 import { forget, readStored, store, storyBackupKey } from '../lib/storage'
-import { WARNING_OPTIONS } from '../lib/stories'
+import { titleOf, WARNING_OPTIONS } from '../lib/stories'
 import { useToast } from '../lib/toast'
 import { useMe } from '../lib/useMe'
 import styles from './WriteStoryPage.module.css'
-import { quoted } from '../lib/text'
+import { ofName, quoted } from '../lib/text'
 
 type Draft = {
   character_id: number
@@ -60,7 +60,7 @@ const UNTITLED = 'Sans titre'
 function fromStory(story: Story): Draft {
   return {
     character_id: story.character?.id ?? 0,
-    title: story.title === UNTITLED ? '' : story.title,
+    title: story.title === UNTITLED ? '' : (story.title ?? ''),
     body: story.body,
     content_warnings: story.content_warnings,
     content_note: story.content_note ?? '',
@@ -581,7 +581,7 @@ function WriteStoryPage() {
     enabled: storyId !== null && !created,
   })
 
-  const heading = storyId === null || created ? 'Écrire une histoire' : story.data ? `Modifier ${quoted(story.data.title)}` : 'Modifier une histoire'
+  const heading = storyId === null || created ? 'Écrire une histoire' : story.data ? `Modifier ${quoted(titleOf(story.data))}` : 'Modifier une histoire'
   const page = (content: ReactNode) => (
     <main className={styles.page}>
       <PageTitle>{heading}</PageTitle>
@@ -614,6 +614,17 @@ function WriteStoryPage() {
       return page(
         <Notice tone="error">
           <p>Seul son auteur peut modifier cette histoire.</p>
+        </Notice>,
+      )
+    }
+    const signer = story.data.character
+    if (story.data.kind === 'trace') {
+      return page(
+        <Notice>
+          <p>
+            C'est une trace : elle se corrige depuis la fiche{' '}
+            {signer ? <Link to={`/personnages/${signer.id}#traces`}>{ofName(signer.name)}</Link> : 'de son personnage'}.
+          </p>
         </Notice>,
       )
     }

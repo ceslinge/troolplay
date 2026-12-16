@@ -1,0 +1,55 @@
+.form {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+.label {
+  font-size: 0.8125rem;
+  font-weight: 600;
+  color: var(--encre-douce);
+}
+
+/* La liste des personnages à citer se pose ici, sous le @ (MentionPicker). */
+.editor {
+  position: relative;
+}
+
+/* Le texte s'écrit dans la police où il se lira. */
+.body {
+  composes: recit from global;
+  width: 100%;
+  min-height: 5.5rem;
+  padding: 0.625rem 0.75rem;
+  border: 1px solid var(--medaillon-bord);
+  border-radius: 2px;
+  background: rgba(255, 252, 244, 0.55);
+  color: var(--encre);
+  font-size: 1.0625rem;
+  line-height: 1.6;
+  resize: vertical;
+}
+
+.body:focus-visible {
+  outline: 2px solid var(--bois);
+  outline-offset: 2px;
+}
+
+.body::placeholder {
+  font-style: italic;
+}
+
+.error {
+  margin: 0;
+  font-size: 0.8125rem;
+  font-weight: 600;
+  color: var(--cire);
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 0.75rem 1rem;
+}

@@ -13,7 +13,7 @@ import Signature from '../components/Signature'
 import TeamBox from '../components/TeamBox'
 import StoryText from '../components/StoryText'
 import Unreachable from '../components/Unreachable'
-import { readingLabel, readingMinutes, storyDate, WARNING_LABELS } from '../lib/stories'
+import { readingLabel, readingMinutes, storyDate, WARNING_LABELS, titleOf } from '../lib/stories'
 import { useMe, useMember } from '../lib/useMe'
 import styles from './StoryPage.module.css'
 import { ofName } from '../lib/text'
@@ -57,7 +57,7 @@ function Reading({ story }: { story: Story }) {
               {story.hidden ? 'Masquée par la modération : toi seul la vois.' : 'Brouillon : toi seul le vois.'}
             </p>
           )}
-          <h1 className={styles.title}>{story.title}</h1>
+          <h1 className={styles.title}>{titleOf(story)}</h1>
           <p className={styles.meta}>
             {c ? (
               <>
@@ -75,11 +75,19 @@ function Reading({ story }: { story: Story }) {
             <span aria-hidden="true">·</span>
             <span>{readingLabel(readingMinutes(story.body))}</span>
           </p>
-          {story.is_mine && (
-            <Link to={`/histoires/${story.id}/modifier`} className={styles.edit}>
-              Modifier mon histoire
-            </Link>
-          )}
+          {story.is_mine &&
+            (story.kind === 'trace' ? (
+              // Une trace se corrige là où elle est née : sur la fiche de celui qui la signe.
+              c && (
+                <Link to={`/personnages/${c.id}#traces`} className={styles.edit}>
+                  La corriger depuis la fiche
+                </Link>
+              )
+            ) : (
+              <Link to={`/histoires/${story.id}/modifier`} className={styles.edit}>
+                Modifier mon histoire
+              </Link>
+            ))}
         </header>
 
         {story.content_warnings.length > 0 && (
@@ -161,7 +169,7 @@ function StoryPage() {
     }
     return <Unreachable />
   }
-  return main(story.data.title, <Reading key={story.data.id} story={story.data} />, false)
+  return main(titleOf(story.data), <Reading key={story.data.id} story={story.data} />, false)
 }
 
 export default StoryPage

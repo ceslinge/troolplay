@@ -45,7 +45,7 @@ erDiagram
 - **game_servers** : id, game, name, is_active, catalog_name (son nom dans le catalogue, s'il en vient : renommé sur le site, il n'y revient pas en double)
 - **characters** : id, user_id, server_id, is_npc, name, gender, ingame_name, class, level, avatar, seal_wax, seal_form, seal_emblem, hook, appearance, personality, backstory, goals, flaws, rumors, ooc_note, play_days, play_periods, inactive_at, inactive_note, hidden_at, position, created_at, updated_at
 - **character_hangouts** : id, character_id, area, x, y, label, habits
-- **stories** : id, user_id, character_id, title, body, content_warnings, content_note, author_note, published_at, hidden_at, created_at, updated_at
+- **stories** : id, user_id, character_id, kind (story, ou trace pour une trace, #198), title (NULL pour une trace), body, content_warnings, content_note, author_note, published_at, hidden_at, created_at, updated_at
 - **story_mentions** : story_id, character_id, refused_at (le propriétaire du personnage a retiré le lien). Relevées à chaque enregistrement du texte ; un lien retiré reste retenu, même si la mention quitte le texte puis revient
 - **favorite_characters** : user_id, character_id, created_at
 - **favorite_stories** : user_id, story_id, created_at
@@ -80,6 +80,7 @@ Tous ces champs sont facultatifs.
 
 ## Les histoires
 - `published_at` : NULL pour un brouillon. Dépublier la remet à NULL.
+- `kind` : `story`, ou `trace` (#198) : une trace n'a pas de titre et tient en 500 caractères (contraintes `title_length` et `trace_length`). Elle naît publiée et n'a pas de brouillon.
 - `character_id` : passe à NULL si le personnage est supprimé. L'histoire reste, sans signature, hors des listes, jusqu'à ce que son auteur la signe d'un autre personnage.
 - `content_warnings` : `varchar[]` parmi violence, death, torture, sexual_themes, abuse, self_harm, addiction, phobia. `content_note` précise librement.
 - Le serveur d'une histoire est celui de son personnage : elle le suit s'il déménage (décision 29).

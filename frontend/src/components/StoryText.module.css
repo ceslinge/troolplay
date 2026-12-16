@@ -14,7 +14,7 @@
 }
 
 /* Une lettrine, comme au début d'un chapitre : la première lettre, grande, en rouge cire. */
-.text > p:first-child::first-letter {
+.dropCap > p:first-child::first-letter {
   float: left;
   margin: 0.06em 0.1em 0 0;
   font-family: var(--titre);
