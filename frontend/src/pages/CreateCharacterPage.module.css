@@ -191,3 +191,18 @@
 .sealPicker > :last-child {
   flex: 1 1 18rem;
 }
+
+/* Le garder à part de ses autres personnages (#201), sur la page de modification. */
+.apart {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.625rem;
+}
+
+.apart input {
+  flex: none;
+  width: 1.125rem;
+  height: 1.125rem;
+  margin-top: 0.2rem;
+  accent-color: var(--cire);
+}

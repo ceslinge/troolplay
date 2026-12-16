@@ -61,6 +61,9 @@ class Character(Timestamps, Base):
     )
     is_npc: Mapped[bool] = mapped_column(server_default=false())
     name: Mapped[str] = mapped_column(String(40))
+    # « Ne pas le montrer avec mes autres personnages » (#201) : il reste à part, même quand
+    # son joueur montre les autres ensemble. Seul son propriétaire le sait.
+    apart: Mapped[bool] = mapped_column(server_default=false())
     # Son titre, en jeu ou dans son histoire : « la Lame d'Astrub » (#216).
     title: Mapped[str | None] = mapped_column(String(60))
     gender: Mapped[str] = mapped_column(String(10), server_default="neutral")

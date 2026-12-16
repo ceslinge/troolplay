@@ -3,6 +3,7 @@ import { BrowserRouter, Route, Routes } from 'react-router'
 import Layout from './components/Layout'
 import AccountPage from './pages/AccountPage'
 import CharacterPage from './pages/CharacterPage'
+import PlayerPage from './pages/PlayerPage'
 import CommunityPage, { CommunityIndex } from './pages/CommunityPage'
 import CreateCharacterPage from './pages/CreateCharacterPage'
 import EditCharacterPage from './pages/EditCharacterPage'
@@ -53,6 +54,7 @@ function App() {
           <Route path="/communaute/:serverId/lieux" element={<CommunityPage tab="lieux" />} />
           <Route path="/personnages/nouveau" element={<CreateCharacterPage />} />
           <Route path="/personnages/:id" element={<CharacterPage />} />
+          <Route path="/joueurs/:pseudo" element={<PlayerPage />} />
           <Route path="/personnages/:id/modifier" element={<EditCharacterPage />} />
           <Route path="/communaute/:serverId/histoires" element={<CommunityPage tab="histoires" />} />
           <Route path="/histoires/nouvelle" element={<WriteStoryPage />} />

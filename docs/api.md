@@ -434,6 +434,15 @@ Un mot rapide après une scène, signé d'un personnage : « Croisé @[Nérée](
 Ni les traces masquées, ni celles d'un personnage masqué.
 
 
+## Montrer ses personnages ensemble (#201)
+
+Décoché par défaut : le lien entre un compte et ses personnages n'est pas affiché (décision 6). Qui le choisit publie une page de joueur (décision 33).
+
+- `PATCH /api/me/player` avec `{"show_together": true, "pseudo": "Camesl"}`. Le pseudo : 2 à 30 caractères, des lettres, des chiffres, des espaces et `. ' - _`, unique sans tenir compte des majuscules ni des accents (422 sur `pseudo` s'il est pris). Cocher sans pseudo, ni en avoir déjà un : 422 sur `pseudo`. `{"show_together": false}` retire la page ; le pseudo est gardé pour la prochaine fois. Réponse : `{"show_together", "pseudo"}`. `GET /api/me` les porte aussi.
+- `GET /api/players/{pseudo}`, accessible sans compte, retrouve le pseudo sans majuscules ni accents : `{"pseudo", "characters": [résumés de fiche]}`, ses personnages visibles dans son ordre, sauf ceux gardés à part et ceux que le lecteur ignore. 404 si personne ne montre ses personnages sous ce nom (sans dire s'il existe), ou si le compte est suspendu.
+- Une fiche porte `player`, le pseudo, quand son joueur montre ses personnages ensemble et ne la garde pas à part ; sinon `null`.
+- `apart` (`PATCH /api/characters/{id}`) garde une fiche à part : elle ne figure pas sur la page du joueur et ne porte pas de `player`. Seul son propriétaire voit ce champ.
+
 ## Ignorer un personnage
 
 Pour ne plus croiser un personnage, sans que personne soit sanctionné (#112). Connecté.

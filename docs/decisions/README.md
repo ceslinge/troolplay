@@ -7,7 +7,7 @@
 | 3 | Un compte, plusieurs personnages | usage courant en RP | acceptée |
 | 4 | Liens unilatéraux | plus simples, une relation peut ne pas être réciproque | acceptée |
 | 5 | PNJ gérés par les admins, sans propriétaire | survivent aux comptes admin | acceptée |
-| 6 | Séparation légère entre personnages et compte | le lien n'est pas affiché, mais sa déduction n'est pas combattue et ne doit bloquer aucune feature | acceptée |
+| 6 | Séparation légère entre personnages et compte | le lien n'est pas affiché, mais sa déduction n'est pas combattue et ne doit bloquer aucune feature | acceptée, complétée par 33 |
 | 7 | Implication avec consentement | on ne décide pas du sort du personnage d'autrui | proposée |
 | 8 | Session en cookie HttpOnly | jeton illisible en JavaScript | proposée |
 | 9 | V1 légère et soignée, puis joueurs, puis features | un site utile avant d'être complet | acceptée |
@@ -34,3 +34,4 @@
 | 30 | Pas de guilde ni d'alliance sur la fiche | peu de guildes sont RP et beaucoup de rôlistes n'en ont pas ; le site ne peut pas vérifier une appartenance, et chercher par guilde se fait déjà en jeu. Un joueur pour qui sa guilde compte en parle dans l'histoire de son personnage. Les groupes de RP, de guilde ou non, viendront avec les événements | acceptée |
 | 31 | 10 personnages au plus par compte, rangés par leur joueur | assez pour plusieurs vies, pas au point d'encombrer la barre ni l'annuaire. L'ordre de la barre est celui que le joueur choisit dans son compte | acceptée |
 | 32 | Connecté dès l'inscription, adresse confirmée ensuite | le mail de vérification était la plus grosse friction (souvent en indésirables). Avant confirmation, on ne fait que ses fiches, que personne ne voit ; rappel à 5 jours, effacement à 7. L'inscription dit si une adresse est prise : risque accepté, consigné dans `docs/security.md` | acceptée |
+| 33 | Montrer ses personnages ensemble, au choix du joueur (#201) | décoché par défaut : la décision 6 reste la règle. Qui coche choisit un pseudo unique (sans majuscules ni accents) ; sa page joueur montre ses personnages, sauf ceux qu'il garde à part, et chaque fiche dit « Du même joueur ». Ni adresse ni numéro interne n'y apparaît. Un pseudo déplacé se signale, et l'équipe peut le retirer | acceptée |

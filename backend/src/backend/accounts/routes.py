@@ -141,6 +141,8 @@ def read_me(user: SessionUser) -> MeOut:
         verified=user.email_verified_at is not None,
         suspended=suspended,
         suspended_until=user.banned_until if suspended else None,
+        show_together=user.show_together,
+        pseudo=user.pseudo,
     )
 
 

@@ -91,6 +91,8 @@ class CharacterOut(CharacterSummary):
     updated_at: datetime
     # Vrai seulement pour la personne qui l'ignore : personne d'autre ne le sait (#112).
     ignored: bool = False
+    # Le pseudo de son joueur, s'il montre ses personnages ensemble et pas celui-ci à part (#201).
+    player: str | None = None
 
 
 class CharacterList(BaseModel):
@@ -109,6 +111,8 @@ class CharacterOwnedSummary(CharacterSummary):
 
     # Vrai pour le propriétaire. Un modérateur voit aussi « hidden », mais pas « is_mine ».
     is_mine: bool = True
+    # Gardé à part de ses autres personnages (#201) : seul le propriétaire le sait.
+    apart: bool = False
 
 
 class CharacterOwnedOut(CharacterOut, CharacterOwnedSummary):
@@ -134,6 +138,7 @@ class CharacterFields(BaseModel):
 
     gender: Gender | None = None
     title: text(60) = None
+    apart: bool | None = None
     ingame_name: text(40) = None
     class_: CharacterClass | None = Field(default=None, alias="class")
     level: Annotated[int | None, Field(ge=1)] = None

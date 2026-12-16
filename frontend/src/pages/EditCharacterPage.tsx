@@ -11,6 +11,7 @@ import HangoutsEditor, { type HangoutDraft } from '../components/HangoutsEditor'
 import Notice from '../components/Notice'
 import Sheet from '../components/Sheet'
 import { focusFirstError, useToast } from '../lib/toast'
+import { useMe } from '../lib/useMe'
 import { type Draft, formParts, fromCharacter, sealOfDraft, toUpdateRequest, withChange, FORM_GROUPS } from './characterForm'
 import WithPreview from './WithPreview'
 import PageTitle from '../components/PageTitle'
@@ -156,6 +157,37 @@ function EditForm({ character }: { character: Character }) {
   )
 }
 
+/**
+ * Le garder à part (#201) : quand son joueur montre ses personnages ensemble, celui-ci n'y
+ * figure pas. Seulement pour qui a coché la case dans son compte ; ça s'enregistre aussitôt.
+ */
+function KeepApart({ character }: { character: Character }) {
+  const me = useMe()
+  const queryClient = useQueryClient()
+  const toast = useToast()
+  const save = useMutation({
+    mutationFn: (apart: boolean) => updateCharacter(character.id, { apart }),
+    onSuccess: async (_, apart) => {
+      await queryClient.invalidateQueries({ queryKey: ['character'] })
+      await queryClient.invalidateQueries({ queryKey: ['player'] })
+      toast.show(apart ? `${character.name} reste à part de tes autres personnages.` : `${character.name} se montre avec tes autres personnages.`, 'success')
+    },
+    onError: (failure) => toast.show(`Pas changé : ${failure.message}`, 'error'),
+  })
+  if (!me.data?.show_together) return null
+  const apart = save.isPending ? Boolean(save.variables) : Boolean(character.apart)
+
+  return (
+    <Sheet seed="edition-a-part" as="section" contentClassName={styles.card}>
+      <h2 className={styles.question}>Avec tes autres personnages</h2>
+      <label className={styles.apart}>
+        <input type="checkbox" checked={apart} disabled={save.isPending} onChange={(event) => save.mutate(event.target.checked)} />
+        Le garder à part : il ne figure pas sur ta page de joueur, et sa fiche ne dit pas « Du même joueur ».
+      </label>
+    </Sheet>
+  )
+}
+
 /** Retirer un personnage du panneau, en deux temps pour éviter l'erreur. */
 function DeleteCharacter({ character }: { character: Character }) {
   const [confirming, setConfirming] = useState(false)
@@ -245,6 +277,7 @@ function EditCharacterPage() {
       ) : (
         <>
           <EditForm character={query.data} />
+          <KeepApart character={query.data} />
           <DeleteCharacter character={query.data} />
         </>
       )}
