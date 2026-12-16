@@ -20,6 +20,17 @@ def together(client: TestClient, pseudo: str) -> None:
     )
 
 
+def contest_and_lift(me: TestClient, moderator: TestClient) -> None:
+    """Le joueur conteste le retrait de son pseudo, et l'équipe lève la décision."""
+    decision = me.get("/me/decisions").json()["items"][0]
+    me.post(f"/me/decisions/{decision['id']}/contest", json=CONTEST)
+    contest = moderator.get("/moderation/contests").json()["items"][0]
+    moderator.post(
+        f"/moderation/contests/{contest['id']}/answer",
+        json={"answer": "Relu : rien à redire.", "outcome": "lifted"},
+    )
+
+
 def report(client: TestClient, pseudo: str):
     return client.post(
         "/reports",
@@ -88,14 +99,7 @@ def test_a_lifted_contest_gives_the_pseudo_back_if_still_free(
 ) -> None:
     together(me, "Joueur-de-test")
     moderator.post(f"/moderation/accounts/{owner.id}/pseudo/clear", json=WHY)
-    decision = me.get("/me/decisions").json()["items"][0]
-    me.post(f"/me/decisions/{decision['id']}/contest", json=CONTEST)
-    contest = moderator.get("/moderation/contests").json()["items"][0]
-
-    moderator.post(
-        f"/moderation/contests/{contest['id']}/answer",
-        json={"answer": "Relu : rien à redire.", "outcome": "lifted"},
-    )
+    contest_and_lift(me, moderator)
 
     assert stranger.get("/players/Joueur-de-test").status_code == 200
 
@@ -111,14 +115,7 @@ def test_a_lifted_contest_never_steals_a_pseudo_taken_since(
     together(me, "Joueur-de-test")
     moderator.post(f"/moderation/accounts/{owner.id}/pseudo/clear", json=WHY)
     together(stranger, "Joueur-de-test")
-    decision = me.get("/me/decisions").json()["items"][0]
-    me.post(f"/me/decisions/{decision['id']}/contest", json=CONTEST)
-    contest = moderator.get("/moderation/contests").json()["items"][0]
-
-    moderator.post(
-        f"/moderation/contests/{contest['id']}/answer",
-        json={"answer": "Relu : rien à redire.", "outcome": "lifted"},
-    )
+    contest_and_lift(me, moderator)
 
     assert me.get("/me").json()["pseudo"] is None
 
