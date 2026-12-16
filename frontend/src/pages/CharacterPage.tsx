@@ -23,6 +23,7 @@ import buttons from '../components/Button.module.css'
 import styles from './CharacterPage.module.css'
 import { quoted } from '../lib/text'
 import { useMember } from '../lib/useMe'
+import { useScrollToHash } from '../lib/useScrollToHash'
 
 type SectionData = {
   id: string
@@ -89,6 +90,10 @@ function CharacterPage() {
       return character && { character, age: ageOf(character) }
     },
   })
+  // Un lien vers une section de la fiche (« La corriger depuis la fiche » mène à #traces) :
+  // on y descend une fois la fiche arrivée, juste sous l'en-tête collé (#214).
+  useScrollToHash('traces', query.isSuccess)
+  useScrollToHash('histoires', query.isSuccess)
   if (query.isPending || query.isError || !query.data) {
     const message = query.isPending
       ? 'On cherche la fiche…'

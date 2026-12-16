@@ -1,4 +1,6 @@
 :root {
+  /* La hauteur de l'en-tête collé en haut, mesurée par Layout (#214). */
+  --entete: 4.5rem;
   --liege: #a9805a;
   --planche: #8f5f38;
   --papier: #f8f1e1;
@@ -204,4 +206,9 @@ a:hover {
   margin: 0;
   font-size: 0.875rem;
   color: var(--encre-douce);
+}
+
+/* Un lien vers une section (#traces, #decisions…) s'arrête juste sous l'en-tête collé (#214). */
+html {
+  scroll-padding-top: calc(var(--entete) + 1rem);
 }
