@@ -56,10 +56,17 @@ def load_story(session: Session, story_id: int, viewer: User) -> Story:
     return story
 
 
-def load_mine(session: Session, story_id: int, user: User) -> Story:
+def load_mine(
+    session: Session, story_id: int, user: User, kind: str = "story"
+) -> Story:
+    """Une de mes histoires, ou une de mes traces : chacune se modifie par ses routes."""
     story = load_story(session, story_id, user)
+    if story.kind != kind:
+        raise HTTPException(status_code=404, detail="Histoire introuvable")
     if story.user_id != user.id:
-        raise HTTPException(status_code=403, detail="Ce n'est pas ton histoire")
+        raise HTTPException(
+            status_code=403, detail=f"Ce n'est pas {story.yours.lower()}"
+        )
     return story
 
 
@@ -115,6 +122,8 @@ def list_stories(
         select(Story)
         .join(Story.character)
         .where(
+            # Les traces ont leur propre liste (#198).
+            Story.kind == "story",
             Story.published_at.is_not(None),
             Story.hidden_at.is_(None),
             Character.public,
@@ -292,7 +301,7 @@ def delete_story(story_id: int, user: CurrentUser, session: SessionDep) -> None:
 def list_my_stories(user: CurrentUser, session: SessionDep) -> MyStories:
     stories = session.scalars(
         select(Story)
-        .where(Story.user_id == user.id)
+        .where(Story.user_id == user.id, Story.kind == "story")
         .options(WITH_CHARACTER)
         .order_by(Story.updated_at.desc(), Story.id.desc())
     )

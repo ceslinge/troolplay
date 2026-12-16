@@ -219,11 +219,12 @@ def label_of(content: Character | Story | None, reports: list[Report]) -> str:
     if isinstance(content, Character):
         return content.name
     if isinstance(content, Story):
-        return content.title
+        return content.label
     # Disparu : on reprend ce que disait la dernière copie encore gardée.
     for report in reversed(reports):
         if report.snapshot:
-            return report.snapshot.get("name") or report.snapshot.get("title") or "?"
+            snap = report.snapshot
+            return snap.get("name") or snap.get("title") or snap.get("body", "?")[:40]
     return "Contenu supprimé"
 
 
@@ -398,8 +399,8 @@ def decide(
             **on(target, target_id),
         )
         owner = session.get(User, content.user_id) if content.user_id else None
-        name = content.name if isinstance(content, Character) else content.title
-        what = "Ta fiche" if target == "character" else "Ton histoire"
+        name = content.name if isinstance(content, Character) else content.label
+        what = "Ta fiche" if isinstance(content, Character) else content.yours
         tell(
             background,
             owner,
@@ -468,8 +469,8 @@ def set_hidden(
             detail="C'est déjà masqué" if hidden else "Ce n'est pas masqué",
         )
     content.hidden_at = datetime.now(UTC) if hidden else None
-    what = "Ta fiche" if target == "character" else "Ton histoire"
-    name = content.name if isinstance(content, Character) else content.title
+    what = "Ta fiche" if isinstance(content, Character) else content.yours
+    name = content.name if isinstance(content, Character) else content.label
     log(
         session,
         actor,

@@ -2,6 +2,7 @@ import { useQuery } from '@tanstack/react-query'
 import { Link, useParams } from 'react-router'
 import { type Character, fetchCharacter } from '../api/characters'
 import { fetchStories } from '../api/stories'
+import CharacterTraces from '../components/CharacterTraces'
 import CopyButton from '../components/CopyButton'
 import type { IconName } from '../components/Icon'
 import Medallion from '../components/Medallion'
@@ -257,6 +258,14 @@ function CharacterPage() {
             neutral: "Rien de raconté pour l'instant.",
           })}
         />
+      </section>
+
+      <section id="traces" className={styles.stories} aria-labelledby="traces-titre">
+        <div className={`paper-tag ${styles.storiesHead}`}>
+          <Medallion icon="pin" />
+          <h2 id="traces-titre">Croisés en jeu</h2>
+        </div>
+        <CharacterTraces character={c} />
       </section>
 
       <CitedIn character={c} member={Boolean(member)} />

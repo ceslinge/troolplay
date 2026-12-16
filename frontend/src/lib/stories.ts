@@ -1,5 +1,6 @@
 import type { ChipOption } from '../components/Chips'
-import type { ContentWarning } from '../api/stories'
+import type { ContentWarning, Story } from '../api/stories'
+import { ofName } from './text'
 
 export const WARNING_LABELS: Record<ContentWarning, string> = {
   violence: 'Violence graphique',
@@ -36,4 +37,9 @@ export function storyDate(iso: string): string {
   const date = new Date(iso)
   const sameYear = date.getFullYear() === new Date().getFullYear()
   return date.toLocaleDateString('fr-FR', { day: 'numeric', month: 'long', ...(sameYear ? {} : { year: 'numeric' }) })
+}
+
+/** Le titre d'une histoire ; une trace (#198) n'en a pas : « Une trace d'Oswin ». */
+export function titleOf(story: Pick<Story, 'title' | 'character'>): string {
+  return story.title ?? (story.character ? `Une trace ${ofName(story.character.name)}` : 'Une trace')
 }

@@ -96,8 +96,8 @@ def maybe_hide(
         )
     )
 
-    name = content.name if is_character else content.title
-    what = "Ta fiche" if is_character else "Ton histoire"
+    name = content.name if is_character else content.label
+    what = "Ta fiche" if is_character else content.yours
     owner = session.get(User, content.user_id) if content.user_id else None
     if owner is not None:
         background.add_task(
@@ -123,7 +123,7 @@ def maybe_hide(
             emails.send_email,
             member.email,
             f"Masquage automatique : {quoted(name)}",
-            f"{'Une fiche' if is_character else 'Une histoire'} vient d'être masquée "
+            f"{'Une fiche' if is_character else 'Une trace' if content.kind == 'trace' else 'Une histoire'} vient d'être masquée "
             f"automatiquement après plusieurs signalements. À regarder dès que possible :\n\n{link}",
         )
     return True

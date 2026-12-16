@@ -29,7 +29,9 @@ export type StoryCharacter = {
 /** L'histoire complète. hidden n'arrive que pour son auteur et la modération. */
 export type Story = {
   id: number
-  title: string
+  /** Une histoire, ou une trace (#198) : sans titre, elle se lit aussi ici. */
+  kind: 'story' | 'trace'
+  title: string | null
   body: string
   character: StoryCharacter | null
   content_warnings: ContentWarning[]

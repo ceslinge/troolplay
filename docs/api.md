@@ -410,6 +410,25 @@ Réponse 200 avec l'histoire complète. Son auteur seulement.
 
 `DELETE /api/stories/{id}` : son auteur, ou un admin (capacité `delete_any`). Réponse 204.
 
+## Les traces (#198)
+
+Un mot rapide après une scène, signé d'un personnage : « Croisé @[Nérée](42) à la bibliothèque, elle m'a menti. » Une trace est une histoire courte (`kind: "trace"`) : sans titre, 500 caractères au plus, publiée tout de suite, sans brouillon. Elle partage le reste avec les histoires : la signature, les mentions et le retrait de lien, le signalement (`target: "story"`), la modération, l'export. Réservée aux membres, comme les histoires.
+
+- `POST /api/traces` avec `character_id` (un de mes personnages) et `body` (1 à 500 caractères, espaces autour retirés). Réponse 201 avec la trace. 30 par jour au plus (429 au-delà).
+- `PATCH /api/traces/{id}` avec `body` : la corriger. Seulement son auteur (403), seulement une trace (404 pour une histoire).
+- `DELETE /api/stories/{id}` : la supprimer, comme une histoire.
+- `GET /api/stories/{id}` la lit aussi : `kind` vaut `trace`, `title` est `null`. Les routes propres aux histoires (`PATCH`, publier, dépublier) répondent 404 pour une trace, et les listes d'histoires (`/stories`, `/me/stories`) n'en contiennent pas.
+- `GET /api/traces`, les plus récentes d'abord : `{"items": [{"id", "body", "character", "published_at", "updated_at", "is_mine", "mentions"}], "total"}`.
+
+| Paramètre | |
+|---|---|
+| `character_id` | sur une fiche, « Croisés en jeu » : celles que ce personnage signe, et celles qui le citent (sans lien retiré). Celles qui le citent depuis un personnage ignoré n'y sont pas |
+| `server_id` | celles d'un serveur ; sans paramètre, de tous les serveurs. Sans les personnages ignorés |
+| `limit`, `offset` | 20 par défaut, 100 au plus |
+
+Ni les traces masquées, ni celles d'un personnage masqué.
+
+
 ## Ignorer un personnage
 
 Pour ne plus croiser un personnage, sans que personne soit sanctionné (#112). Connecté.

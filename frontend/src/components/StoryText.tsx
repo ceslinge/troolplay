@@ -71,7 +71,16 @@ function inline(text: string, key: string, cited: Cited): ReactNode[] {
  * avec les mentions de personnages : rien d'autre n'est interprété, et surtout pas du HTML.
  * Sans mentions connues (l'aperçu à l'écriture), une mention se montre sans lien.
  */
-function StoryText({ body, mentions }: { body: string; mentions?: CharacterSummary[] }) {
+function StoryText({
+  body,
+  mentions,
+  dropCap = true,
+}: {
+  body: string
+  mentions?: CharacterSummary[]
+  /** La lettrine d'un début de chapitre : pas pour une trace de trois lignes. */
+  dropCap?: boolean
+}) {
   const cited: Cited = mentions && new Map(mentions.map((c) => [c.id, c]))
   const paragraphs = body
     .replace(/\r\n?/g, '\n')
@@ -80,7 +89,7 @@ function StoryText({ body, mentions }: { body: string; mentions?: CharacterSumma
     .filter(Boolean)
 
   return (
-    <div className={styles.text}>
+    <div className={`${styles.text} ${dropCap ? styles.dropCap : ''}`}>
       {paragraphs.map((paragraph, p) => (
         <p key={p}>
           {paragraph.split('\n').map((line, l) => (

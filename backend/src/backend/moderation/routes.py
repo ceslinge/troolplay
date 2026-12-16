@@ -54,7 +54,7 @@ def report(
             mode="json", exclude={"is_mine"}
         )
         target = {"target_story_id": story.id}
-        mine_message = "Tu ne peux pas signaler ta propre histoire"
+        mine_message = f"Tu ne peux pas signaler {content.yours.lower()}"
 
     if owner_id == user.id:
         raise field_error("target_id", mine_message)
