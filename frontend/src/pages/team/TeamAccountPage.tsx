@@ -1,7 +1,8 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { useState } from 'react'
 import { Link, useParams } from 'react-router'
-import { changeRole, type Duration, fetchJournal, fetchTeamAccount, reinstate, type Role, setReporting, suspend } from '../../api/moderation'
+import { changeRole, clearPseudo, type Duration, fetchJournal, fetchTeamAccount, reinstate, type Role, setReporting, suspend } from '../../api/moderation'
+import { playerPath } from '../../api/players'
 import Button from '../../components/Button'
 import PageTitle from '../../components/PageTitle'
 import ReasonForm from '../../components/ReasonForm'
@@ -14,7 +15,7 @@ import styles from './Team.module.css'
 import { plural } from '../../lib/text'
 import { useScrollToHash } from '../../lib/useScrollToHash'
 
-type Acting = 'suspend' | 'reinstate' | 'reporting' | 'role' | null
+type Acting = 'suspend' | 'reinstate' | 'reporting' | 'role' | 'pseudo' | null
 
 function Account({ id }: { id: number }) {
   const queryClient = useQueryClient()
@@ -35,6 +36,7 @@ function Account({ id }: { id: number }) {
       if (acting === 'suspend') return suspend(id, duration!, reason)
       if (acting === 'reinstate') return reinstate(id, reason)
       if (acting === 'role') return changeRole(id, role!, reason)
+      if (acting === 'pseudo') return clearPseudo(id, reason)
       return setReporting(id, a.reporting_revoked, reason)
     },
     onSuccess: async () => {
@@ -77,6 +79,8 @@ function Account({ id }: { id: number }) {
               : 'Actif'}
             {a.reporting_revoked && ' · ne peut plus signaler'}
           </dd>
+          <dt>Pseudo de joueur</dt>
+          <dd>{a.pseudo ? <Link to={playerPath(a.pseudo)}>{a.pseudo}</Link> : 'Aucun'}</dd>
           <dt>Personnages</dt>
           <dd>
             {a.characters.length === 0
@@ -114,6 +118,11 @@ function Account({ id }: { id: number }) {
             <Button variant="secondary" onClick={() => setActing('reporting')}>
               {a.reporting_revoked ? 'Rendre le droit de signaler' : 'Retirer le droit de signaler'}
             </Button>
+            {a.pseudo && (
+              <Button variant="secondary" onClick={() => setActing('pseudo')}>
+                Retirer le pseudo
+              </Button>
+            )}
             {canManageRoles && (
               <Button variant="secondary" onClick={() => setActing('role')}>
                 Changer le rôle
@@ -125,7 +134,9 @@ function Account({ id }: { id: number }) {
             title={
               acting === 'suspend'
                 ? 'Suspendre ce compte'
-                : acting === 'role'
+                : acting === 'pseudo'
+                  ? 'Retirer son pseudo de joueur'
+                  : acting === 'role'
                   ? 'Changer le rôle'
                   : acting === 'reinstate'
                   ? 'Lever la suspension'
@@ -137,7 +148,13 @@ function Account({ id }: { id: number }) {
             danger={acting === 'suspend'}
             busy={act.isPending}
             error={act.error}
-            hint={acting === 'role' ? 'Envoyée à la personne avec son nouveau rôle, et gardée au journal.' : undefined}
+            hint={
+              acting === 'role'
+                ? 'Envoyée à la personne avec son nouveau rôle, et gardée au journal.'
+                : acting === 'pseudo'
+                  ? 'Sa page de joueur disparaît. Il est prévenu, avec la raison, et peut contester.'
+                  : undefined
+            }
             ready={(acting !== 'suspend' || duration !== null) && (acting !== 'role' || role !== null)}
             onConfirm={(reason) => act.mutate(reason)}
             onCancel={() => setActing(null)}

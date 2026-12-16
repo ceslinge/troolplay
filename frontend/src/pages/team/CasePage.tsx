@@ -2,7 +2,8 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { useState } from 'react'
 import { Link, useParams } from 'react-router'
 import { ApiError } from '../../api/client'
-import { type CaseDetail, type Decision, decide, fetchCase, setHidden, type Target } from '../../api/moderation'
+import { type CaseDetail, clearPseudo, type Decision, decide, fetchCase, setHidden, type Target } from '../../api/moderation'
+import { playerPath } from '../../api/players'
 import Button from '../../components/Button'
 import PageTitle from '../../components/PageTitle'
 import ReasonForm from '../../components/ReasonForm'
@@ -13,9 +14,13 @@ import TeamGuard from './TeamGuard'
 import styles from './Team.module.css'
 import { plural, quoted } from '../../lib/text'
 
-const SLUG: Record<string, Target> = { personnage: 'character', histoire: 'story' }
+const SLUG: Record<string, Target> = { personnage: 'character', histoire: 'story', joueur: 'player' }
+
+// Ce qu'est le dossier, en tête de sa fiche.
+const KIND_LABELS: Record<Target, string> = { character: 'Une fiche', story: 'Une histoire', player: 'Un pseudo de joueur' }
 
 function contentLink(c: CaseDetail): string {
+  if (c.target === 'player') return playerPath(c.label)
   return c.target === 'character' ? `/personnages/${c.target_id}` : `/histoires/${c.target_id}`
 }
 
@@ -49,7 +54,7 @@ function Case({ target, id }: { target: Target; id: number }) {
   const queryClient = useQueryClient()
   const toast = useToast()
   const query = useQuery({ queryKey: ['moderation', 'case', target, id], queryFn: () => fetchCase(target, id) })
-  const [acting, setActing] = useState<'hide' | 'decide' | null>(null)
+  const [acting, setActing] = useState<'hide' | 'clear' | 'decide' | null>(null)
   const [decision, setDecision] = useState<Decision | null>(null)
 
   async function refresh() {
@@ -59,9 +64,19 @@ function Case({ target, id }: { target: Target; id: number }) {
   }
 
   const hide = useMutation({
-    mutationFn: (reason: string) => setHidden(target, id, !query.data!.hidden, reason),
+    // Un joueur ne se masque pas : le bouton n'existe pas pour lui (voir « Retirer le pseudo »).
+    mutationFn: (reason: string) =>
+      target === 'player' ? Promise.reject(new Error('Un pseudo se retire, il ne se masque pas')) : setHidden(target, id, !query.data!.hidden, reason),
     onSuccess: async (r) => {
       toast.show(r.detail, 'success')
+      await refresh()
+    },
+  })
+  // Un joueur ne se masque pas : son pseudo se retire, il en choisira un autre (#201).
+  const clear = useMutation({
+    mutationFn: (reason: string) => clearPseudo(query.data!.owner!.id, reason),
+    onSuccess: async () => {
+      toast.show('Pseudo retiré. Le joueur est prévenu, et peut contester.', 'success')
       await refresh()
     },
   })
@@ -95,13 +110,15 @@ function Case({ target, id }: { target: Target; id: number }) {
         <dl className={styles.facts}>
           <dt>Contenu</dt>
           <dd>
-            {c.target === 'character' ? 'Une fiche' : 'Une histoire'}
+            {KIND_LABELS[c.target]}
             {c.exists ? (
               <>
                 {' · '}
                 <Link to={contentLink(c)}>l'ouvrir sur le site</Link>
                 {c.hidden && (c.auto_hidden ? ' · masqué automatiquement' : ' · masqué')}
               </>
+            ) : c.target === 'player' ? (
+              ', retiré depuis : seules les copies restent'
             ) : (
               ', supprimée depuis : seules les copies restent'
             )}
@@ -126,7 +143,12 @@ function Case({ target, id }: { target: Target; id: number }) {
 
         {acting === null && (
           <div className={styles.actions}>
-            {c.exists && (
+            {c.exists && c.target === 'player' && c.owner && (
+              <Button variant="danger" onClick={() => setActing('clear')}>
+                Retirer le pseudo
+              </Button>
+            )}
+            {c.exists && c.target !== 'player' && (
               <Button variant={c.hidden ? 'secondary' : 'danger'} onClick={() => setActing('hide')}>
                 {c.hidden ? 'Rétablir' : 'Masquer'}
               </Button>
@@ -148,6 +170,18 @@ function Case({ target, id }: { target: Target; id: number }) {
             busy={hide.isPending}
             error={hide.error}
             onConfirm={(reason) => hide.mutate(reason)}
+            onCancel={() => setActing(null)}
+          />
+        )}
+        {acting === 'clear' && (
+          <ReasonForm
+            title="Retirer ce pseudo"
+            hint="Sa page de joueur disparaît, ses fiches ne disent plus « Du même joueur ». Il est prévenu, avec la raison, et peut contester."
+            confirm="Retirer le pseudo"
+            danger
+            busy={clear.isPending}
+            error={clear.error}
+            onConfirm={(reason) => clear.mutate(reason)}
             onCancel={() => setActing(null)}
           />
         )}

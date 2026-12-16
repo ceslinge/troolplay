@@ -21,15 +21,20 @@ const REASONS: { value: ReportReason; label: string }[] = [
   { value: 'other', label: 'Autre chose' },
 ]
 
+// Ce qu'on signale, dans le titre du formulaire.
+const WHAT: Record<ReportIn['target'], string> = { character: 'ce personnage', story: 'cette histoire', player: 'ce pseudo' }
+
 type Props = {
   target: ReportIn['target']
-  targetId: number
+  /** Une fiche ou une histoire, par son numéro ; un joueur, par son pseudo (#201). */
+  targetId?: number
+  pseudo?: string
   /** Le contenu est-il le mien ? On ne signale pas le sien. */
   mine: boolean
 }
 
 /** Un lien discret qui ouvre un petit formulaire : choisir un motif, préciser si besoin, envoyer. */
-function ReportButton({ target, targetId, mine }: Props) {
+function ReportButton({ target, targetId, pseudo, mine }: Props) {
   const member = useMember()
   const id = useId()
   const [open, setOpen] = useState(false)
@@ -43,7 +48,7 @@ function ReportButton({ target, targetId, mine }: Props) {
   function submit(event: FormEvent) {
     event.preventDefault()
     if (!reason) return
-    send.mutate({ target, target_id: targetId, reason, details: details.trim() || undefined })
+    send.mutate({ target, target_id: targetId, target_pseudo: pseudo, reason, details: details.trim() || undefined })
   }
 
   if (send.isSuccess) {
@@ -67,7 +72,7 @@ function ReportButton({ target, targetId, mine }: Props) {
   return (
     <form className={styles.panel} onSubmit={submit} aria-labelledby={`${id}-titre`}>
       <h2 id={`${id}-titre`} className={styles.title}>
-        Signaler {target === 'story' ? 'cette histoire' : 'ce personnage'}
+        Signaler {WHAT[target]}
       </h2>
       <p className="hint">
         L'équipe regarde chaque signalement, d'après la{' '}

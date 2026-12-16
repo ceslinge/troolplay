@@ -34,7 +34,7 @@ erDiagram
 | favorite_stories (après V1) | favori privé | PK (user_id, story_id) | suit les deux |
 | character_links (après V1) | source considère cible comme… | PK (source_id, target_id), source différente de cible | suit les deux |
 | ignored_characters | personnage qu'un membre ignore | PK (user_id, character_id) | suit les deux |
-| reports | signalement | une cible au plus, copie du contenu | survit à tout |
+| reports | signalement | une cible au plus (personnage, histoire, ou joueur pour son pseudo), copie du contenu | survit à tout |
 | moderation_actions | journal de modération | jamais modifié ni effacé par le site | survit à tout |
 | sessions | connexion ouverte | token_hash unique | suit le compte |
 | email_tokens | lien envoyé par email | token_hash unique, purpose verify ou reset | suit le compte |
@@ -61,7 +61,7 @@ erDiagram
 - **conversations** : id, user_id (suit le compte), topic (question, problem, bug), created_at, updated_at, waiting_for_team, closed_at. Effacée un an après sa clôture
 - **support_messages** : id, conversation_id, author_id, from_team, body, created_at
 - **contests** : id, action_id (unique : une contestation par décision), user_id, body, created_at, answer, outcome (upheld, lifted), answered_by, answered_at
-- **reports** : id, reporter_id, reported_user_id, target_character_id, target_story_id, reason, details, automatic (ouvert par le site, #122), snapshot, decision, handled_by, handled_at, created_at
+- **reports** : id, reporter_id, reported_user_id, target_character_id, target_story_id, target_user_id (un joueur signalé pour son pseudo, #201), reason, details, automatic (ouvert par le site, #122), snapshot, decision, handled_by, handled_at, created_at
 
 ## Retrouver un personnage en jeu
 Tous ces champs sont facultatifs.

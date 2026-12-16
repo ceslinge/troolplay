@@ -2,7 +2,10 @@ import type { Server } from './servers'
 import { apiFetch } from './client'
 import type { ReportReason } from './reports'
 
-export type Target = 'character' | 'story'
+/** Ce qui se signale : une fiche, une histoire, ou un joueur pour son pseudo (#201). */
+export type Target = 'character' | 'story' | 'player'
+/** Ce qui se masque : un contenu, pas un joueur. */
+export type ContentTarget = Exclude<Target, 'player'>
 export type Decision = 'founded' | 'no_action' | 'abusive'
 export type Duration = 'day' | 'week' | 'month' | 'forever'
 
@@ -43,6 +46,8 @@ export type TeamAccount = {
   suspended: boolean
   banned_until: string | null
   reporting_revoked: boolean
+  /** Son pseudo de joueur, s'il en a un (#201) : l'équipe peut le retirer. */
+  pseudo: string | null
   characters: { id: number; name: string; server: string | null; hidden: boolean }[]
   reports_received: number
   reports_sent: number
@@ -50,7 +55,7 @@ export type TeamAccount = {
 
 export type CaseDetail = CaseSummary & { owner: TeamAccount | null; reports: Report[] }
 
-export type TeamContent = { target: Target; target_id: number; hidden: boolean; owner: TeamAccount | null; open_reports: number }
+export type TeamContent = { target: ContentTarget; target_id: number; hidden: boolean; owner: TeamAccount | null; open_reports: number }
 
 export type JournalEntry = {
   id: number
@@ -66,7 +71,7 @@ export type JournalEntry = {
   created_at: string
 }
 
-const plural = (target: Target) => (target === 'character' ? 'characters' : 'stories')
+const plural = (target: ContentTarget) => (target === 'character' ? 'characters' : 'stories')
 
 export const fetchCases = (status: 'open' | 'closed') =>
   apiFetch<{ items: CaseSummary[]; total: number }>(`/moderation/cases?status=${status}`)
@@ -76,9 +81,9 @@ export const fetchCase = (target: Target, id: number) => apiFetch<CaseDetail>(`/
 export const decide = (target: Target, id: number, decision: Decision, reason: string) =>
   apiFetch<CaseDetail>(`/moderation/cases/${target}/${id}/decide`, { method: 'POST', body: { decision, reason } })
 
-export const fetchTeamContent = (target: Target, id: number) => apiFetch<TeamContent>(`/moderation/${plural(target)}/${id}`)
+export const fetchTeamContent = (target: ContentTarget, id: number) => apiFetch<TeamContent>(`/moderation/${plural(target)}/${id}`)
 
-export const setHidden = (target: Target, id: number, hidden: boolean, reason: string) =>
+export const setHidden = (target: ContentTarget, id: number, hidden: boolean, reason: string) =>
   apiFetch<{ detail: string }>(`/moderation/${plural(target)}/${id}/${hidden ? 'hide' : 'unhide'}`, { method: 'POST', body: { reason } })
 
 export const fetchTeamAccount = (id: number) => apiFetch<TeamAccount>(`/moderation/accounts/${id}`)
@@ -162,3 +167,7 @@ export const fetchContests = (status: 'open' | 'answered') =>
 
 export const answerContest = (id: number, outcome: Outcome, answer: string) =>
   apiFetch<TeamContest>(`/moderation/contests/${id}/answer`, { method: 'POST', body: { outcome, answer } })
+
+/** Retirer un pseudo de joueur déplacé (#201) : il en choisira un autre. Contestable. */
+export const clearPseudo = (userId: number, reason: string) =>
+  apiFetch<TeamAccount>(`/moderation/accounts/${userId}/pseudo/clear`, { method: 'POST', body: { reason } })

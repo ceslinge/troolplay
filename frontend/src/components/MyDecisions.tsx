@@ -27,6 +27,8 @@ function title(d: MyDecision): string {
       return `Compte suspendu${d.detail && d.detail in DURATION_LABELS ? ` (${DURATION_LABELS[d.detail as keyof typeof DURATION_LABELS].toLowerCase()})` : ''}`
     case 'revoke_reporting':
       return 'Droit de signaler retiré'
+    case 'clear_pseudo':
+      return `Ton pseudo de joueur${name} a été retiré`
     default:
       return 'Décision de l’équipe'
   }

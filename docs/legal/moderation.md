@@ -6,7 +6,7 @@ Cette page dit comment l'équipe de tRoolPlay décide, pour que chacun sache à 
 
 Les modérateurs lisent les signalements, masquent un contenu quand il le faut et peuvent suspendre un compte. Les admins font de même, et gèrent en plus les serveurs, les PNJ et l'équipe elle-même.
 
-Personne dans l'équipe ne modifie le texte d'un joueur. On le masque, on explique pourquoi, et c'est à son auteur de le corriger.
+Personne dans l'équipe ne modifie le texte d'un joueur. On le masque, on explique pourquoi, et c'est à son auteur de le corriger. Un pseudo de joueur déplacé (insulte, usurpation) est retiré : son joueur en choisit un autre.
 
 ## Selon ce qui se passe
 

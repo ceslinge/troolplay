@@ -4,15 +4,18 @@ import { ApiError } from '../api/client'
 import { fetchPlayer } from '../api/players'
 import CharacterCard from '../components/CharacterCard'
 import PageTitle from '../components/PageTitle'
+import ReportButton from '../components/ReportButton'
 import StatusPage from '../components/StatusPage'
 import Unreachable from '../components/Unreachable'
 import buttons from '../components/Button.module.css'
+import { useMe } from '../lib/useMe'
 import { plural } from '../lib/text'
 import styles from './PlayerPage.module.css'
 
 /** La page d'un joueur qui a choisi de montrer ses personnages ensemble (#201). */
 function PlayerPage() {
   const { pseudo = '' } = useParams()
+  const me = useMe()
   const player = useQuery({ queryKey: ['player', pseudo], queryFn: () => fetchPlayer(pseudo), retry: false })
 
   if (player.isPending) return null
@@ -44,6 +47,10 @@ function PlayerPage() {
         {characters.map((character) => (
           <CharacterCard key={character.id} character={character} showServer />
         ))}
+      </div>
+      {/* Un pseudo déplacé se signale (#201) : l'équipe peut le retirer. */}
+      <div className={`paper-tag ${styles.report}`}>
+        <ReportButton target="player" pseudo={player.data.pseudo} mine={me.data?.pseudo === player.data.pseudo} />
       </div>
     </main>
   )

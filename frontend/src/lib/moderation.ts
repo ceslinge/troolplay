@@ -48,6 +48,8 @@ export const ACTION_LABELS: Record<string, string> = {
   close_server: 'Serveur fermé',
   reopen_server: 'Serveur rouvert',
   answer_contest: 'Contestation tranchée',
+  clear_pseudo: 'Pseudo retiré',
+  restore_pseudo: 'Pseudo rendu',
 }
 
 export const OUTCOME_LABELS: Record<Outcome, string> = { upheld: 'Maintenue', lifted: 'Levée' }

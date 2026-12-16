@@ -13,7 +13,7 @@ from typing import Annotated
 from fastapi import APIRouter, HTTPException
 from pydantic import AfterValidator, BaseModel, ConfigDict
 from sqlalchemy import select
-from sqlalchemy.orm import selectinload
+from sqlalchemy.orm import Session, selectinload
 
 from backend.accounts.models import User
 from backend.accounts.sessions import CurrentUser, OptionalUser
@@ -95,15 +95,21 @@ def update_player(
     return PlayerSettingsOut(show_together=user.show_together, pseudo=user.pseudo)
 
 
-@router.get("/players/{pseudo}")
-def read_player(pseudo: str, session: SessionDep, viewer: OptionalUser) -> PlayerOut:
-    """La page d'un joueur qui montre ses personnages ensemble. Un pseudo inconnu, ou d'un
-    joueur qui ne les montre pas (ou plus), répond 404 : on ne dit pas s'il existe."""
+def public_player(session: Session, pseudo: str) -> User:
+    """Le joueur qui montre ses personnages sous ce pseudo, ou 404. Un pseudo inconnu, ou d'un
+    joueur qui ne les montre pas (ou plus), répond pareil : on ne dit pas s'il existe."""
     user = session.scalars(
         select(User).where(User.pseudo_key == key_of(pseudo), User.show_together)
     ).one_or_none()
     if user is None or user.email_verified_at is None or user.suspended():
         raise HTTPException(status_code=404, detail=UNKNOWN)
+    return user
+
+
+@router.get("/players/{pseudo}")
+def read_player(pseudo: str, session: SessionDep, viewer: OptionalUser) -> PlayerOut:
+    """La page d'un joueur qui montre ses personnages ensemble."""
+    user = public_player(session, pseudo)
     characters = session.scalars(
         select(Character)
         .where(

@@ -463,8 +463,9 @@ Il disparaît alors de mes listes : l'annuaire, « Qui traîne ici ? », les his
 
 | Champ | Règle |
 |---|---|
-| `target` | `character` ou `story` |
-| `target_id` | un contenu que je peux lire : 404 sinon, comme pour le lire |
+| `target` | `character`, `story`, ou `player` pour un pseudo de joueur (#201) |
+| `target_id` | pour une fiche ou une histoire : un contenu que je peux lire, 404 sinon, comme pour le lire |
+| `target_pseudo` | pour un joueur : le pseudo d'une page de joueur, sans majuscules ni accents ; 404 si personne ne montre ses personnages sous ce nom. On ne désigne jamais un joueur par son numéro |
 | `reason` | `off_topic`, `disrespect`, `hate`, `explicit`, `personal_info`, `impersonation`, `spam`, `illegal` ou `other`, d'après la charte de modération |
 | `details` | 1 000 caractères au plus. Obligatoire avec `other` |
 
@@ -504,6 +505,7 @@ Chaque action demande une raison écrite (`reason`, de 3 à 1 000 caractères), 
 - `POST /api/moderation/accounts/{id}/suspend` avec `{"duration": "day" | "week" | "month" | "forever", "reason": "…"}` (capacité `ban`) : les connexions en cours s'arrêtent, la connexion est refusée jusqu'au terme, puis la suspension se lève seule. Les personnages et les histoires restent en ligne.
 - `POST /api/moderation/accounts/{id}/reinstate` avec `{"reason": "…"}` : lève la suspension.
 - `POST /api/moderation/accounts/{id}/reporting` avec `{"allowed": false, "reason": "…"}` : retire le droit de signaler, ou le rend avec `true`. Le compte ne change pas autrement.
+- `POST /api/moderation/accounts/{id}/pseudo/clear` avec `{"reason": "…"}` : retire un pseudo de joueur déplacé (#201). Sa page disparaît, ses fiches ne disent plus « Du même joueur », la case est décochée ; il en choisit un autre quand il veut. Au journal : `clear_pseudo`, avec l'ancien pseudo. Contestable ; levée, la décision rend l'ancien pseudo s'il est encore libre (`restore_pseudo`). 409 si le compte n'a pas de pseudo. Les signalements d'un joueur forment un dossier `player` (`/api/moderation/cases/player/{id}`), et la vue d'un compte par l'équipe porte son `pseudo`.
 
 ### Les rôles
 
@@ -524,7 +526,7 @@ Capacité `manage_servers`, donc les admins. Chaque geste demande une raison et 
 
 ### Les contestations (#141)
 
-Une personne visée par une décision (`hide`, `auto_hide`, `suspend`, `revoke_reporting`) peut la contester **une fois** : la base le garantit (une ligne de `contests` par décision).
+Une personne visée par une décision (`hide`, `auto_hide`, `suspend`, `revoke_reporting`, `clear_pseudo`) peut la contester **une fois** : la base le garantit (une ligne de `contests` par décision).
 
 Un compte suspendu se connecte, mais toutes les routes lui restent fermées (401) sauf celles-ci, qui acceptent `SessionUser` : `GET /api/me`, `GET /api/me/export`, `GET /api/me/decisions`, `POST /api/me/decisions/{id}/contest`, `DELETE /api/session`. `tests/test_suspended.py` vérifie chaque route de l'API : partout ailleurs, il reçoit la même réponse qu'un visiteur.
 

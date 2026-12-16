@@ -72,6 +72,7 @@ DURATIONS = {
 TARGET_COLUMN = {
     "character": Report.target_character_id,
     "story": Report.target_story_id,
+    "player": Report.target_user_id,
 }
 
 
@@ -202,6 +203,7 @@ def team_account(session: Session, user: User) -> TeamAccount:
             select(func.count()).where(Report.reporter_id == user.id)
         )
         or 0,
+        pseudo=user.pseudo,
     )
 
 
@@ -210,37 +212,46 @@ def team_account(session: Session, user: User) -> TeamAccount:
 
 def content_of(
     session: Session, target: Target, target_id: int
-) -> Character | Story | None:
-    model = Character if target == "character" else Story
+) -> Character | Story | User | None:
+    model = {"character": Character, "story": Story, "player": User}[target]
     return session.get(model, target_id)
 
 
-def label_of(content: Character | Story | None, reports: list[Report]) -> str:
+def label_of(content: Character | Story | User | None, reports: list[Report]) -> str:
     if isinstance(content, Character):
         return content.name
     if isinstance(content, Story):
         return content.label
+    if isinstance(content, User) and content.pseudo:
+        return content.pseudo
     # Disparu : on reprend ce que disait la dernière copie encore gardée.
     for report in reversed(reports):
         if report.snapshot:
             snap = report.snapshot
-            return snap.get("name") or snap.get("title") or snap.get("body", "?")[:40]
+            return (
+                snap.get("name")
+                or snap.get("title")
+                or snap.get("pseudo")
+                or snap.get("body", "?")[:40]
+            )
     return "Contenu supprimé"
 
 
 def summarize(
     target: Target,
     target_id: int,
-    content: Character | Story | None,
+    content: Character | Story | User | None,
     reports: list[Report],
     session: Session | None = None,
 ) -> CaseSummary:
-    hidden = content is not None and content.hidden_at is not None
+    # Un joueur n'est pas masqué : son pseudo se retire (« Retirer le pseudo »).
+    hidden = isinstance(content, Character | Story) and content.hidden_at is not None
     return CaseSummary(
         target=target,
         target_id=target_id,
         label=label_of(content, reports),
-        exists=content is not None,
+        exists=content is not None
+        and not (isinstance(content, User) and content.pseudo is None),
         hidden=hidden,
         auto_hidden=hidden
         and session is not None
@@ -261,12 +272,13 @@ def auto_hidden(session: Session, target: Target, target_id: int) -> bool:
 
 
 def on(target: Target, target_id: int) -> dict[str, int]:
-    """La cible d'une ligne du journal, selon le genre de contenu."""
-    return (
-        {"character_id": target_id}
-        if target == "character"
-        else {"story_id": target_id}
-    )
+    """La cible d'une ligne du journal, selon le genre de contenu. Un joueur, lui, est déjà
+    désigné par le compte visé."""
+    if target == "character":
+        return {"character_id": target_id}
+    if target == "story":
+        return {"story_id": target_id}
+    return {}
 
 
 @router.get("/cases")
@@ -284,6 +296,8 @@ def list_cases(
             key: tuple[Target, int] = ("character", report.target_character_id)
         elif report.target_story_id is not None:
             key = ("story", report.target_story_id)
+        elif report.target_user_id is not None:
+            key = ("player", report.target_user_id)
         else:
             continue
         cases.setdefault(key, []).append(report)
@@ -325,7 +339,12 @@ def read_case(
     if not reports:
         raise HTTPException(status_code=404, detail="Aucun signalement pour ce contenu")
     content = content_of(session, target, target_id)
-    owner_id = content.user_id if content is not None else reports[-1].reported_user_id
+    if isinstance(content, User):
+        owner_id: int | None = content.id
+    elif content is not None:
+        owner_id = content.user_id
+    else:
+        owner_id = reports[-1].reported_user_id
     owner = session.get(User, owner_id) if owner_id else None
     stats = reporter_stats(session, {r.reporter_id for r in reports if r.reporter_id})
     return CaseDetail(
@@ -369,7 +388,7 @@ def decide(
     # Masqué automatiquement, et finalement rien à reprocher : rétabli dans la foulée.
     restore = (
         data.decision in ("no_action", "abusive")
-        and content is not None
+        and isinstance(content, Character | Story)
         and content.hidden_at is not None
         and auto_hidden(session, target, target_id)
     )
@@ -388,7 +407,7 @@ def decide(
         detail=data.decision,
         **on(target, target_id),
     )
-    if restore and content is not None:
+    if restore and isinstance(content, Character | Story):
         content.hidden_at = None
         log(
             session,
@@ -668,6 +687,36 @@ def set_reporting(
 # Les rôles (#81) : réservés aux admins.
 
 ROLE_NAMES = {"user": "joueur", "moderator": "modérateur", "admin": "admin"}
+
+
+@router.post("/accounts/{user_id}/pseudo/clear")
+def clear_pseudo(
+    user_id: int,
+    data: WhyIn,
+    session: SessionDep,
+    actor: Moderator,
+    background: BackgroundTasks,
+) -> TeamAccount:
+    """Retirer un pseudo déplacé (#201) : la page du joueur disparaît, ses fiches ne disent
+    plus « Du même joueur ». Il en choisit un autre quand il veut ; il peut contester."""
+    user = load_account(session, user_id)
+    check_rank(actor, user)
+    if user.pseudo is None:
+        raise HTTPException(status_code=409, detail="Ce compte n'a pas de pseudo")
+    old = user.pseudo
+    user.pseudo, user.pseudo_key, user.show_together = None, None, False
+    log(session, actor, "clear_pseudo", data.reason, user_id=user.id, detail=old)
+    session.commit()
+    tell(
+        background,
+        user,
+        f"Ton pseudo {quoted(old)} a été retiré",
+        f"L'équipe a retiré ton pseudo de joueur {quoted(old)}. Tes personnages restent sur "
+        "le panneau, mais ne sont plus montrés ensemble. Tu peux choisir un autre pseudo "
+        f"depuis ton compte.\n\nLa raison : {data.reason}",
+        contestable=True,
+    )
+    return team_account(session, user)
 
 
 @router.get("/team")

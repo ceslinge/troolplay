@@ -1,7 +1,7 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { useState } from 'react'
 import { Link } from 'react-router'
-import { fetchTeamContent, setHidden, type Target } from '../api/moderation'
+import { type ContentTarget, fetchTeamContent, setHidden } from '../api/moderation'
 import { useCan } from '../lib/useCan'
 import { useToast } from '../lib/toast'
 import Button from './Button'
@@ -10,7 +10,7 @@ import styles from './TeamBox.module.css'
 import { plural } from '../lib/text'
 
 /** Sur une fiche ou une histoire, pour l'équipe seulement : agir sans passer par un signalement. */
-function TeamBox({ target, id }: { target: Target; id: number }) {
+function TeamBox({ target, id }: { target: ContentTarget; id: number }) {
   const canModerate = useCan('moderate')
   const queryClient = useQueryClient()
   const toast = useToast()
