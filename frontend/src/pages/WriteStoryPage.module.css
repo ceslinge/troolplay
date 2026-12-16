@@ -116,25 +116,10 @@
 
 /* Le texte s'écrit dans la police, la taille et l'interligne où il se lira. */
 .body {
-  composes: recit from global;
+  composes: surface from '../components/Writing.module.css';
   min-height: 24rem;
   padding: 1rem 1.125rem;
-  border: 1px solid var(--medaillon-bord);
-  border-radius: 2px;
-  background: rgba(255, 252, 244, 0.55);
-  color: var(--encre);
-  font-size: 1.0625rem;
   line-height: 1.75;
-  resize: vertical;
-}
-
-.body::placeholder {
-  font-style: italic;
-}
-
-.body:focus-visible {
-  outline: 2px solid var(--bois);
-  outline-offset: 2px;
 }
 
 .body[aria-invalid='true'] {

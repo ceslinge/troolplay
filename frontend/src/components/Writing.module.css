@@ -1,0 +1,20 @@
+/* La feuille où l'on écrit, partagée par l'écriture d'une histoire et celle d'une trace :
+   le texte s'écrit dans la police, la taille et la couleur où il se lira. */
+.surface {
+  composes: recit from global;
+  border: 1px solid var(--medaillon-bord);
+  border-radius: 2px;
+  background: rgba(255, 252, 244, 0.55);
+  color: var(--encre);
+  font-size: 1.0625rem;
+  resize: vertical;
+}
+
+.surface::placeholder {
+  font-style: italic;
+}
+
+.surface:focus-visible {
+  outline: 2px solid var(--bois);
+  outline-offset: 2px;
+}
