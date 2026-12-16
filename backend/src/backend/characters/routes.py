@@ -275,7 +275,12 @@ def update_character(
         character.inactive_note = note
 
     # null vide un champ facultatif. Le genre revient alors à neutre, les horaires à vide.
-    defaults = {"gender": "neutral", "play_days": [], "play_periods": [], "apart": False}
+    defaults = {
+        "gender": "neutral",
+        "play_days": [],
+        "play_periods": [],
+        "apart": False,
+    }
     for field, value in changes.items():
         setattr(character, field, defaults.get(field) if value is None else value)
 
