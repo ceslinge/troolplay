@@ -84,12 +84,14 @@ def list_characters(
 
 
 def matches_name(text: str):
-    """Le nom ou le nom en jeu contient ce texte, sans tenir compte des accents ni des majuscules."""
+    """Le nom, le titre (#216) ou le nom en jeu contient ce texte, sans tenir compte des
+    accents ni des majuscules."""
     # % et _ tapés par quelqu'un sont des caractères comme les autres, pas des jokers.
     escaped = text.replace("\\", "\\\\").replace("%", "\\%").replace("_", "\\_")
     pattern = func.unaccent(f"%{escaped}%")
     return or_(
         func.unaccent(Character.name).ilike(pattern, escape="\\"),
+        func.unaccent(Character.title).ilike(pattern, escape="\\"),
         func.unaccent(Character.ingame_name).ilike(pattern, escape="\\"),
     )
 

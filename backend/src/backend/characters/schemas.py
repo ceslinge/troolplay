@@ -55,6 +55,7 @@ class CharacterSummary(BaseModel):
     id: int
     server: ServerOut | None
     name: str
+    title: str | None
     gender: str
     class_: CharacterClass | None = Field(serialization_alias="class")
     level: int | None
@@ -132,6 +133,7 @@ class CharacterFields(BaseModel):
     model_config = ConfigDict(extra="forbid", populate_by_name=True)
 
     gender: Gender | None = None
+    title: text(60) = None
     ingame_name: text(40) = None
     class_: CharacterClass | None = Field(default=None, alias="class")
     level: Annotated[int | None, Field(ge=1)] = None

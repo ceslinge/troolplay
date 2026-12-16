@@ -40,7 +40,7 @@ import { ofName, quoted } from '../lib/text'
  * quelle classe), l'histoire ensuite. Les questions d'histoire portent leur titre dans leur champ.
  */
 const STEPS: { title?: string; fields: FormPart[] }[] = [
-  { title: "Comment s'appelle ce personnage, et sur quel serveur ?", fields: ['name', 'server_id'] },
+  { title: "Comment s'appelle ce personnage, et sur quel serveur ?", fields: ['name', 'title', 'server_id'] },
   { title: 'Comment le site doit-il parler de ce personnage ?', fields: ['gender'] },
   { title: 'Et en jeu ?', fields: ['class', 'level', 'ingame_name', 'play_days', 'play_periods'] },
   { title: 'Quel sceau signera ses histoires ?', fields: ['seal'] },

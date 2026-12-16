@@ -105,7 +105,8 @@ def character_preview(character_id: int, session: SessionDep) -> HTMLResponse:
     line = " · ".join(f for f in facts if f)
     hook = quoted(character.hook) if character.hook else None
     description = " — ".join(part for part in (hook, line) if part) or SITE_LINE
-    return page(path, character.name, description, kind="profile")
+    name = f"{character.name}, {character.title}" if character.title else character.name
+    return page(path, name, description, kind="profile")
 
 
 @router.get("/histoires/{story_id}", response_class=HTMLResponse)

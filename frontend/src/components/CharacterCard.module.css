@@ -33,6 +33,14 @@
   overflow-wrap: anywhere;
 }
 
+.title {
+  composes: recit from global;
+  font-size: 1rem;
+  font-style: italic;
+  color: var(--encre-douce);
+  overflow-wrap: anywhere;
+}
+
 .facts {
   font-size: 0.875rem;
   color: var(--encre-douce);

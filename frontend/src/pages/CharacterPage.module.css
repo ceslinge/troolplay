@@ -55,6 +55,17 @@
   line-height: 1.05;
 }
 
+/* Son titre, sous le nom (#216) : écrit par le joueur, dans la police des récits. */
+.title {
+  composes: recit from global;
+  margin: 0;
+  font-size: 1.375rem;
+  font-style: italic;
+  line-height: 1.2;
+  color: var(--encre-douce);
+  overflow-wrap: anywhere;
+}
+
 .inactive {
   align-self: flex-start;
   padding: 2px 0.625rem;
