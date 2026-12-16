@@ -25,6 +25,9 @@ class MeOut(BaseModel):
     suspended: bool = False
     # Sans date de fin, la suspension est définitive.
     suspended_until: datetime | None = None
+    # « Montrer mes personnages ensemble » et le pseudo qui va avec (#201).
+    show_together: bool = False
+    pseudo: str | None = None
 
 
 class SignupIn(BaseModel):

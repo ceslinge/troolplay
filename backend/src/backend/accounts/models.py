@@ -8,6 +8,7 @@ from sqlalchemy import (
     Index,
     String,
     and_,
+    false,
     func,
     or_,
     text,
@@ -22,6 +23,8 @@ class User(Base):
     __table_args__ = (
         CheckConstraint("role IN ('user', 'moderator', 'admin')", name="role"),
         Index("uq_users_email_lower", text("lower(email)"), unique=True),
+        # Un pseudo par joueur, sans tenir compte des majuscules ni des accents (#201).
+        Index("uq_users_pseudo_key", "pseudo_key", unique=True),
     )
 
     id: Mapped[int] = mapped_column(primary_key=True)
@@ -34,6 +37,12 @@ class User(Base):
     # Suspendu depuis banned_at, jusqu'à banned_until ; sans fin, c'est un bannissement.
     banned_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
     banned_until: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    # « Montrer mes personnages ensemble » (#201) : décoché par défaut, le lien entre le compte
+    # et ses personnages reste caché (décision 6). Le pseudo nomme la page joueur ; sa clé
+    # (minuscules, sans accents) le rend unique et le retrouve dans une adresse.
+    pseudo: Mapped[str | None] = mapped_column(String(30))
+    pseudo_key: Mapped[str | None] = mapped_column(String(30))
+    show_together: Mapped[bool] = mapped_column(server_default=false())
     # Le droit de signaler, retiré par la modération à qui en abuse.
     report_banned_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
     created_at: Mapped[datetime] = mapped_column(

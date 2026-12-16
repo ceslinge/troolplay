@@ -12,6 +12,9 @@ export type Me = {
   suspended: boolean
   /** null : définitivement, ou pas suspendu. */
   suspended_until: string | null
+  /** « Montrer mes personnages ensemble », et le pseudo de sa page de joueur (#201). */
+  show_together: boolean
+  pseudo: string | null
 }
 
 /** Les capacités de backend/accounts/roles.py. */
@@ -73,3 +76,7 @@ export const changePassword = (body: { current_password: string; new_password: s
   apiFetch('/me/password', { method: 'PATCH', body })
 
 export const deleteAccount = (password: string) => apiFetch('/me', { method: 'DELETE', body: { password } })
+
+/** Montrer ses personnages ensemble (#201) : un pseudo est demandé pour cocher la case. */
+export const updatePlayer = (body: { show_together: boolean; pseudo?: string }) =>
+  apiFetch<{ show_together: boolean; pseudo: string | null }>('/me/player', { method: 'PATCH', body })

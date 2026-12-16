@@ -78,6 +78,10 @@ export type Character = CharacterSummary & {
   /** Vrai si je l'ignore : seul moi le sais (#112). */
   ignored?: boolean
   hidden?: boolean
+  /** Le pseudo de son joueur, s'il montre ses personnages ensemble et pas celui-ci à part (#201). */
+  player: string | null
+  /** Seulement pour le propriétaire : gardé à part de ses autres personnages. */
+  apart?: boolean
 }
 
 export async function fetchCharacter(id: string): Promise<Character | null> {
@@ -154,6 +158,7 @@ export const createCharacter = (body: NewCharacter) =>
 /** Ce qu'on envoie pour modifier : null vide un champ facultatif. */
 export type CharacterChanges = {
   name?: string
+  apart?: boolean
   title?: string | null
   server_id?: number
   gender?: Gender

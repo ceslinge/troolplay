@@ -13,6 +13,7 @@ Le responsable des données est l'éditeur du site, joignable à contact@troolpl
 | Ton adresse email | te connecter, te renvoyer un mot de passe oublié | tant que ton compte existe. Si tu ne la confirmes pas, ton compte et ses fiches sont effacés au bout de 7 jours, après un rappel par mail au 5ᵉ jour |
 | Ton mot de passe | te connecter. On n'en garde qu'une empreinte, impossible à retransformer en mot de passe, même pour nous | tant que ton compte existe |
 | Tes personnages, histoires et brouillons | les afficher, c'est le but du site | jusqu'à ce que tu les supprimes, ou ton compte |
+| Ton pseudo de joueur, si tu en choisis un | nommer ta page de joueur, si tu montres tes personnages ensemble | jusqu'à ce que tu le changes, ou ton compte |
 | Les personnages que tu ignores | les retirer de tes listes ; personne d'autre ne le sait | tant que ton compte existe, ou jusqu'à ce que tu ne les ignores plus |
 | Les signalements | permettre la modération | jusqu'à leur traitement. La copie du contenu signalé est alors effacée |
 | Ton adresse IP, dans les journaux du serveur | protéger le site contre les abus | 30 jours |
@@ -35,7 +36,7 @@ Le site n'utilise qu'un cookie : celui qui te garde connecté. Il est indispensa
 
 - OVH, qui héberge le serveur et la base de données, et envoie les emails du site, en France.
 
-Personne d'autre. Le lien entre ton compte et tes personnages n'est jamais affiché publiquement. La modération peut le voir pour traiter un signalement.
+Personne d'autre. Le lien entre ton compte et tes personnages n'est pas affiché publiquement, sauf si tu le choisis : dans ton compte, « Montrer mes personnages ensemble » publie une page à ton pseudo, avec tes personnages, sauf ceux que tu gardes à part. Décochée, la case efface ce lien de nouveau. Ta page ne montre jamais ton adresse. La modération peut voir ce lien pour traiter un signalement.
 
 ## Tes droits
 
@@ -56,4 +57,4 @@ Il faut avoir au moins 18 ans pour créer un compte. Les fiches se lisent sans c
 
 Si cette page change sur un point important, on le signale sur le site.
 
-Dernière mise à jour : 15 décembre 2026.
+Dernière mise à jour : 16 décembre 2026.

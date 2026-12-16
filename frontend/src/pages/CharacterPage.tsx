@@ -6,6 +6,7 @@ import CharacterTraces from '../components/CharacterTraces'
 import CopyButton from '../components/CopyButton'
 import type { IconName } from '../components/Icon'
 import Medallion from '../components/Medallion'
+import SamePlayer from '../components/SamePlayer'
 import MentionLinkToggle from '../components/MentionLinkToggle'
 import RetreatControl from '../components/RetreatControl'
 import Seal from '../components/Seal'
@@ -139,6 +140,8 @@ function CharacterPage() {
           {kicker && <span className={styles.kicker}>{kicker}</span>}
           <h1 className={styles.name}>{c.name}</h1>
           {c.title && <p className={styles.title}>{c.title}</p>}
+          {/* Son joueur a choisi de montrer ses personnages ensemble (#201). */}
+          {c.player && <SamePlayer pseudo={c.player} characterId={c.id} />}
           {c.is_mine && (
             <div className={styles.ownerActions}>
               <Link to={`/personnages/${c.id}/modifier`} className={`${buttons.button} ${buttons.secondary}`}>

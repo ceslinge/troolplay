@@ -32,6 +32,7 @@ from backend.db import SessionDep
 from backend.errors import field_error
 from backend.ignores.filters import not_ignored
 from backend.ignores.models import IgnoredCharacter
+from backend.players.routes import player_of
 from backend.servers.models import GameServer
 
 router = APIRouter(prefix="/characters", tags=["characters"])
@@ -126,13 +127,14 @@ def present(
     character: Character, viewer: User | None
 ) -> CharacterOwnedOut | CharacterOut:
     """La fiche telle que cette personne a le droit de la voir."""
+    player = {"player": player_of(character)}
     if viewer is not None and character.user_id == viewer.id:
-        return CharacterOwnedOut.model_validate(character)
+        return CharacterOwnedOut.model_validate(character).model_copy(update=player)
     if can(viewer, Capability.SEE_OWNER):
         return CharacterOwnedOut.model_validate(character).model_copy(
-            update={"is_mine": False}
+            update={"is_mine": False, **player}
         )
-    return CharacterOut.model_validate(character)
+    return CharacterOut.model_validate(character).model_copy(update=player)
 
 
 def check_server_and_class(
@@ -273,7 +275,7 @@ def update_character(
         character.inactive_note = note
 
     # null vide un champ facultatif. Le genre revient alors à neutre, les horaires à vide.
-    defaults = {"gender": "neutral", "play_days": [], "play_periods": []}
+    defaults = {"gender": "neutral", "play_days": [], "play_periods": [], "apart": False}
     for field, value in changes.items():
         setattr(character, field, defaults.get(field) if value is None else value)
 

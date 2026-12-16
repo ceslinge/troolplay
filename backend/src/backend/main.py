@@ -12,6 +12,7 @@ from backend.moderation.contests import me_router as my_decisions_router
 from backend.moderation.contests import router as contests_router
 from backend.moderation.routes import router as reports_router
 from backend.moderation.team import router as moderation_router
+from backend.players.routes import router as players_router
 from backend.previews.routes import router as previews_router
 from backend.servers.places import router as places_router
 from backend.servers.routes import router as servers_router
@@ -59,6 +60,7 @@ app.include_router(stories_router)
 app.include_router(my_stories_router)
 app.include_router(traces_router)
 app.include_router(mention_blocks_router)
+app.include_router(players_router)
 app.include_router(reports_router)
 app.include_router(moderation_router)
 app.include_router(server_team_router)

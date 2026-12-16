@@ -21,6 +21,7 @@ import { RESUME_SHEET } from '../lib/next'
 import { useMe } from '../lib/useMe'
 import { pendingDraftName } from './characterForm'
 import PageTitle from '../components/PageTitle'
+import PlayerSettings from '../components/PlayerSettings'
 import Unreachable from '../components/Unreachable'
 import { useLeave, useLogOut } from '../lib/useLeave'
 import styles from './AccountPage.module.css'
@@ -216,6 +217,8 @@ function AccountPage() {
               </div>
             )}
           </Sheet>
+          {/* Le lien entre le compte et ses personnages : caché, sauf si on le choisit (#201). */}
+          {me.data.verified && <PlayerSettings me={me.data} />}
           {me.data.verified && <MyConversations />}
           <MyData />
           {me.data.verified && <IgnoredList />}
