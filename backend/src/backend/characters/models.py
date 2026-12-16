@@ -61,6 +61,8 @@ class Character(Timestamps, Base):
     )
     is_npc: Mapped[bool] = mapped_column(server_default=false())
     name: Mapped[str] = mapped_column(String(40))
+    # Son titre, en jeu ou dans son histoire : « la Lame d'Astrub » (#216).
+    title: Mapped[str | None] = mapped_column(String(60))
     gender: Mapped[str] = mapped_column(String(10), server_default="neutral")
     ingame_name: Mapped[str | None] = mapped_column(String(40))
     class_: Mapped[str | None] = mapped_column("class", String(20))

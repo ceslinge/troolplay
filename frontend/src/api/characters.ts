@@ -42,6 +42,8 @@ export type CharacterSummary = {
   id: number
   server: Server | null
   name: string
+  /** Son titre : « la Lame d'Astrub » (#216). */
+  title: string | null
   gender: Gender
   class: CharacterClass | null
   level: number | null
@@ -125,6 +127,7 @@ export async function fetchCharacters(
 /** Ce qu'on envoie pour créer un personnage : seuls le nom et le serveur sont obligatoires. */
 export type NewCharacter = {
   name: string
+  title?: string
   server_id: number
   gender?: Gender
   class?: CharacterClass
@@ -151,6 +154,7 @@ export const createCharacter = (body: NewCharacter) =>
 /** Ce qu'on envoie pour modifier : null vide un champ facultatif. */
 export type CharacterChanges = {
   name?: string
+  title?: string | null
   server_id?: number
   gender?: Gender
   class?: CharacterClass | null

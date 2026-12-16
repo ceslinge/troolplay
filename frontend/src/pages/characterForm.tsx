@@ -17,7 +17,7 @@ import styles from './CreateCharacterPage.module.css'
 
 /** Ce que partagent la création et la modification d'une fiche. */
 
-export type Draft = Record<StoryField | 'ooc_note' | 'name' | 'ingame_name' | 'level' | 'server_id', string> & {
+export type Draft = Record<StoryField | 'ooc_note' | 'name' | 'title' | 'ingame_name' | 'level' | 'server_id', string> & {
   gender: Gender
   class: CharacterClass | ''
   play_days: number[]
@@ -38,6 +38,7 @@ const EMPTY: Draft = {
   gender: 'neutral',
   class: '',
   level: '',
+  title: '',
   ingame_name: '',
   hook: '',
   appearance: '',
@@ -77,6 +78,7 @@ export function summaryOfDraft(draft: Draft, server: Server | undefined, id = 0)
     id,
     server: server ?? null,
     name: draft.name.trim(),
+    title: draft.title.trim() || null,
     gender: draft.gender,
     class: draft.class || null,
     level: draft.level ? Number(draft.level) : null,
@@ -149,7 +151,7 @@ export function toCreateRequest(draft: Draft): NewCharacter {
   if (draft.level) body.level = Number(draft.level)
   if (draft.play_days.length) body.play_days = draft.play_days
   if (draft.play_periods.length) body.play_periods = draft.play_periods
-  for (const key of ['ingame_name', 'ooc_note', ...STORY_FIELDS] as const) {
+  for (const key of ['title', 'ingame_name', 'ooc_note', ...STORY_FIELDS] as const) {
     const text = draft[key].trim()
     if (text) body[key] = text
   }
@@ -170,6 +172,7 @@ export function toUpdateRequest(draft: Draft): CharacterChanges {
     level: draft.level ? Number(draft.level) : null,
     play_days: draft.play_days,
     play_periods: draft.play_periods,
+    title: text(draft.title),
     ingame_name: text(draft.ingame_name),
     ooc_note: text(draft.ooc_note),
     ...Object.fromEntries(STORY_FIELDS.map((key) => [key, text(draft[key])])),
@@ -185,6 +188,7 @@ export function fromCharacter(c: Character): Draft {
     gender: c.gender,
     class: c.class ?? '',
     level: c.level ? String(c.level) : '',
+    title: text(c.title),
     ingame_name: text(c.ingame_name),
     ooc_note: text(c.ooc_note),
     play_days: c.play_days,
@@ -236,6 +240,9 @@ export function formParts({ draft, set, errors, servers, server, mode, namesakes
   return {
     name: (
       <Field label="Nom du personnage" name="name" value={draft.name} onChange={(v) => set('name', v)} required maxLength={40} hint="Tel que les autres l'appelleront." warning={namesakes?.name ? NAME_TAKEN : undefined} error={errors.name} />
+    ),
+    title: (
+      <Field label="Son titre" name="title" value={draft.title} onChange={(v) => set('title', v)} maxLength={60} hint="Facultatif : la Lame d'Astrub, l'Ombre de Bonta…" error={errors.title} />
     ),
     server_id: (
       // Pas d'option « aucun serveur » : avant le premier choix, le bouton invite simplement à choisir.
@@ -311,7 +318,7 @@ export function formParts({ draft, set, errors, servers, server, mode, namesakes
 
 /** Les parties d'une fiche, à la création comme à la modification. */
 export const FORM_GROUPS: { title: string; fields: FormPart[] }[] = [
-  { title: 'Qui est-ce ?', fields: ['name', 'server_id', 'gender'] },
+  { title: 'Qui est-ce ?', fields: ['name', 'title', 'server_id', 'gender'] },
   { title: 'En jeu', fields: ['class', 'level', 'ingame_name', 'play_days', 'play_periods'] },
   // Après la classe : son emblème se propose en premier.
   { title: 'Son sceau', fields: ['seal'] },

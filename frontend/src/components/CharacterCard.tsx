@@ -39,6 +39,7 @@ function CharacterCard({ character: c, pinned = false, preview = false, showServ
     >
       <div className={styles.identity}>
         <h3 className={styles.name}>{c.name}</h3>
+        {c.title && <span className={styles.title}>{c.title}</span>}
         {facts && <span className={styles.facts}>{facts}</span>}
       </div>
       {c.hook && <p className={styles.hook}>{quoted(c.hook)}</p>}

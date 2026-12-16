@@ -106,6 +106,7 @@ Seuls `name` et `server_id` sont obligatoires à la création. Tout le reste peu
 | `seal_form` | `null` ou une forme : `ronde`, `losange`, `ecu`. Vide, elle est tirée du nom |
 | `seal_emblem` | `null` ou un emblème gravé dans le sceau : une classe (mêmes identifiants que `class`), `amakna`, `bonta`, `brakmar`, `sufokia`, `kama`, `dofus`, `eau`, `feu`, `air`, `terre`, `trool`, `tofu`, `arakne` ou `dragoeuf`. Vide, le sceau porte l'initiale du nom |
 | `avatar` | réservé aux futurs portraits (#177) ; toujours `null` pour l'instant |
+| `title` | 60 caractères au plus : son titre, « la Lame d'Astrub » (#216). Il s'affiche sous le nom, et dans l'aperçu d'un lien partagé |
 | `hook` | 200 caractères au plus |
 | `appearance`, `personality`, `goals`, `flaws`, `rumors` | 2 000 caractères au plus chacun |
 | `backstory` | 10 000 caractères au plus |
@@ -130,7 +131,7 @@ Pour l'annuaire (story 4). Accessible sans compte.
 | `server_id` | facultatif, le serveur affiché. Sans lui, tous les serveurs |
 | `day` | facultatif, de 1 à 7 : ceux qui jouent ce jour-là |
 | `period` | facultatif : ceux qui jouent sur ce créneau |
-| `q` | facultatif, 60 caractères au plus : ceux dont le nom ou le nom en jeu contient ce texte, sans tenir compte des accents ni des majuscules. Vide, il est ignoré |
+| `q` | facultatif, 60 caractères au plus : ceux dont le nom, le titre ou le nom en jeu contient ce texte, sans tenir compte des accents ni des majuscules. Vide, il est ignoré |
 | `include_inactive` | facultatif, `false` par défaut : inclure ceux en retrait (story 7) |
 | `limit`, `offset` | pagination, `limit` vaut 50 par défaut et 100 au plus |
 

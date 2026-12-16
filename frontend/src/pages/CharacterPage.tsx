@@ -133,6 +133,7 @@ function CharacterPage() {
         <div className={styles.identity}>
           {kicker && <span className={styles.kicker}>{kicker}</span>}
           <h1 className={styles.name}>{c.name}</h1>
+          {c.title && <p className={styles.title}>{c.title}</p>}
           {c.is_mine && (
             <div className={styles.ownerActions}>
               <Link to={`/personnages/${c.id}/modifier`} className={`${buttons.button} ${buttons.secondary}`}>
