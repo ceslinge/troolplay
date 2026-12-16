@@ -168,3 +168,10 @@
   align-self: flex-start;
   padding: 0.5rem 0.875rem;
 }
+
+/* Une partie de l'onglet Histoires : les traces, puis les histoires. */
+.part {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+}

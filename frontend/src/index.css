@@ -132,6 +132,17 @@ a:hover {
   font-size: 1.75rem;
 }
 
+/* Le titre d'une partie de page, sur un bandeau de bois sombre : « Fraîchement épinglés ». */
+.band {
+  margin: 0;
+  align-self: flex-start;
+  padding: 0.25rem 0.75rem;
+  background: var(--bois);
+  color: var(--papier);
+  border-radius: 2px;
+  font-size: 1.25rem;
+}
+
 /* Un bandeau sombre posé sur le bois : le nombre de résultats d'une liste. */
 .tally {
   margin: 0;

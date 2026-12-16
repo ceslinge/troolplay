@@ -13,7 +13,8 @@ import TraceForm from './TraceForm'
 import styles from './TraceCard.module.css'
 
 /** Une trace (#198) : un bout de papier scotché, signé, avec ceux qu'elle cite. */
-function TraceCard({ trace }: { trace: Trace }) {
+/** showServer : dans une liste de tous les serveurs, on dit lequel. */
+function TraceCard({ trace, showServer = false }: { trace: Trace; showServer?: boolean }) {
   const queryClient = useQueryClient()
   const toast = useToast()
   const [editing, setEditing] = useState(false)
@@ -40,7 +41,12 @@ function TraceCard({ trace }: { trace: Trace }) {
             </Link>
           </>
         )}
-        {trace.published_at && <span>{storyDate(trace.published_at)}</span>}
+        {/* D'un seul tenant : le « · » ne part jamais seul à la ligne. */}
+        <span className={styles.when}>
+          {[showServer && c?.server && `sur ${c.server.name}`, trace.published_at && storyDate(trace.published_at)]
+            .filter(Boolean)
+            .join(' · ')}
+        </span>
       </p>
       {editing && c ? (
         <TraceForm

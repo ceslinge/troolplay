@@ -1,0 +1,17 @@
+.traces {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+}
+
+/* Des bouts de papier côte à côte : une trace est courte, elle n'a pas besoin de toute la largeur. */
+.list {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(18rem, 1fr));
+  gap: 1.5rem 1.25rem;
+  align-items: start;
+}
+
+.more {
+  composes: more from './StoryList.module.css';
+}
