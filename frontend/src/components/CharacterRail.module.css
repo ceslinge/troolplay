@@ -12,7 +12,8 @@
 
 .list {
   position: sticky;
-  top: 0;
+  /* Sous l'en-tête, lui aussi collé en haut (#214). */
+  top: var(--entete);
   display: flex;
   flex-direction: column;
   align-items: center;

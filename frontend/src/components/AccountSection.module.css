@@ -2,7 +2,6 @@
   display: flex;
   flex-direction: column;
   gap: 1rem;
-  scroll-margin-top: 1rem;
 }
 
 /* L'étiquette du titre : à sa mesure, ou toute la largeur quand des actions l'accompagnent. */
