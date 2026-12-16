@@ -247,3 +247,78 @@ def test_a_character_from_another_server_stays_plain_text(
     story = write(me, mine, f"Croisé @[Lointaine]({far.json()['id']}).")
 
     assert names(story) == []
+
+
+# Contre le harcèlement : une trace aussi, et tous les liens d'un personnage d'un coup
+
+
+def trace(client: TestClient, character: int, body: str) -> dict:
+    response = client.post("/traces", json={"character_id": character, "body": body})
+    assert response.status_code == 201
+    return response.json()
+
+
+def traces_on(client: TestClient, character: int) -> list[dict]:
+    return client.get("/traces", params={"character_id": character}).json()["items"]
+
+
+def test_a_trace_citing_me_can_lose_its_link_and_get_it_back(
+    me: TestClient, stranger: TestClient, mine: int, cited: int
+) -> None:
+    """Une trace qui cite Nérée s'affiche sur sa fiche : sa propriétaire peut l'en retirer."""
+    noted = trace(me, mine, f"Croisé @[Nérée]({cited}) au port.")
+
+    assert (
+        stranger.delete(f"/stories/{noted['id']}/mentions/{cited}").status_code == 204
+    )
+
+    assert traces_on(me, cited) == []
+    mine_view = traces_on(stranger, cited)
+    assert [(t["id"], t["link_removed"]) for t in mine_view] == [(noted["id"], True)]
+
+    stranger.put(f"/stories/{noted['id']}/mentions/{cited}")
+    assert [t["id"] for t in traces_on(me, cited)] == [noted["id"]]
+
+
+def test_taking_back_every_link_from_one_character_now_and_later(
+    me: TestClient, stranger: TestClient, mine: int, cited: int, server: GameServer
+) -> None:
+    story = write(me, mine, f"@[Nérée]({cited}) encore.")
+    before = trace(me, mine, f"@[Nérée]({cited}) toujours.")
+    other = me.post("/characters", json={"name": "Ysolde", "server_id": server.id})
+    ysolde = other.json()["id"]
+    elsewhere = trace(me, ysolde, f"@[Nérée]({cited}), vue de loin.")
+
+    blocked = stranger.put(f"/characters/{cited}/mention-blocks/{mine}")
+    assert blocked.status_code == 204
+    after = trace(me, mine, f"@[Nérée]({cited}), une fois de plus.")
+
+    # Plus aucun lien depuis Maëlis, maintenant comme plus tard ; Ysolde garde le sien.
+    assert names(me.get(f"/stories/{story['id']}").json()) == []
+    for t in (before, after):
+        assert names(me.get(f"/stories/{t['id']}").json()) == []
+    assert names(me.get(f"/stories/{elsewhere['id']}").json()) == ["Nérée"]
+    assert [t["id"] for t in traces_on(me, cited)] == [elsewhere["id"]]
+    # Sa propriétaire, elle, les voit, marqués, pour pouvoir tout rétablir.
+    flagged = {t["id"]: t["author_blocked"] for t in traces_on(stranger, cited)}
+    assert flagged == {after["id"]: True, elsewhere["id"]: False, before["id"]: True}
+    cited_in = stranger.get(f"/stories?mentioning={cited}").json()["items"]
+    assert [(s["id"], s["author_blocked"]) for s in cited_in] == [(story["id"], True)]
+
+    assert (
+        stranger.delete(f"/characters/{cited}/mention-blocks/{mine}").status_code == 204
+    )
+    assert names(me.get(f"/stories/{after['id']}").json()) == ["Nérée"]
+    assert len(traces_on(me, cited)) == 3
+
+
+def test_only_the_owner_takes_back_links_and_never_from_oneself(
+    me: TestClient, stranger: TestClient, mine: int, cited: int
+) -> None:
+    assert me.put(f"/characters/{cited}/mention-blocks/{mine}").status_code == 404
+    assert (
+        stranger.put(f"/characters/{cited}/mention-blocks/{cited}").status_code == 404
+    )
+    assert (
+        stranger.put(f"/characters/{cited}/mention-blocks/999999999").status_code == 404
+    )

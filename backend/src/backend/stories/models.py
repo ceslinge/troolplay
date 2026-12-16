@@ -7,6 +7,7 @@ from sqlalchemy import (
     Index,
     String,
     Text,
+    func,
     text,
 )
 from sqlalchemy.dialects.postgresql import ARRAY
@@ -117,3 +118,21 @@ class StoryMention(Base):
         ForeignKey("characters.id", ondelete="CASCADE"), primary_key=True, index=True
     )
     refused_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+
+
+class MentionBlock(Base):
+    """« Retirer tous les liens de ce personnage » : le propriétaire de character_id ne veut
+    plus de lien depuis ce que signe author_id. Les citations présentes et à venir perdent
+    leur lien ; l'auteur n'en sait rien. Supprimer la ligne rétablit tout."""
+
+    __tablename__ = "mention_blocks"
+
+    character_id: Mapped[int] = mapped_column(
+        ForeignKey("characters.id", ondelete="CASCADE"), primary_key=True
+    )
+    author_id: Mapped[int] = mapped_column(
+        ForeignKey("characters.id", ondelete="CASCADE"), primary_key=True
+    )
+    created_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True), server_default=func.now()
+    )

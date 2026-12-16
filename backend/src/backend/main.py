@@ -16,6 +16,7 @@ from backend.previews.routes import router as previews_router
 from backend.servers.places import router as places_router
 from backend.servers.routes import router as servers_router
 from backend.servers.team import router as server_team_router
+from backend.stories.routes import blocks_router as mention_blocks_router
 from backend.stories.routes import me_router as my_stories_router
 from backend.stories.routes import router as stories_router
 from backend.stories.traces import router as traces_router
@@ -57,6 +58,7 @@ app.include_router(places_router)
 app.include_router(stories_router)
 app.include_router(my_stories_router)
 app.include_router(traces_router)
+app.include_router(mention_blocks_router)
 app.include_router(reports_router)
 app.include_router(moderation_router)
 app.include_router(server_team_router)

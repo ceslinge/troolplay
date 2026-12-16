@@ -47,6 +47,7 @@ La relecture du site suivant le [Top 10 de l'OWASP](https://owasp.org/Top10/) (#
 - Liens de vérification et de réinitialisation : expirent, ne servent qu'une fois.
 - Connecté dès l'inscription, adresse confirmée ensuite (#200) : voir « Risques acceptés ». Un compte jamais confirmé est effacé à 7 jours.
 - Quelqu'un peut s'inscrire avec l'adresse d'un autre. Le lien de confirmation montre d'abord ce qu'il confirme (l'adresse, la date, les fiches déjà épinglées), avec « Ce n'est pas moi », qui efface le compte. Reprendre l'adresse par le mot de passe oublié déconnecte l'intrus et liste les fiches déjà là, à vérifier. Un lien ne renvoie pas plus de 5 mails par jour à une même adresse.
+- Être cité contre son gré : le propriétaire d'un personnage cité retire le lien d'une histoire ou d'une trace, ou d'office tous ceux d'un personnage, présents et à venir ; l'auteur n'en sait rien, et tout se rétablit. Une mention ne vise que le serveur de celui qui signe.
 - CSRF : cookies `SameSite=Lax`, et toute requête qui modifie quelque chose doit venir du site (en-tête `Origin` vérifié).
 
 ## A08 · Intégrité

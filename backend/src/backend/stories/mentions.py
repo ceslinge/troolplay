@@ -7,6 +7,7 @@ qui appartient un personnage.
 """
 
 import re
+from datetime import UTC, datetime
 
 from sqlalchemy import select
 from sqlalchemy.orm import Session, selectinload
@@ -15,7 +16,7 @@ from backend.accounts.models import User
 from backend.characters.models import Character
 from backend.characters.schemas import CharacterSummary
 from backend.ignores.filters import not_ignored
-from backend.stories.models import Story, StoryMention
+from backend.stories.models import MentionBlock, Story, StoryMention
 
 MENTION = re.compile(r"@\[([^\[\]\n]{1,60})\]\((\d{1,9})\)")
 # Assez pour une scène de groupe, pas pour transformer une histoire en annuaire.
@@ -59,8 +60,27 @@ def record_mentions(session: Session, story: Story) -> None:
         if ids and signer_server is not None
         else set()
     )
+    # Ceux dont le propriétaire a retiré d'office les liens de celui qui signe.
+    blocked = (
+        set(
+            session.scalars(
+                select(MentionBlock.character_id).where(
+                    MentionBlock.author_id == story.character_id,
+                    MentionBlock.character_id.in_(ids),
+                )
+            )
+        )
+        if ids and story.character_id is not None
+        else set()
+    )
     kept = {m.character_id: m for m in story.citations}
-    cited = [kept.get(i) or StoryMention(character_id=i) for i in ids if i in existing]
+    now = datetime.now(UTC)
+    cited = [
+        kept.get(i)
+        or StoryMention(character_id=i, refused_at=now if i in blocked else None)
+        for i in ids
+        if i in existing
+    ]
     refused = [m for m in kept.values() if m.refused_at and m.character_id not in ids]
     story.citations = cited + refused
 
@@ -79,3 +99,28 @@ def visible_mentions(
         .options(selectinload(Character.server))
     )
     return [CharacterSummary.model_validate(c) for c in characters]
+
+
+def blocked_authors(session: Session, character_id: int) -> set[int]:
+    """Les personnages dont ce personnage a retiré d'office tous les liens."""
+    return set(
+        session.scalars(
+            select(MentionBlock.author_id).where(
+                MentionBlock.character_id == character_id
+            )
+        )
+    )
+
+
+def citation_flags(
+    story: Story, character_id: int, blocked: set[int]
+) -> dict[str, bool]:
+    """Pour le propriétaire d'un personnage cité : a-t-il retiré ce lien, ou tous ceux de
+    celui qui signe ?"""
+    return {
+        "link_removed": any(
+            m.character_id == character_id and m.refused_at is not None
+            for m in story.citations
+        ),
+        "author_blocked": story.character_id in blocked,
+    }

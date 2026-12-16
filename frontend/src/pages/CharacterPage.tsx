@@ -295,7 +295,7 @@ function CitedIn({ character, member }: { character: Character; member: boolean 
         filters={{ mentioning: character.id }}
         ofCharacter
         empty=""
-        action={character.is_mine ? (story) => <MentionLinkToggle story={story} character={character} /> : undefined}
+        action={character.is_mine ? (story) => <MentionLinkToggle citing={story} character={character} /> : undefined}
       />
     </section>
   )

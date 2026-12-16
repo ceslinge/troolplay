@@ -55,8 +55,10 @@ export type StorySummary = {
   published_at: string | null
   reading_minutes: number
   excerpt: string | null
-  /** Dans « Cité dans », pour le propriétaire du personnage cité : il a retiré ce lien. */
+  /** Dans « Cité dans », pour le propriétaire du personnage cité : il a retiré ce lien, */
   link_removed: boolean
+  /** ou tous ceux du personnage qui signe, présents et à venir. */
+  author_blocked: boolean
 }
 
 export type StoryOrder = 'newest' | 'oldest'
@@ -120,6 +122,10 @@ export const publishStory = (id: number) => apiFetch<Story>(`/stories/${id}/publ
 export const unpublishStory = (id: number) => apiFetch<Story>(`/stories/${id}/unpublish`, { method: 'POST' })
 
 export const deleteStory = (id: number) => apiFetch<void>(`/stories/${id}`, { method: 'DELETE' })
+
+/** Retirer, ou rétablir, tous les liens d'un personnage vers un des miens, présents et à venir. */
+export const setAuthorBlocked = (characterId: number, authorId: number, blocked: boolean) =>
+  apiFetch<void>(`/characters/${characterId}/mention-blocks/${authorId}`, { method: blocked ? 'PUT' : 'DELETE' })
 
 /** Retirer, ou rétablir, le lien vers un de mes personnages cité dans une histoire. */
 export const setMentionLink = (storyId: number, characterId: number, linked: boolean) =>

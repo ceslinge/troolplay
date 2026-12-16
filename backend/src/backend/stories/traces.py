@@ -22,9 +22,14 @@ from backend.characters.schemas import CharacterSummary
 from backend.db import SessionDep
 from backend.fields import filled
 from backend.ignores.filters import not_ignored
-from backend.stories.mentions import record_mentions, visible_mentions
+from backend.stories.mentions import (
+    blocked_authors,
+    citation_flags,
+    record_mentions,
+    visible_mentions,
+)
 from backend.stories.models import TRACE_MAX, Story, StoryMention
-from backend.stories.routes import WITH_CHARACTER, check_signature, load_mine
+from backend.stories.routes import WITH_CHARACTER, check_signature, load_mine, owns
 from backend.stories.schemas import StoryCharacter
 
 router = APIRouter(prefix="/traces", tags=["stories"])
@@ -60,6 +65,9 @@ class TraceOut(BaseModel):
     is_mine: bool = False
     # Les personnages cités que ce lecteur peut voir : les autres restent du texte.
     mentions: list[CharacterSummary] = []
+    # Sur la fiche d'un de mes personnages cité : j'ai retiré ce lien, ou tous ceux de l'auteur.
+    link_removed: bool = False
+    author_blocked: bool = False
 
 
 class TraceList(BaseModel):
@@ -96,12 +104,12 @@ def list_traces(
             Character.public,
         )
     )
+    owner = character_id is not None and owns(session, character_id, user)
     if character_id is not None:
+        # Son propriétaire voit aussi les liens qu'il a retirés, pour pouvoir les rétablir.
+        mentioned = StoryMention.character_id == character_id
         cited = Story.citations.any(
-            and_(
-                StoryMention.character_id == character_id,
-                StoryMention.refused_at.is_(None),
-            )
+            mentioned if owner else and_(mentioned, StoryMention.refused_at.is_(None))
         )
         # Sur sa fiche, les siennes même d'un personnage qu'on ignore : on l'a ouverte exprès.
         query = query.where(
@@ -121,8 +129,15 @@ def list_traces(
         .order_by(Story.published_at.desc(), Story.id.desc())
         .limit(limit)
         .offset(offset)
-    )
-    return TraceList(items=[present(session, t, user) for t in traces], total=total)
+    ).all()
+    items = [present(session, t, user) for t in traces]
+    if owner and character_id is not None:
+        blocked = blocked_authors(session, character_id)
+        items = [
+            item.model_copy(update=citation_flags(trace, character_id, blocked))
+            for item, trace in zip(items, traces, strict=True)
+        ]
+    return TraceList(items=items, total=total)
 
 
 @router.post("", status_code=201)
