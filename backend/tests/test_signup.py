@@ -1,31 +1,19 @@
-import re
 from datetime import UTC, datetime, timedelta
 
 import pytest
 from fastapi.testclient import TestClient
 from sqlalchemy import select
 from sqlalchemy.orm import Session
+from support import PASSWORD, link_token
+from support import sign_up as shared_sign_up
 
 from backend.accounts.models import EmailToken, User
 
 EMAIL = "nouveau.test@example.com"
-PASSWORD = "une phrase de passe assez longue"
 
 
 def sign_up(client: TestClient, email: str = EMAIL, **changes: object):
-    body = {
-        "email": email,
-        "password": PASSWORD,
-        "accept_rules": True,
-        "age_confirmed": True,
-    } | changes
-    return client.post("/accounts", json=body)
-
-
-def link_token(email: dict[str, str]) -> str:
-    match = re.search(r"jeton=([\w-]+)", email["body"])
-    assert match, "pas de lien dans l'email"
-    return match.group(1)
+    return shared_sign_up(client, email, **changes)
 
 
 def test_signing_up_logs_in_at_once_with_an_unverified_address(

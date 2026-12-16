@@ -231,3 +231,19 @@ def test_a_draft_citing_me_stays_unknown(
     assert (
         stranger.delete(f"/stories/{draft['id']}/mentions/{cited}").status_code == 404
     )
+
+
+def test_a_character_from_another_server_stays_plain_text(
+    session: Session, me: TestClient, stranger: TestClient, mine: int
+) -> None:
+    """On ne croise en jeu que ceux de son serveur : un texte forgé n'y change rien."""
+    elsewhere = GameServer(game="dofus", name="Autre serveur de test")
+    session.add(elsewhere)
+    session.flush()
+    far = stranger.post(
+        "/characters", json={"name": "Lointaine", "server_id": elsewhere.id}
+    )
+
+    story = write(me, mine, f"Croisé @[Lointaine]({far.json()['id']}).")
+
+    assert names(story) == []

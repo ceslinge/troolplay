@@ -1,7 +1,7 @@
-import { useMutation, useQueryClient } from '@tanstack/react-query'
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { type FormEvent, useState } from 'react'
 import { Link, useSearchParams } from 'react-router'
-import { resendVerification, verifyEmail } from '../api/accounts'
+import { checkVerification, refuseVerification, resendVerification, verifyEmail } from '../api/accounts'
 import { ApiError } from '../api/client'
 import AuthLayout from '../components/AuthLayout'
 import Button from '../components/Button'
@@ -63,10 +63,33 @@ function VerifyPage() {
     // Le bandeau « Confirme ton adresse » disparaît, les fiches apparaissent sur le panneau.
     onSuccess: () => queryClient.invalidateQueries(),
   })
+  // Ce que le lien confirme, avant de confirmer : quelqu'un a pu s'inscrire avec cette adresse.
+  const preview = useQuery({
+    queryKey: ['verification', token],
+    queryFn: () => checkVerification(token!),
+    enabled: Boolean(token),
+    retry: false,
+    staleTime: Infinity,
+  })
+  const refuse = useMutation({
+    mutationFn: refuseVerification,
+    onSuccess: () => queryClient.invalidateQueries(),
+  })
+  const shown = preview.data
+  // Connecté à ce compte-là : c'est bien le sien, inutile de proposer « Ce n'est pas moi ».
+  const theirs = Boolean(shown && me.data && me.data.email.toLowerCase() === shown.email.toLowerCase())
 
   return (
     <AuthLayout title="Confirmer ton adresse" seed="verification">
-      {token && !verify.isError ? (
+      {refuse.isSuccess ? (
+        <div className={styles.form}>
+          <h1 className={styles.title}>Ce n'était pas toi</h1>
+          <Notice tone="success">
+            <p>C'est noté : ce compte et ses fiches sont effacés. Personne n'utilise plus ton adresse ici.</p>
+          </Notice>
+          <Link to="/">Retour à l'accueil</Link>
+        </div>
+      ) : token && !verify.isError && !preview.isError && !refuse.isError ? (
         <div className={styles.form}>
           <h1 className={styles.title}>Confirmer ton adresse</h1>
           {verify.isSuccess ? (
@@ -90,19 +113,41 @@ function VerifyPage() {
             </>
           ) : (
             <>
+              {shown && (
+                <div className={styles.lead}>
+                  <p>
+                    Ce lien confirme l'adresse <strong>{shown.email}</strong>, pour un compte créé le{' '}
+                    {new Date(shown.created_at).toLocaleDateString('fr-FR', { dateStyle: 'long' })} à{' '}
+                    {new Date(shown.created_at).toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' })}
+                    {shown.characters.length > 0 ? `, avec ${shown.characters.length > 1 ? 'les fiches' : 'la fiche'} ${shown.characters.join(', ')}.` : '.'}
+                  </p>
+                </div>
+              )}
               <p className={styles.lead}>Un dernier clic, et ton compte est prêt.</p>
-              <Button busy={verify.isPending} onClick={() => verify.mutate(token)}>
+              <Button busy={verify.isPending} disabled={refuse.isPending} onClick={() => verify.mutate(token)}>
                 Confirmer mon adresse
               </Button>
+              {shown && !theirs && (
+                <>
+                  <p className={styles.lead}>Tu n'as pas créé ce compte ? Quelqu'un a utilisé ton adresse.</p>
+                  <Button variant="secondary" busy={refuse.isPending} disabled={verify.isPending} onClick={() => refuse.mutate(token)}>
+                    Ce n'est pas moi : effacer ce compte
+                  </Button>
+                </>
+              )}
             </>
           )}
         </div>
       ) : (
         <>
-          {verify.isError && (
+          {(verify.isError || preview.isError || refuse.isError) && (
             <div className={styles.form}>
               <Notice tone="error">
-                <p>Ce lien n'est plus valable : il a déjà servi, ou il a expiré. Demande-en un nouveau.</p>
+                <p>
+                  {refuse.error instanceof ApiError && refuse.error.status === 409
+                    ? refuse.error.message
+                    : "Ce lien n'est plus valable : il a déjà servi, ou il a expiré. Demande-en un nouveau."}
+                </p>
               </Notice>
             </div>
           )}

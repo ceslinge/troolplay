@@ -34,15 +34,29 @@ def plain(body: str) -> str:
 
 
 def record_mentions(session: Session, story: Story) -> None:
-    """Relève les fiches citées. Un numéro qui ne mène à aucune fiche est laissé au texte.
+    """Relève les fiches citées. Un numéro qui ne mène à aucune fiche, ou à une fiche d'un
+    autre serveur que celui qui signe (on ne croise en jeu que les siens), est laissé au texte.
 
     Un lien retiré par le propriétaire du personnage reste retenu, même si la mention
     disparaît du texte puis revient : réécrire ne le rétablit pas.
     """
     ids = mentioned_ids(story.body)
+    signer_server = (
+        session.scalar(
+            select(Character.server_id).where(Character.id == story.character_id)
+        )
+        if story.character_id is not None
+        else None
+    )
     existing = (
-        set(session.scalars(select(Character.id).where(Character.id.in_(ids))))
-        if ids
+        set(
+            session.scalars(
+                select(Character.id).where(
+                    Character.id.in_(ids), Character.server_id == signer_server
+                )
+            )
+        )
+        if ids and signer_server is not None
         else set()
     )
     kept = {m.character_id: m for m in story.citations}
