@@ -1,7 +1,8 @@
-import { Fragment, type ReactNode } from 'react'
+import { Fragment, type MouseEvent, type ReactNode, useState } from 'react'
 import { Link } from 'react-router'
 import type { CharacterSummary } from '../api/characters'
 import { MENTION } from '../lib/mentions'
+import CharacterPeek from './CharacterPeek'
 import styles from './StoryText.module.css'
 
 /** Les personnages cités, par numéro. Absent : un aperçu à l'écriture, sans liens encore. */
@@ -24,7 +25,7 @@ function withMentions(text: string, key: string, cited: Cited): ReactNode[] {
     const character = cited?.get(Number(id))
     nodes.push(
       character ? (
-        <Link key={`${key}-m${n}`} to={`/personnages/${character.id}`} className={styles.mention}>
+        <Link key={`${key}-m${n}`} to={`/personnages/${character.id}`} className={styles.mention} data-mention={character.id}>
           {character.name}
         </Link>
       ) : cited === undefined ? (
@@ -82,6 +83,17 @@ function StoryText({
   dropCap?: boolean
 }) {
   const cited: Cited = mentions && new Map(mentions.map((c) => [c.id, c]))
+  // Un clic sur un nom cité ouvre l'aperçu de sa fiche (#130), sans quitter le texte. Un clic
+  // avec Ctrl, Maj ou la molette suit le lien, comme partout ailleurs.
+  const [peek, setPeek] = useState<CharacterSummary | null>(null)
+  function open(event: MouseEvent<HTMLDivElement>) {
+    if (event.button !== 0 || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return
+    const link = (event.target as HTMLElement).closest<HTMLElement>('[data-mention]')
+    const character = link && cited?.get(Number(link.dataset.mention))
+    if (!character) return
+    event.preventDefault()
+    setPeek(character)
+  }
   const paragraphs = body
     .replace(/\r\n?/g, '\n')
     .split(/\n\s*\n/)
@@ -89,7 +101,7 @@ function StoryText({
     .filter(Boolean)
 
   return (
-    <div className={`${styles.text} ${dropCap ? styles.dropCap : ''}`}>
+    <div className={`${styles.text} ${dropCap ? styles.dropCap : ''}`} onClickCapture={open}>
       {paragraphs.map((paragraph, p) => (
         <p key={p}>
           {paragraph.split('\n').map((line, l) => (
@@ -100,6 +112,7 @@ function StoryText({
           ))}
         </p>
       ))}
+      {peek && <CharacterPeek character={peek} onClose={() => setPeek(null)} />}
     </div>
   )
 }

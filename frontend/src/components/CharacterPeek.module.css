@@ -1,0 +1,53 @@
+/* Le dialogue : une carte posée au milieu, le texte assombri derrière. Rangé dans le texte de
+   l'histoire, il en reprendrait la police de récit : il reprend celle du site. */
+.dialog {
+  font: 1rem/1.6 var(--texte);
+  font-size-adjust: none;
+  font-style: normal;
+  width: min(22rem, calc(100vw - 2rem));
+  max-width: none;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  overflow: visible;
+}
+
+.dialog::backdrop {
+  background: rgba(28, 16, 7, 0.55);
+}
+
+.inner {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+  padding: 1.5rem 0.25rem 0.25rem;
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem 1rem;
+  padding: 0.625rem 0.875rem;
+  border-radius: 4px;
+  background: var(--papier);
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.3);
+}
+
+.see {
+  font-weight: 600;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .dialog[open] {
+    animation: arrive 0.18s ease-out;
+  }
+}
+
+@keyframes arrive {
+  from {
+    opacity: 0;
+    transform: translateY(0.5rem);
+  }
+}
