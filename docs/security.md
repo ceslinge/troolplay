@@ -53,6 +53,7 @@ La relecture du site suivant le [Top 10 de l'OWASP](https://owasp.org/Top10/) (#
 ## A08 · Intégrité
 
 - Dépendances verrouillées (`uv.lock`, `package-lock.json`), installées telles quelles en CI (`uv sync --locked`, `npm ci`).
+- Sauvegardes de la base chaque nuit, relues avant d'être gardées, sur le serveur (7 jours et 4 dimanches) et hors du serveur (OVH Object Storage à Strasbourg, 35 jours ; #54). Une restauration depuis la copie hors du serveur a été vérifiée le 2026-12-17 (`docs/deploy.md`).
 
 ## A09 · Journaux et alertes
 
@@ -72,7 +73,6 @@ Les compromis faits en connaissance de cause : ce qu'on accepte, pourquoi, ce qu
 | 2026-12-15, #200 | **Des comptes connectés sans adresse confirmée** : des comptes jetables peuvent exister. | Même raison. | Ils ne font que leurs fiches, que personne ne voit ; aucune action envers les autres ; 10 créations de fiche par jour ; effacés à 7 jours. | Si des comptes jetables servent à autre chose. |
 | 2026-12-16 | **Une adresse refusée peut être réutilisée.** Après « Ce n'est pas moi », l'intrus peut se réinscrire avec la même adresse : la victime reçoit un nouveau lien, qu'elle peut refuser encore. | Retenir les adresses refusées garderait une donnée sur quelqu'un qui n'a rien demandé. | 5 inscriptions par heure et par IP ; 5 liens par jour au plus vers une même adresse ; le compte ne fait rien envers les autres tant qu'il n'est pas confirmé. | Si une même adresse est visée plusieurs fois. |
 | Décision 6 | **Le lien entre un compte et ses personnages se devine** (mêmes horaires, même style). | Le site ne l'affiche pas, mais le cacher vraiment bloquerait des fonctionnalités. Depuis #201, le joueur peut le montrer s'il le choisit (décision 33). | Rien ne l'affiche sans ce choix ; aucune réponse publique ne contient de `user_id`. Un personnage gardé à part ne le dit à personne. | Si des joueurs se plaignent d'être reconnus malgré eux. |
-| 2026-11, #54 | **Aucune copie des sauvegardes hors du serveur.** Si le serveur disparaît, la base aussi. | Le stockage d'OVH refuse de s'activer ; on attend leur support. | Sauvegarde chaque nuit sur le serveur, 7 jours et 4 dimanches ; la sauvegarde automatique du VPS proposée par OVH. | Dès que le stockage en ligne marche, ou avant d'avoir de vrais joueurs. |
 | 2026-11, #45 | **DMARC en `p=none`** : un mail qui se fait passer pour contact@troolplay.fr n'est pas rejeté. | Le domaine est neuf : on observe avant de durcir. | SPF et DKIM passent ; les rapports DMARC arrivent. | Passer en `p=quarantine` une fois les rapports propres. |
 | 2026-11, #61 | **Pas d'alerte** si le site tombe ou si une sauvegarde échoue. | Pas encore de joueurs à prévenir. | Les journaux du serveur. | Avant de faire venir des joueurs. |
 

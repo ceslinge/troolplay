@@ -34,7 +34,7 @@ Le site n'utilise qu'un cookie : celui qui te garde connecté. Il est indispensa
 
 ## Qui d'autre y a accès
 
-- OVH, qui héberge le serveur et la base de données, et envoie les emails du site, en France.
+- OVH, qui héberge le serveur et la base de données, garde une copie des sauvegardes dans un autre de ses centres, et envoie les emails du site, en France.
 
 Personne d'autre. Le lien entre ton compte et tes personnages n'est pas affiché publiquement, sauf si tu le choisis : dans ton compte, « Montrer mes personnages ensemble » publie une page à ton pseudo, avec tes personnages, sauf ceux que tu gardes à part. Décochée, la case efface ce lien de nouveau. Ta page ne montre jamais ton adresse. La modération peut voir ce lien pour traiter un signalement.
 
@@ -57,4 +57,4 @@ Il faut avoir au moins 18 ans pour créer un compte. Les fiches se lisent sans c
 
 Si cette page change sur un point important, on le signale sur le site.
 
-Dernière mise à jour : 16 décembre 2026.
+Dernière mise à jour : 17 décembre 2026.
