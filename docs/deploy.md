@@ -130,8 +130,10 @@ Chaque sauvegarde est relue avant d'être gardée : un fichier illisible n'en es
 
 Si le serveur ou son datacenter disparaît, les sauvegardes posées dessus disparaissent avec. Une copie part donc ailleurs, dans un stockage d'objets OVH (Object Storage), **dans une autre région que le serveur** : par exemple Strasbourg si le serveur est à Roubaix ou Gravelines. Ça reste en France, comme le dit la page de confidentialité.
 
-1. Dans l'espace client OVH, Public Cloud : créer un conteneur Object Storage (S3), dans une autre région que le serveur.
-2. Créer un utilisateur S3 qui y a accès, et noter sa clé d'accès et sa clé secrète.
+1. Dans l'espace client OVH, Public Cloud (activé en mode complet, avec un moyen de paiement) : créer un conteneur Object Storage, « API compatible S3 », en 1-AZ, dans une autre région que le serveur, sans versioning ni Object Lock (le service efface lui-même les copies de plus de 35 jours).
+2. Avec lui, créer un utilisateur réservé aux sauvegardes, au rôle « Opérateur Object Storage » (pas Administrateur), et ranger sa clé d'accès et sa clé secrète dans un gestionnaire de mots de passe : la clé secrète n'est montrée qu'une fois.
+
+En place depuis le 2026-12-17 : le conteneur `troolplay-sauvegardes`, à Strasbourg (SBG), pour un serveur à Gravelines.
 3. Dans `.env` : `S3_BUCKET`, `S3_ENDPOINT`, `S3_REGION`, `S3_ACCESS_KEY` et `S3_SECRET_KEY` (voir `.env.example`), puis `docker compose -f compose.prod.yaml up -d`.
 
 Chaque sauvegarde y est copiée, et y reste 35 jours. À notre taille, ça coûte quelques centimes par an.
@@ -165,7 +167,35 @@ docker compose -f compose.prod.yaml exec backup rclone copy horsite:<bucket>/tro
 
 puis la restauration ci-dessus, avec `/backups/troolplay-AAAA-MM-JJ.dump`.
 
-Ce chemin complet (sauvegarder, casser la base, restaurer depuis le serveur, puis depuis la copie hors du serveur) a été essayé en local le 2026-11-24, avec un faux stockage S3. À refaire une fois sur le vrai serveur, puis de temps en temps : une sauvegarde jamais restaurée n'est qu'un espoir.
+Ce chemin complet (sauvegarder, casser la base, restaurer depuis le serveur, puis depuis la copie hors du serveur) a été essayé en local le 2026-11-24, avec un faux stockage S3.
+
+### Vérifier qu'une copie se restaure, sans toucher à la base
+
+Une sauvegarde jamais restaurée n'est qu'un espoir. Ce test rapatrie une copie depuis le stockage hors du serveur, la restaure dans une base jetable à côté de la vraie, et compare les deux. La vraie base n'est jamais touchée. À refaire de temps en temps, par exemple tous les trois mois. Dans `~/troolplay`, avec la date de la copie voulue :
+
+```
+docker compose -f compose.prod.yaml exec backup sh -c 'mkdir -p /backups/essai && rclone copy horsite:<bucket>/troolplay-AAAA-MM-JJ.dump /backups/essai/ && ls -l /backups/essai'
+docker run -d --name restauration-essai --network troolplay_default -e POSTGRES_USER=essai -e POSTGRES_PASSWORD=essai -e POSTGRES_DB=essai postgres:18-alpine
+docker compose -f compose.prod.yaml exec -e PGPASSWORD=essai backup pg_restore --host=restauration-essai --username=essai --dbname=essai --no-owner /backups/essai/troolplay-AAAA-MM-JJ.dump
+```
+
+`pg_restore` n'affiche rien si tout va bien. Puis les mêmes comptes, dans la vraie base et dans la copie :
+
+```
+docker compose -f compose.prod.yaml exec db sh -c 'psql -U "$POSTGRES_USER" -d "$POSTGRES_DB" -c "select (select count(*) from users) comptes, (select count(*) from characters) fiches, (select count(*) from stories) histoires"'
+docker exec restauration-essai psql -U essai -d essai -c "select (select count(*) from users) comptes, (select count(*) from characters) fiches, (select count(*) from stories) histoires"
+```
+
+Les nombres doivent être les mêmes, à ce qui a été écrit depuis la sauvegarde près. Enfin, le ménage :
+
+```
+docker rm -f restauration-essai
+docker compose -f compose.prod.yaml exec backup rm -rf /backups/essai
+```
+
+| Date | Copie | Résultat |
+|---|---|---|
+| 2026-12-17 | `troolplay-2026-12-17.dump`, rapatriée de Strasbourg (OVH, `troolplay-sauvegardes`, SBG) | restaurée sans erreur ; 2 comptes, 2 fiches, 0 histoire, comme la base |
 
 ## Les journaux
 
