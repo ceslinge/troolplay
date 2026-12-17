@@ -201,6 +201,26 @@ docker compose -f compose.prod.yaml exec backup rm -rf /backups/essai
 
 - Caddy écrit les accès dans son volume (`/data/logs/access.log`) et les efface au bout de 30 jours, comme promis dans la page de confidentialité.
 - L'API ne tient pas de journal d'accès. Les journaux des conteneurs tournent à 3 fichiers de 10 Mo.
+- Une erreur imprévue de l'API (#61) laisse une ligne `Erreur serveur` : la méthode, le chemin de la route (`/characters/{character_id}`, jamais les valeurs), le type d'erreur, et les fichiers et lignes en cause. Jamais le message de l'erreur ni la requête : ils peuvent citer une adresse ou un texte de joueur. La base, elle aussi, tait les valeurs de ses requêtes dans ses erreurs (`hide_parameters`). Pour les lire :
+
+```
+docker compose -f compose.prod.yaml logs backend | grep "Erreur serveur"
+```
+
+## La surveillance (#61)
+
+Un service extérieur, Better Stack (offre gratuite, entreprise européenne), surveille le site et la sauvegarde de la nuit, et prévient par mail. Il doit être extérieur : posé sur le serveur, il tomberait avec lui. Il ne reçoit que l'adresse du site et un signal de la sauvegarde, rien sur les joueurs.
+
+1. **Le site.** Dans Better Stack, Uptime : une surveillance de `https://troolplay.fr/api/health`, toutes les 3 minutes, alerte par mail. `/health` répond 200 si l'API et sa base répondent, 503 si la base ne répond plus.
+2. **La sauvegarde de la nuit.** Dans Better Stack, Heartbeats : un signal de vie attendu toutes les 24 heures, avec une marge (par exemple 1 heure). Better Stack donne son adresse : la mettre dans le `.env` du serveur, `BACKUP_PING_URL=…`, puis `docker compose -f compose.prod.yaml up -d backup`. Chaque nuit, une sauvegarde réussie appelle cette adresse ; un échec appelle la même suivie de `/fail`, et une nuit sans signal du tout (service arrêté, serveur tombé) déclenche l'alerte.
+
+Pour vérifier le signal sans attendre la nuit :
+
+```
+docker compose -f compose.prod.yaml exec backup sh -c 'curl -fsS "$BACKUP_PING_URL" && echo signal envoyé'
+```
+
+Un autre service fait l'affaire de la même façon (Healthchecks.io, UptimeRobot) : le signal suit la même convention.
 
 ## Essayer la production sur son ordinateur
 

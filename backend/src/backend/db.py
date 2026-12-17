@@ -37,7 +37,9 @@ class Timestamps:
     )
 
 
-engine = create_engine(settings.database_url)
+# Les valeurs d'une requête ne figurent jamais dans un message d'erreur : elles peuvent
+# contenir des adresses ou des textes de joueurs, et ces messages finissent dans les journaux (#61).
+engine = create_engine(settings.database_url, hide_parameters=True)
 SessionLocal = sessionmaker(engine)
 
 
