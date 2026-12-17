@@ -80,6 +80,8 @@ services:
       PGPASSWORD: ${POSTGRES_PASSWORD:?}
       POSTGRES_DB: ${POSTGRES_DB:?}
       S3_BUCKET: ${S3_BUCKET:-}
+      # Le signal de vie de la sauvegarde de la nuit, pour la surveillance (#61, docs/deploy.md).
+      BACKUP_PING_URL: ${BACKUP_PING_URL:-}
       # rclone lit sa configuration ici : un stockage nommé « horsite ».
       RCLONE_CONFIG_HORSITE_TYPE: s3
       RCLONE_CONFIG_HORSITE_PROVIDER: Other

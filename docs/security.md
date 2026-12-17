@@ -57,7 +57,9 @@ La relecture du site suivant le [Top 10 de l'OWASP](https://owasp.org/Top10/) (#
 
 ## A09 · Journaux et alertes
 
-- Le journal de modération garde chaque geste de l'équipe. Les journaux techniques et les alertes : #61.
+- Le journal de modération garde chaque geste de l'équipe.
+- Une erreur imprévue de l'API est journalisée sans aucune donnée personnelle (#61) : la méthode, le chemin de la route, le type d'erreur et ses lignes ; jamais son message ni la requête. La base tait les valeurs de ses requêtes dans ses erreurs (`hide_parameters`). La personne reçoit un message clair, sans détail technique.
+- Un service extérieur (Better Stack) surveille `/health`, qui vérifie aussi la base, et attend chaque nuit le signal de la sauvegarde : un site tombé, une sauvegarde ratée ou absente envoient un mail (#61, `docs/deploy.md`).
 
 ## A10 · Requêtes côté serveur (SSRF)
 
@@ -74,7 +76,6 @@ Les compromis faits en connaissance de cause : ce qu'on accepte, pourquoi, ce qu
 | 2026-12-16 | **Une adresse refusée peut être réutilisée.** Après « Ce n'est pas moi », l'intrus peut se réinscrire avec la même adresse : la victime reçoit un nouveau lien, qu'elle peut refuser encore. | Retenir les adresses refusées garderait une donnée sur quelqu'un qui n'a rien demandé. | 5 inscriptions par heure et par IP ; 5 liens par jour au plus vers une même adresse ; le compte ne fait rien envers les autres tant qu'il n'est pas confirmé. | Si une même adresse est visée plusieurs fois. |
 | Décision 6 | **Le lien entre un compte et ses personnages se devine** (mêmes horaires, même style). | Le site ne l'affiche pas, mais le cacher vraiment bloquerait des fonctionnalités. Depuis #201, le joueur peut le montrer s'il le choisit (décision 33). | Rien ne l'affiche sans ce choix ; aucune réponse publique ne contient de `user_id`. Un personnage gardé à part ne le dit à personne. | Si des joueurs se plaignent d'être reconnus malgré eux. |
 | 2026-11, #45 | **DMARC en `p=none`** : un mail qui se fait passer pour contact@troolplay.fr n'est pas rejeté. | Le domaine est neuf : on observe avant de durcir. | SPF et DKIM passent ; les rapports DMARC arrivent. | Passer en `p=quarantine` une fois les rapports propres. |
-| 2026-11, #61 | **Pas d'alerte** si le site tombe ou si une sauvegarde échoue. | Pas encore de joueurs à prévenir. | Les journaux du serveur. | Avant de faire venir des joueurs. |
 
 ## Reste à faire, hors du code
 
