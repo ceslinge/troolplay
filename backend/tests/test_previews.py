@@ -44,8 +44,9 @@ def test_a_sheet_shows_its_name_its_line_and_where_to_find_it(
 
     assert meta(html, "og:title") == "Maëlis"
     assert meta(html, "og:description") == (
-        f"{quoted('Le large ne pose pas de questions.')} — {server.name} · Crâ niv. 120"
+        f"{quoted('Le large ne pose pas de questions.')} — {server.name} · Crâ"
     )
+    assert "niv." not in html
     assert meta(html, "og:image").endswith("/apercu.png")
     assert meta(html, "og:url").endswith(f"/personnages/{mine}")
 
