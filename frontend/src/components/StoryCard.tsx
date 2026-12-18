@@ -5,6 +5,8 @@ import { readingLabel, storyDate, WARNING_LABELS } from '../lib/stories'
 import Seal from './Seal'
 import Sheet from './Sheet'
 import styles from './StoryCard.module.css'
+import { useMarks } from '../lib/useFollow'
+import Icon from './Icon'
 
 type Props = {
   story: StorySummary
@@ -14,11 +16,15 @@ type Props = {
   showServer?: boolean
   /** En bas de la carte : ce qu'on peut y faire, comme retirer le lien vers son personnage. */
   footer?: ReactNode
+  /** Parue depuis ma dernière visite (#136). */
+  fresh?: boolean
 }
 
 /** Une histoire dans une liste : de quoi choisir avant de l'ouvrir. De travers sur le panneau, scellée du sceau de qui la signe. */
-function StoryCard({ story, showCharacter = true, showServer = false, footer }: Props) {
+function StoryCard({ story, showCharacter = true, showServer = false, footer, fresh = false }: Props) {
   const warned = story.content_warnings.length > 0
+  // Une histoire que je garde (#136) : un marque-page, que moi seul vois.
+  const kept = useMarks().stories.has(story.id)
   return (
     <Sheet
       as="article"
@@ -29,6 +35,7 @@ function StoryCard({ story, showCharacter = true, showServer = false, footer }: 
     >
       <h3 className={styles.title}>
         <Link to={`/histoires/${story.id}`}>{story.title}</Link>
+        {fresh && <span className={styles.fresh}>Nouveau</span>}
       </h3>
       <p className={styles.meta}>
         {showCharacter && story.character && (
@@ -42,6 +49,11 @@ function StoryCard({ story, showCharacter = true, showServer = false, footer }: 
         )}
         {story.published_at && storyDate(story.published_at)} · {readingLabel(story.reading_minutes)}
       </p>
+      {kept && (
+        <span className={styles.kept}>
+          <Icon name="bookmark" size={14} /> Gardée
+        </span>
+      )}
       {warned ? (
         <p className={styles.warning}>
           <strong>Avertissement :</strong> {story.content_warnings.map((w) => WARNING_LABELS[w]).join(', ')}

@@ -93,6 +93,8 @@ class CharacterOut(CharacterSummary):
     ignored: bool = False
     # Le pseudo de son joueur, s'il montre ses personnages ensemble et pas celui-ci à part (#201).
     player: str | None = None
+    # Pour qui la suit, et lui seul : elle-même, ou par son joueur (#136).
+    followed: Literal["character", "player"] | None = None
 
 
 class CharacterList(BaseModel):

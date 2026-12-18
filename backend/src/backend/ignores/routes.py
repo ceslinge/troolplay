@@ -10,6 +10,7 @@ from backend.characters.routes import load_character
 from backend.characters.schemas import CharacterSummary
 from backend.db import SessionDep
 from backend.errors import field_error
+from backend.follows.models import FollowedCharacter
 from backend.ignores.models import IgnoredCharacter
 
 router = APIRouter(prefix="/me/ignored", tags=["ignores"])
@@ -34,7 +35,7 @@ def list_ignored(user: CurrentUser, session: SessionDep) -> IgnoredList:
 
 @router.put("/{character_id}", status_code=204)
 def ignore(character_id: int, user: CurrentUser, session: SessionDep) -> Response:
-    """Ignorer un personnage. Le refaire ne change rien."""
+    """Ignorer un personnage. Le refaire ne change rien. On cesse alors de le suivre (#136)."""
     character = load_character(session, character_id, user)
     if character.user_id == user.id:
         raise field_error("character_id", "On n'ignore pas ses propres personnages")
@@ -42,6 +43,12 @@ def ignore(character_id: int, user: CurrentUser, session: SessionDep) -> Respons
         insert(IgnoredCharacter)
         .values(user_id=user.id, character_id=character.id)
         .on_conflict_do_nothing()
+    )
+    session.execute(
+        delete(FollowedCharacter).where(
+            FollowedCharacter.user_id == user.id,
+            FollowedCharacter.character_id == character.id,
+        )
     )
     session.commit()
     return Response(status_code=204)

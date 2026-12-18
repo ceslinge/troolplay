@@ -1,25 +1,13 @@
 import { useQuery } from '@tanstack/react-query'
-import { Link } from 'react-router'
 import { type CharacterSummary, fetchIgnored } from '../api/characters'
 import { useIgnore } from '../lib/useIgnore'
 import AccountSection from './AccountSection'
-import Button from './Button'
-import Seal from './Seal'
-import styles from './IgnoredList.module.css'
+import { AccountRows, CharacterRow } from './AccountRows'
 
 function Row({ character }: { character: CharacterSummary }) {
   const { unignore } = useIgnore(character.id, character.name)
   return (
-    <li className={styles.row}>
-      <span className={styles.who}>
-        <Seal character={character} />
-        <Link to={`/personnages/${character.id}`}>{character.name}</Link>
-        {character.server && <span className={styles.server}>{character.server.name}</span>}
-      </span>
-      <Button variant="secondary" busy={unignore.isPending} onClick={() => unignore.mutate()}>
-        Ne plus ignorer
-      </Button>
-    </li>
+    <CharacterRow character={character} action="Ne plus ignorer" busy={unignore.isPending} onAction={() => unignore.mutate()} />
   )
 }
 
@@ -30,11 +18,11 @@ function IgnoredList() {
   return (
     <AccountSection title="Personnages ignorés" seed="compte-ignores">
       <p className="hint">Ils n'apparaissent plus dans tes listes. Personne d'autre ne le sait.</p>
-      <ul className={styles.list}>
+      <AccountRows>
         {ignored.data.map((c) => (
           <Row key={c.id} character={c} />
         ))}
-      </ul>
+      </AccountRows>
     </AccountSection>
   )
 }

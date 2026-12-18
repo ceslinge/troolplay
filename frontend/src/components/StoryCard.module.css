@@ -76,3 +76,22 @@
   border-top: 1px solid var(--filet);
   font-size: 0.875rem;
 }
+
+.kept {
+  composes: followed from './CharacterCard.module.css';
+  align-self: flex-start;
+}
+
+/* Parue depuis la dernière visite : une pastille de cire, à côté du titre. */
+.fresh {
+  display: inline-block;
+  margin-left: 0.5rem;
+  padding: 0.0625rem 0.5rem;
+  border-radius: 999px;
+  background: var(--cire);
+  color: var(--clair);
+  font-family: var(--texte);
+  font-size: 0.75rem;
+  font-weight: 600;
+  vertical-align: 0.2em;
+}
