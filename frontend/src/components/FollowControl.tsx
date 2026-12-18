@@ -51,9 +51,10 @@ export function FollowCharacterButton({ character: c }: { character: Character }
   if (!member || c.is_mine) return null
   if (c.followed === 'player' && c.player) {
     return (
-      <p className={styles.through}>
-        <Icon name="check" size={16} /> Suivi avec <Link to={playerPath(c.player)}>{c.player}</Link>
-      </p>
+      <Link to={playerPath(c.player)} className={`${styles.toggle} ${styles.on}`}>
+        <Icon name="check" size={18} />
+        Suivi avec {c.player}
+      </Link>
     )
   }
   const on = c.followed === 'character'

@@ -21,11 +21,11 @@ type RowProps = {
 export function AccountRow({ lead, to, name, detail, action, busy, onAction }: RowProps) {
   return (
     <li className={styles.row}>
-      <span className={styles.who}>
+      <Link to={to} className={styles.who}>
         {lead}
-        <Link to={to}>{name}</Link>
+        <span className={styles.name}>{name}</span>
         {detail && <span className={styles.detail}>{detail}</span>}
-      </span>
+      </Link>
       <Button variant="secondary" busy={busy} onClick={onAction}>
         {action}
       </Button>

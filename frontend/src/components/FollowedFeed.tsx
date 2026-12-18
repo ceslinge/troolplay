@@ -3,6 +3,7 @@ import { useEffect, useState } from 'react'
 import { Link } from 'react-router'
 import { fetchFeed } from '../api/follows'
 import { HOME_SEEN_KEY, readStored, store } from '../lib/storage'
+import MoreLink from './MoreLink'
 import Seal from './Seal'
 import Sheet from './Sheet'
 import StoryCard from './StoryCard'
@@ -32,7 +33,7 @@ function FollowedFeed() {
         <h2 id="suivis" className="band">
           Ceux que tu suis
         </h2>
-        <Link to="/communaute/tous?suivis=oui">Les retrouver dans la communauté</Link>
+        <MoreLink to="/communaute/tous?suivis=oui">Les retrouver dans la communauté</MoreLink>
       </div>
       <Sheet seed="accueil-suivis" swing={0.4} className={styles.band} contentClassName={styles.strip}>
         <ul className={styles.people}>

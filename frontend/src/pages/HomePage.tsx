@@ -20,6 +20,7 @@ import styles from './HomePage.module.css'
 import { ofName, plural, quoted } from '../lib/text'
 import Notice from '../components/Notice'
 import FollowedFeed from '../components/FollowedFeed'
+import MoreLink from '../components/MoreLink'
 import { newSheetOn } from '../lib/next'
 import type { SealWax } from '../lib/seal'
 
@@ -247,7 +248,7 @@ function HomePage() {
                 <h2 id="traces" className="band">
                   Croisés en jeu
                 </h2>
-                <Link to="/communaute/tous/histoires">Toutes les traces</Link>
+                <MoreLink to="/communaute/tous/histoires">Toutes les traces</MoreLink>
               </div>
               <TraceList filters={{}} first={3} empty="Pas encore de trace : note la première depuis la fiche de ton personnage." showServer />
             </section>

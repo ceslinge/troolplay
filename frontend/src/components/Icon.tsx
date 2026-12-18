@@ -36,6 +36,8 @@ const PATHS = {
       <path d="M12 8v8M8 12h8" />
     </>
   ),
+  // Vers la suite : « Toutes les traces », « Les retrouver ».
+  arrow: <path d="M5 12h14M13 6l6 6-6 6" />,
   check: <path d="M5 12.5l4.5 4.5L19 7.5" />,
   crossed: <path d="M4 20L20 4M15 4h5v5M4 4l6 6M14 14l6 6M20 15v5h-5" />,
 }

@@ -21,7 +21,15 @@
   display: flex;
   align-items: center;
   gap: 0.5rem;
+  color: var(--bois);
   font-weight: 600;
+  text-decoration: none;
+}
+
+.who:hover .name,
+.who:focus-visible .name {
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
 }
 
 .detail {
