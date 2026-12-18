@@ -12,6 +12,7 @@ import RetreatControl from '../components/RetreatControl'
 import Seal from '../components/Seal'
 import Section from '../components/Section'
 import { IgnoreButton, IgnoredBanner } from '../components/IgnoreControl'
+import { FollowCharacterButton } from '../components/FollowControl'
 import ReportButton from '../components/ReportButton'
 import Sheet from '../components/Sheet'
 import StoryList from '../components/StoryList'
@@ -142,6 +143,7 @@ function CharacterPage() {
           {c.title && <p className={styles.title}>{c.title}</p>}
           {/* Son joueur a choisi de montrer ses personnages ensemble (#201). */}
           {c.player && <SamePlayer pseudo={c.player} characterId={c.id} />}
+          <FollowCharacterButton character={c} />
           {c.is_mine && (
             <div className={styles.ownerActions}>
               <Link to={`/personnages/${c.id}/modifier`} className={`${buttons.button} ${buttons.secondary}`}>

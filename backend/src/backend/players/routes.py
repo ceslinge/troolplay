@@ -22,6 +22,7 @@ from backend.characters.schemas import CharacterSummary
 from backend.db import SessionDep
 from backend.errors import field_error
 from backend.fields import filled
+from backend.follows.models import FollowedPlayer
 from backend.ignores.filters import not_ignored
 
 router = APIRouter(tags=["players"])
@@ -65,6 +66,8 @@ class PlayerSettingsOut(BaseModel):
 class PlayerOut(BaseModel):
     pseudo: str
     characters: list[CharacterSummary]
+    # Vrai seulement pour qui le suit (#136).
+    followed: bool = False
 
 
 def player_of(character: Character) -> str | None:
@@ -124,4 +127,6 @@ def read_player(pseudo: str, session: SessionDep, viewer: OptionalUser) -> Playe
     return PlayerOut(
         pseudo=user.pseudo or pseudo,
         characters=[CharacterSummary.model_validate(c) for c in characters],
+        followed=viewer is not None
+        and session.get(FollowedPlayer, (viewer.id, user.id)) is not None,
     )

@@ -30,8 +30,9 @@ erDiagram
 | stories | histoire | user_id possède, character_id signe | suit le compte, survit au personnage |
 | story_mentions | personnage cité dans le texte (#130) | PK (story_id, character_id), index sur character_id | suit les deux |
 | mention_blocks | liens retirés d'office : character_id ne veut plus de lien depuis ce que signe author_id | PK (character_id, author_id) | suit les deux |
-| favorite_characters (après V1) | favori privé | PK (user_id, character_id) | suit les deux |
-| favorite_stories (après V1) | favori privé | PK (user_id, story_id) | suit les deux |
+| followed_characters | personnage qu'un membre suit (#136), privé | PK (user_id, character_id) | suit les deux |
+| followed_players | joueur qu'un membre suit par sa page (#136), privé | PK (user_id, player_id), pas soi-même | suit les deux comptes |
+| kept_stories | histoire gardée, un marque-page privé (#136) | PK (user_id, story_id) | suit les deux |
 | character_links (après V1) | source considère cible comme… | PK (source_id, target_id), source différente de cible | suit les deux |
 | ignored_characters | personnage qu'un membre ignore | PK (user_id, character_id) | suit les deux |
 | reports | signalement | une cible au plus (personnage, histoire, ou joueur pour son pseudo), copie du contenu | survit à tout |
@@ -58,6 +59,9 @@ erDiagram
 - **email_tokens** : id, user_id, purpose, token_hash, expires_at, used_at, created_at
 - **moderation_actions** : id, actor_id, action, target_user_id, target_character_id, target_story_id, target_server_id, detail, reason, created_at
 - **ignored_characters** : user_id, character_id, created_at
+- **followed_characters** : user_id, character_id, created_at
+- **followed_players** : user_id, player_id, created_at
+- **kept_stories** : user_id, story_id, created_at
 - **conversations** : id, user_id (suit le compte), topic (question, problem, bug), created_at, updated_at, waiting_for_team, closed_at. Effacée un an après sa clôture
 - **support_messages** : id, conversation_id, author_id, from_team, body, created_at
 - **contests** : id, action_id (unique : une contestation par décision), user_id, body, created_at, answer, outcome (upheld, lifted), answered_by, answered_at

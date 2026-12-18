@@ -44,6 +44,8 @@ export type Story = {
   hidden?: boolean
   /** Les personnages cités que je peux voir (#130) : les autres mentions restent du texte. */
   mentions: CharacterSummary[]
+  /** Pour moi seul : je la garde (#136). */
+  kept: boolean
 }
 
 export type StorySummary = {
@@ -70,6 +72,8 @@ export type StoryFilters = {
   mentioning?: number
   page?: number
   order?: StoryOrder
+  /** Seulement celles des personnages que je suis (#136). */
+  followed?: boolean
 }
 
 export const STORIES_PAGE_SIZE = 20
@@ -98,7 +102,7 @@ export const fetchStory = (id: number) => apiFetch<Story>(`/stories/${id}`)
 
 /** Les histoires publiées d'un serveur, d'un personnage ou qui le citent, les plus récentes d'abord. */
 export function fetchStories(
-  { serverId, characterId, mentioning, page = 1, order }: StoryFilters,
+  { serverId, characterId, mentioning, page = 1, order, followed }: StoryFilters,
   pageSize = STORIES_PAGE_SIZE,
   offset = (page - 1) * pageSize,
 ) {
@@ -107,6 +111,7 @@ export function fetchStories(
   if (characterId !== undefined) params.set('character_id', String(characterId))
   if (mentioning !== undefined) params.set('mentioning', String(mentioning))
   if (order) params.set('order', order)
+  if (followed) params.set('followed', 'true')
   return apiFetch<{ items: StorySummary[]; total: number }>(`/stories?${params}`)
 }
 

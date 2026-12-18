@@ -6,6 +6,7 @@ import { fetchStory, type Story } from '../api/stories'
 import MembersOnly from '../components/MembersOnly'
 import PageTitle from '../components/PageTitle'
 import ReportButton from '../components/ReportButton'
+import { KeepButton } from '../components/FollowControl'
 import Button from '../components/Button'
 import Seal from '../components/Seal'
 import Sheet from '../components/Sheet'
@@ -88,6 +89,7 @@ function Reading({ story }: { story: Story }) {
                 Modifier mon histoire
               </Link>
             ))}
+          <KeepButton story={story} />
         </header>
 
         {story.content_warnings.length > 0 && (

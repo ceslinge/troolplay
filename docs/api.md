@@ -133,6 +133,7 @@ Pour l'annuaire (story 4). Accessible sans compte.
 | `period` | facultatif : ceux qui jouent sur ce créneau |
 | `q` | facultatif, 60 caractères au plus : ceux dont le nom, le titre ou le nom en jeu contient ce texte, sans tenir compte des accents ni des majuscules. Vide, il est ignoré |
 | `include_inactive` | facultatif, `false` par défaut : inclure ceux en retrait (story 7) |
+| `followed` | facultatif, `false` par défaut : seulement ceux que je suis (#136). Pour un visiteur, personne |
 | `limit`, `offset` | pagination, `limit` vaut 50 par défaut et 100 au plus |
 
 Réponse 200 :
@@ -371,6 +372,7 @@ Le titre, le personnage, les avertissements, `published_at`, `reading_minutes` (
 | `server_id` | les histoires des personnages de ce serveur (l'onglet Histoires de la communauté) |
 | `character_id` | celles d'un personnage (le bas de sa fiche) |
 | `mentioning` | celles qui citent ce personnage (« Cité dans », sur sa fiche). Celles que signe un personnage ignoré n'y sont pas, ni celles dont son propriétaire a retiré le lien, sauf pour lui : il les voit avec `link_removed: true`, pour pouvoir le rétablir |
+| `followed` | avec `server_id` ou sans filtre : seulement celles des personnages que je suis (#136) |
 | `order` | `newest` (par défaut) ou `oldest` : les plus anciennes d'abord, pour lire un personnage depuis le début |
 | `limit`, `offset` | 20 par défaut, 100 au plus |
 
@@ -452,6 +454,21 @@ Pour ne plus croiser un personnage, sans que personne soit sanctionné (#112). C
 - `GET /api/me/ignored` : mes personnages ignorés, résumés, le dernier ignoré d'abord.
 
 Il disparaît alors de mes listes : l'annuaire, « Qui traîne ici ? », les histoires du serveur et l'accueil. Sa fiche et ses histoires restent lisibles par un lien ; sur sa fiche, `ignored: true` me le rappelle, et sa liste d'histoires reste complète. On ignore un personnage, jamais un joueur : tous les personnages d'un compte disparaissant d'un coup diraient qu'ils ont le même joueur (décision 6). Personne d'autre ne sait qui ignore qui.
+
+## Suivre, garder (#136)
+
+Pour retrouver d'abord ceux qu'on aime lire. Connecté. Tout est privé : personne, pas même le joueur suivi ni l'équipe, ne sait qui suit qui ni combien le suivent ; aucune réponse ne le compte. Une histoire gardée est un marque-page, pas un « j'aime ».
+
+- `PUT /api/me/followed/characters/{id}` : suivre un personnage. 204, et le refaire ne change rien. Il quitte mes ignorés ; l'ignorer, à l'inverse, cesse de le suivre. 404 si je ne peux pas le lire, 422 si c'est un des miens. `DELETE` : ne plus le suivre.
+- `PUT /api/me/followed/players/{pseudo}` : suivre un joueur qui montre ses personnages ensemble (#201) : tous ceux qu'il montre, et ceux à venir, jamais ceux qu'il garde à part. 404 comme sa page, 422 pour soi-même. S'il cesse de se montrer (ou s'il est suspendu), le suivi s'endort sans rien dire et revient avec lui. `DELETE` : ne plus le suivre, 204 qu'il existe ou non.
+- `PUT /api/me/kept/{id}` : garder une histoire publiée. 404 pour un brouillon, une trace, ou ce que je ne peux pas lire. `DELETE` : la retirer.
+- 500 de chaque au plus : au-delà, 422 sur `id`.
+- `GET /api/me/followed` : `{"characters": [résumés], "players": [{"pseudo", "characters": n}]}`, les derniers suivis d'abord, sans les fiches masquées ni les joueurs qui ne se montrent plus.
+- `GET /api/me/kept` : `{"items": [résumés d'histoire]}`, la dernière gardée d'abord, sans celles retirées ou masquées depuis.
+- `GET /api/me/marks` : `{"characters": [ids], "stories": [ids]}`, de quoi marquer les cartes : les personnages suivis, un par un ou par leur joueur, et les histoires gardées.
+- `GET /api/me/feed` : le bloc de l'accueil, `{"characters": [12 résumés au plus], "stories": [3 résumés au plus]}` : ceux que je suis, du plus récemment actif au moins, et leurs dernières histoires.
+
+Une fiche porte `followed` pour celui qui la suit, et lui seul : `"character"`, `"player"` (par son joueur) ou `null`. Une page joueur porte `followed: true|false`, une histoire `kept: true|false`.
 
 ## Signaler
 

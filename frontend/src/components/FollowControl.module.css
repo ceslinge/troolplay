@@ -1,0 +1,35 @@
+.toggle {
+  composes: button secondary from './Button.module.css';
+  align-self: flex-start;
+  gap: 0.5rem;
+  min-height: 2.5rem;
+  padding: 0 1rem 0 0.875rem;
+}
+
+.toggle:hover:not(:disabled) {
+  background: color-mix(in srgb, var(--bois) 8%, transparent);
+}
+
+/* Sur le bois : le papier dessous, comme les autres boutons posés là (#135). */
+.onWood,
+.onWood:hover:not(:disabled) {
+  background: var(--papier);
+}
+
+/* Actif : le bois du panneau, le laiton dessus, comme les onglets ouverts. */
+.on,
+.on:hover:not(:disabled) {
+  background: var(--bois);
+  border-color: var(--bois);
+  color: var(--laiton);
+}
+
+.through {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.375rem;
+  margin: 0;
+  font-size: 0.875rem;
+  font-weight: 600;
+  color: var(--encre-douce);
+}

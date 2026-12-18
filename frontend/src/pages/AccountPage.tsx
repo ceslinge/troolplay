@@ -6,6 +6,7 @@ import { fetchMyCharacters, MAX_CHARACTERS } from '../api/characters'
 import CharacterCard from '../components/CharacterCard'
 import CharacterOrder from '../components/CharacterOrder'
 import IgnoredList from '../components/IgnoredList'
+import { FollowedList, KeptList } from '../components/FollowedList'
 import MyConversations from '../components/MyConversations'
 import MyData from '../components/MyData'
 import MyDecisions from '../components/MyDecisions'
@@ -182,6 +183,9 @@ function AccountPage() {
           <MyCharacters />
           {/* Les histoires, l'équipe, les personnages ignorés : après la confirmation de l'adresse (#200). */}
           {me.data.verified && <MyStories />}
+          {/* Ceux que je suis, ce que je garde (#136) : privés, comme les ignorés. */}
+          {me.data.verified && <FollowedList />}
+          {me.data.verified && <KeptList />}
           <MyDecisions />
         </div>
         <div className={styles.column}>

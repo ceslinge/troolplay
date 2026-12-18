@@ -3,7 +3,7 @@ from datetime import datetime
 from typing import Annotated
 
 from fastapi import Depends
-from sqlalchemy import DateTime, MetaData, create_engine, func
+from sqlalchemy import DateTime, ForeignKey, MetaData, create_engine, func
 from sqlalchemy.orm import DeclarativeBase, Mapped, Session, mapped_column, sessionmaker
 
 from backend.config import settings
@@ -24,6 +24,18 @@ def sql_list(values: Iterable[str]) -> str:
 
 class Base(DeclarativeBase):
     metadata = MetaData(naming_convention=NAMING_CONVENTION)
+
+
+class MemberChoice:
+    """Un choix privé d'un membre : ignorer, suivre, garder (#112, #136). Seul lui le voit, et
+    il part avec son compte. Chaque table ajoute ce qu'il a choisi, en second de la clé."""
+
+    user_id: Mapped[int] = mapped_column(
+        ForeignKey("users.id", ondelete="CASCADE"), primary_key=True, sort_order=-1
+    )
+    created_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True), server_default=func.now()
+    )
 
 
 class Timestamps:

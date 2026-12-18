@@ -19,6 +19,7 @@ import buttons from '../components/Button.module.css'
 import styles from './HomePage.module.css'
 import { ofName, plural, quoted } from '../lib/text'
 import Notice from '../components/Notice'
+import FollowedFeed from '../components/FollowedFeed'
 import { newSheetOn } from '../lib/next'
 import type { SealWax } from '../lib/seal'
 
@@ -207,6 +208,9 @@ function HomePage() {
           </>
         )}
       </section>
+
+      {/* Ceux qu'on suit passent en premier (#136) ; sans suivi, l'accueil ne change pas. */}
+      {member && <FollowedFeed />}
 
       {me.data === null && <Steps />}
 

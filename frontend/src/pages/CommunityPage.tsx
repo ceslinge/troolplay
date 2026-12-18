@@ -16,6 +16,7 @@ import Unreachable from '../components/Unreachable'
 import { useActiveCharacter, useMyCharacters } from '../lib/activeCharacter'
 import { DAY_OPTIONS, PERIOD_OPTIONS } from '../lib/schedule'
 import { useMe, useMember } from '../lib/useMe'
+import { useMarks } from '../lib/useFollow'
 import { serverOptions } from '../lib/games'
 import PageTitle from '../components/PageTitle'
 import styles from './CommunityPage.module.css'
@@ -67,6 +68,16 @@ export function CommunityIndex() {
 
 type Tab = 'lieux' | 'personnages' | 'histoires'
 
+/** La case « Ceux que je suis » (#136), dans les filtres des personnages et au-dessus des histoires. */
+function FollowedOnly({ checked, onChange, className = '' }: { checked: boolean; onChange: (on: boolean) => void; className?: string }) {
+  return (
+    <label className={`${styles.check} ${className}`}>
+      <input type="checkbox" checked={checked} onChange={(event) => onChange(event.target.checked)} />
+      Ceux que je suis
+    </label>
+  )
+}
+
 const TABS: { tab: Tab; icon: IconName; label: string }[] = [
   { tab: 'lieux', icon: 'pin', label: 'Qui traîne ici ?' },
   { tab: 'personnages', icon: 'eye', label: 'Personnages' },
@@ -82,6 +93,10 @@ function CommunityPage({ tab }: { tab: Tab }) {
   const all = serverId === ALL
   const member = useMember()
   const server = all ? undefined : servers.data?.find((s) => String(s.id) === serverId)
+  // « Ceux que je suis » (#136) : proposé dès qu'on suit quelqu'un, ou s'il est déjà coché.
+  const marks = useMarks()
+  const followed = Boolean(member) && params.get('suivis') === 'oui'
+  const canFilterFollowed = followed || marks.characters.size > 0
 
   // Les filtres vivent dans l'adresse : une recherche se partage par un simple lien.
   const filters: DirectoryFilters = {
@@ -90,6 +105,7 @@ function CommunityPage({ tab }: { tab: Tab }) {
     period: (params.get('period') as Period | null) ?? undefined,
     q: params.get('q')?.trim().slice(0, 60) || undefined,
     includeInactive: params.get('retrait') === 'oui',
+    followed,
     page: Number(params.get('page')) || 1,
   }
 
@@ -109,7 +125,9 @@ function CommunityPage({ tab }: { tab: Tab }) {
   /** L'adresse d'un onglet : jour et créneau suivent, nom et retrait ne valent que pour l'annuaire. */
   function tabLink(target: Tab, id: number | string = serverId) {
     const kept = new URLSearchParams()
-    const keys = { lieux: ['day', 'period'], personnages: ['day', 'period', 'q', 'retrait'], histoires: [] }[target]
+    const keys = { lieux: ['day', 'period'], personnages: ['day', 'period', 'q', 'retrait', 'suivis'], histoires: ['suivis'] }[
+      target
+    ]
     for (const key of keys) {
       const value = params.get(key)
       if (value) kept.set(key, value)
@@ -148,7 +166,9 @@ function CommunityPage({ tab }: { tab: Tab }) {
   }
 
   // Sur téléphone, les filtres se replient derrière « Affiner » ; un filtre déjà choisi les laisse ouverts.
-  const active = [filters.day, filters.period, filters.q, filters.includeInactive || undefined].filter(Boolean).length
+  const active = [filters.day, filters.period, filters.q, filters.includeInactive || undefined, followed || undefined].filter(
+    Boolean,
+  ).length
   const [refining, setRefining] = useState(active > 0)
 
   function goToPage(page: number) {
@@ -268,6 +288,7 @@ function CommunityPage({ tab }: { tab: Tab }) {
                 />
                 Inclure ceux en retrait
               </label>
+              {canFilterFollowed && <FollowedOnly checked={followed} onChange={(on) => setFilter('suivis', on ? 'oui' : undefined)} />}
             </>
           )}
         </Sheet>
@@ -292,13 +313,26 @@ function CommunityPage({ tab }: { tab: Tab }) {
             </section>
           )}
           <section className={styles.part} aria-labelledby="histoires">
-            <h3 id="histoires" className="band">
-              Histoires
-            </h3>
+            <div className={styles.bandRow}>
+              <h3 id="histoires" className="band">
+                Histoires
+              </h3>
+              {canFilterFollowed && (
+                <FollowedOnly
+                  checked={followed}
+                  onChange={(on) => setFilter('suivis', on ? 'oui' : undefined)}
+                  className={`paper-tag ${styles.onWood}`}
+                />
+              )}
+            </div>
             <StoryList
-              filters={{ serverId: server?.id, page: Number(params.get('page')) || 1 }}
+              filters={{ serverId: server?.id, page: Number(params.get('page')) || 1, followed }}
               onPage={goToPage}
-              empty={`Aucune histoire${server ? ` sur ${server.name}` : ''} pour l'instant. La première attend peut-être la tienne.`}
+              empty={
+                followed
+                  ? `Pas encore d'histoire de ceux que tu suis${server ? ` sur ${server.name}` : ''}.`
+                  : `Aucune histoire${server ? ` sur ${server.name}` : ''} pour l'instant. La première attend peut-être la tienne.`
+              }
             />
           </section>
         </>
@@ -329,7 +363,9 @@ function CommunityPage({ tab }: { tab: Tab }) {
             {characters.isPending
               ? 'On parcourt le panneau…'
               : total === 0
-                ? 'Personne ne correspond, pour l’instant.'
+                ? followed
+                  ? 'Personne que tu suis ne correspond, pour l’instant.'
+                  : 'Personne ne correspond, pour l’instant.'
                 : plural(total, 'personnage')}
           </p>
 

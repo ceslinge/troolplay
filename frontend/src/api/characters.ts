@@ -82,6 +82,8 @@ export type Character = CharacterSummary & {
   player: string | null
   /** Seulement pour le propriétaire : gardé à part de ses autres personnages. */
   apart?: boolean
+  /** Pour moi seul : je le suis lui-même, ou par son joueur (#136). */
+  followed: 'character' | 'player' | null
 }
 
 export async function fetchCharacter(id: string): Promise<Character | null> {
@@ -103,6 +105,8 @@ export type DirectoryFilters = {
   /** Une partie du nom ou du nom en jeu. */
   q?: string
   includeInactive?: boolean
+  /** Seulement ceux que je suis (#136). */
+  followed?: boolean
   page: number
 }
 
@@ -120,6 +124,7 @@ export async function fetchCharacters(
   if (filters.period) params.set('period', filters.period)
   if (filters.q) params.set('q', filters.q)
   if (filters.includeInactive) params.set('include_inactive', 'true')
+  if (filters.followed) params.set('followed', 'true')
 
   const response = await fetch(`/api/characters?${params}`)
   if (!response.ok) {

@@ -12,6 +12,8 @@ from backend.accounts.throttle import throttle
 from backend.characters.models import Character
 from backend.db import SessionDep
 from backend.errors import field_error
+from backend.follows.filters import followed_by
+from backend.follows.models import KeptStory
 from backend.ignores.filters import not_ignored
 from backend.stories.mentions import (
     blocked_authors,
@@ -117,6 +119,8 @@ def list_stories(
     offset: Annotated[int, Query(ge=0)] = 0,
     # Les plus anciennes d'abord : lire un personnage depuis le début de son histoire.
     order: Literal["newest", "oldest"] = "newest",
+    # Celles des personnages que je suis (#136).
+    followed: bool = False,
 ) -> StoryList:
     if sum(x is not None for x in (server_id, character_id, mentioning)) > 1:
         raise HTTPException(
@@ -150,6 +154,8 @@ def list_stories(
         query = query.where(not_ignored(user))
         if server_id is not None:
             query = query.where(Character.server_id == server_id)
+        if followed:
+            query = query.where(followed_by(user))
 
     total = session.scalar(select(func.count()).select_from(query.subquery())) or 0
     stories = session.scalars(
@@ -221,7 +227,10 @@ def restore_mention_link(
 def read_story(
     story_id: int, session: SessionDep, user: CurrentUser
 ) -> StoryOwnedOut | StoryOut:
-    return present(session, load_story(session, story_id, user), user)
+    shown = present(session, load_story(session, story_id, user), user)
+    if session.get(KeptStory, (user.id, story_id)):
+        shown = shown.model_copy(update={"kept": True})
+    return shown
 
 
 @router.post("", status_code=201)

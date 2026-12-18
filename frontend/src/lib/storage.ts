@@ -5,6 +5,8 @@ export const ACTIVE_CHARACTER_KEY = 'troolplay:personnage-actif'
 export const HOME_SERVER_KEY = 'troolplay:serveur-accueil'
 /** Le dernier choix du menu de la communauté : un serveur, ou « tous ». */
 export const COMMUNITY_SERVER_KEY = 'troolplay:serveur-communaute'
+/** La visite précédente de l'accueil, pour marquer ce qui est paru depuis chez ceux qu'on suit (#136). */
+export const HOME_SEEN_KEY = 'troolplay:accueil-vu'
 const STORY_BACKUP_PREFIX = 'troolplay:histoire:'
 
 /** La copie de secours d'une histoire, ou d'une nouvelle histoire pas encore enregistrée. */

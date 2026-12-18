@@ -30,6 +30,7 @@ from backend.characters.schemas import (
 from backend.characters.seals import SealEmblem, SealForm, SealWax
 from backend.db import SessionDep
 from backend.errors import field_error
+from backend.follows.filters import followed_by, how_followed
 from backend.ignores.filters import not_ignored
 from backend.ignores.models import IgnoredCharacter
 from backend.players.routes import player_of
@@ -54,6 +55,8 @@ def list_characters(
     period: Period | None = None,
     q: Annotated[str | None, Query(max_length=60)] = None,
     include_inactive: bool = False,
+    # Ceux que je suis (#136) ; pour un visiteur, personne.
+    followed: bool = False,
     limit: Annotated[int, Query(ge=1, le=100)] = 50,
     offset: Annotated[int, Query(ge=0)] = 0,
 ) -> CharacterList:
@@ -71,6 +74,8 @@ def list_characters(
         query = query.where(matches_name(q.strip()))
     if not include_inactive:
         query = query.where(Character.inactive_at.is_(None))
+    if followed:
+        query = query.where(followed_by(viewer))
 
     total = session.scalar(select(func.count()).select_from(query.subquery())) or 0
     characters = session.scalars(
@@ -197,9 +202,12 @@ def check_namesakes(
 def read_character(
     character_id: int, session: SessionDep, viewer: OptionalUser
 ) -> CharacterOwnedOut | CharacterOut:
-    shown = present(load_character(session, character_id, viewer), viewer)
+    character = load_character(session, character_id, viewer)
+    shown = present(character, viewer)
     if viewer is not None and session.get(IgnoredCharacter, (viewer.id, character_id)):
         shown = shown.model_copy(update={"ignored": True})
+    if followed := how_followed(session, viewer, character):
+        shown = shown.model_copy(update={"followed": followed})
     return shown
 
 

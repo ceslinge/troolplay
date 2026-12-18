@@ -6,6 +6,8 @@ import styles from './CharacterCard.module.css'
 import Seal from './Seal'
 import Sheet from './Sheet'
 import { quoted } from '../lib/text'
+import { useMarks } from '../lib/useFollow'
+import Icon from './Icon'
 
 type Props = {
   character: CharacterSummary
@@ -27,6 +29,8 @@ function CharacterCard({ character: c, pinned = false, preview = false, showServ
     .join(' · ')
   const schedule = formatSchedule(c.play_days, c.play_periods)
   const fastener = pinned ? 'pin' : c.id % 3 === 1 ? 'tape' : undefined
+  // Ceux que je suis (#136) : une marque discrète, que moi seul vois.
+  const followed = useMarks().characters.has(c.id) && !preview
 
   const card = (
     <Sheet
@@ -44,7 +48,16 @@ function CharacterCard({ character: c, pinned = false, preview = false, showServ
       </div>
       {c.hook && <p className={styles.hook}>{quoted(c.hook)}</p>}
       {schedule && <p className={styles.schedule}>{schedule}</p>}
-      {c.inactive && <span className={styles.inactive}>En retrait</span>}
+      {(c.inactive || followed) && (
+        <div className={styles.tags}>
+          {followed && (
+            <span className={styles.followed}>
+              <Icon name="check" size={14} /> Suivi
+            </span>
+          )}
+          {c.inactive && <span className={styles.inactive}>En retrait</span>}
+        </div>
+      )}
     </Sheet>
   )
 

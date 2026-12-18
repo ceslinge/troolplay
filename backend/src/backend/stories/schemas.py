@@ -156,6 +156,8 @@ class StoryOut(BaseModel):
     published_at: datetime | None
     updated_at: datetime
     is_mine: bool = False
+    # Gardée par ce lecteur, et lui seul le sait (#136).
+    kept: bool = False
     # Les personnages cités que ce lecteur peut voir (#130) : les autres restent du texte.
     mentions: list[CharacterSummary] = []
 

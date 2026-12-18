@@ -27,6 +27,16 @@ const PATHS = {
       <circle cx="12" cy="10" r="2.5" />
     </>
   ),
+  // Un marque-page : une histoire gardée (#136).
+  bookmark: <path d="M7 3h10v18l-5-4-5 4z" />,
+  // Suivre (#136) : un cercle et un « + », ajouter à ceux qu'on suit.
+  follow: (
+    <>
+      <circle cx="12" cy="12" r="9" />
+      <path d="M12 8v8M8 12h8" />
+    </>
+  ),
+  check: <path d="M5 12.5l4.5 4.5L19 7.5" />,
   crossed: <path d="M4 20L20 4M15 4h5v5M4 4l6 6M14 14l6 6M20 15v5h-5" />,
 }
 

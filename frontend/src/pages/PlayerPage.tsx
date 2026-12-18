@@ -5,6 +5,7 @@ import { fetchPlayer } from '../api/players'
 import CharacterCard from '../components/CharacterCard'
 import PageTitle from '../components/PageTitle'
 import ReportButton from '../components/ReportButton'
+import { FollowPlayerButton } from '../components/FollowControl'
 import StatusPage from '../components/StatusPage'
 import Unreachable from '../components/Unreachable'
 import buttons from '../components/Button.module.css'
@@ -39,7 +40,10 @@ function PlayerPage() {
   return (
     <main className={styles.page}>
       <PageTitle>{`Les personnages de ${player.data.pseudo}`}</PageTitle>
-      <h1 className="paper-tag page-heading">Les personnages de {player.data.pseudo}</h1>
+      <div className={styles.head}>
+        <h1 className="paper-tag page-heading">Les personnages de {player.data.pseudo}</h1>
+        <FollowPlayerButton pseudo={player.data.pseudo} followed={player.data.followed} mine={me.data?.pseudo === player.data.pseudo} onWood />
+      </div>
       <p className="tally">{characters.length ? plural(characters.length, 'personnage') : 'Aucun personnage à montrer pour l’instant.'}</p>
       {/* Les cartes portent un titre de niveau 3 : la liste a le sien, pour qui navigue de titre en titre. */}
       <h2 className="visually-hidden">Ses personnages</h2>

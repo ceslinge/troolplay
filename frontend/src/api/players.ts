@@ -2,7 +2,12 @@ import type { CharacterSummary } from './characters'
 import { apiFetch } from './client'
 
 /** La page d'un joueur qui montre ses personnages ensemble (#201). */
-export type Player = { pseudo: string; characters: CharacterSummary[] }
+export type Player = {
+  pseudo: string
+  characters: CharacterSummary[]
+  /** Pour moi seul : je le suis (#136). */
+  followed: boolean
+}
 
 export const fetchPlayer = (pseudo: string) => apiFetch<Player>(`/players/${encodeURIComponent(pseudo)}`)
 
