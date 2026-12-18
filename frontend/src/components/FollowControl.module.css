@@ -23,13 +23,3 @@
   border-color: var(--bois);
   color: var(--laiton);
 }
-
-.through {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.375rem;
-  margin: 0;
-  font-size: 0.875rem;
-  font-weight: 600;
-  color: var(--encre-douce);
-}

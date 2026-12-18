@@ -222,10 +222,3 @@
   align-items: center;
   gap: 0.5rem 1rem;
 }
-
-.bandRow a {
-  padding: 0.125rem 0.5rem;
-  border-radius: 2px;
-  background: var(--papier);
-  font-size: 0.9375rem;
-}
