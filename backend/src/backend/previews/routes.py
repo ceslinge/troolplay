@@ -90,17 +90,10 @@ def character_preview(character_id: int, session: SessionDep) -> HTMLResponse:
     character = visible_character(session, character_id)
     if character is None:
         return site(path)
+    # Le niveau n'y est pas : un aperçu présente le personnage, pas sa progression.
     facts = [
         character.server.name if character.server else None,
-        " ".join(
-            part
-            for part in (
-                CLASS_LABELS.get(character.class_) if character.class_ else None,
-                f"niv. {character.level}" if character.level else None,
-            )
-            if part
-        )
-        or None,
+        CLASS_LABELS.get(character.class_) if character.class_ else None,
     ]
     line = " · ".join(f for f in facts if f)
     hook = quoted(character.hook) if character.hook else None
