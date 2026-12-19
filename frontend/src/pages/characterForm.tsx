@@ -271,7 +271,15 @@ export function formParts({ draft, set, errors, servers, server, mode, namesakes
       />
     ),
     level: (
-      <Field label="Niveau" name="level" value={draft.level} onChange={(v) => set('level', v.replace(/\D/g, ''))} hint="Facultatif." error={errors.level} />
+      <Field
+        label="Niveau"
+        name="level"
+        value={draft.level}
+        onChange={(v) => set('level', v.replace(/\D/g, ''))}
+        maxLength={5}
+        hint="Facultatif. Jusqu'à 99 999, niveaux Oméga compris."
+        error={errors.level}
+      />
     ),
     ingame_name: (
       <Field label="Nom en jeu" name="ingame_name" value={draft.ingame_name} onChange={(v) => set('ingame_name', v)} maxLength={40} hint="Pour le retrouver : les autres pourront le copier." warning={namesakes?.ingame_name ? INGAME_TAKEN : undefined} error={errors.ingame_name} />

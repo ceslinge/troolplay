@@ -15,7 +15,7 @@ type ValidationIssue = {
   loc: (string | number)[]
   type: string
   msg: string
-  ctx?: { min_length?: number; max_length?: number }
+  ctx?: { min_length?: number; max_length?: number; ge?: number; le?: number }
 }
 
 /** Traduit une erreur de validation de FastAPI en phrase française. */
@@ -27,6 +27,10 @@ function explain(issue: ValidationIssue): string {
       return `Au moins ${issue.ctx?.min_length} caractères`
     case 'string_too_long':
       return `Pas plus de ${issue.ctx?.max_length} caractères`
+    case 'greater_than_equal':
+      return `Au moins ${issue.ctx?.ge?.toLocaleString('fr-FR')}`
+    case 'less_than_equal':
+      return `Pas plus de ${issue.ctx?.le?.toLocaleString('fr-FR')}`
     case 'literal_error':
       return 'Il faut cocher cette case'
     case 'value_error':

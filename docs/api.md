@@ -102,7 +102,7 @@ Seuls `name` et `server_id` sont obligatoires à la création. Tout le reste peu
 | `gender` | `feminine`, `masculine` ou `neutral` (par défaut). Sert seulement à accorder les textes du site |
 | `ingame_name` | 40 caractères au plus |
 | `class` | `null` ou une classe du jeu : `feca`, `osamodas`, `enutrof`, `sram`, `xelor`, `ecaflip`, `eniripsa`, `iop`, `cra`, `sadida`, `sacrieur`, `pandawa`, `roublard`, `zobal`, `steamer`, `eliotrope`, `huppermage`, `ouginak`, `forgelance`, `bellaphone`, si elle existe dans le jeu du serveur. Retro n'a que les douze premières, Touch n'a ni `eliotrope`, ni `huppermage`, ni `ouginak`, ni `forgelance`. Vide, elle reste un mystère |
-| `level` | `null` ou un entier à partir de 1 |
+| `level` | `null` ou un entier de 1 à 99 999 (au-delà de 200, les niveaux Oméga) |
 | `seal_wax` | `null` ou une cire : `sang`, `mousse`, `nuit`, `prune`, `miel`, `ardoise`, `rouille`, `lagon`, `or`, `grenat`, `jade`, `ivoire`. Vide, elle est tirée du nom |
 | `seal_form` | `null` ou une forme : `ronde`, `losange`, `ecu`. Vide, elle est tirée du nom |
 | `seal_emblem` | `null` ou un emblème gravé dans le sceau : une classe (mêmes identifiants que `class`), `amakna`, `bonta`, `brakmar`, `sufokia`, `kama`, `dofus`, `eau`, `feu`, `air`, `terre`, `trool`, `tofu`, `arakne` ou `dragoeuf`. Vide, le sceau porte l'initiale du nom |
