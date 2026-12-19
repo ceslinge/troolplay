@@ -12,6 +12,7 @@ import {
   fetchStory,
   NOTE_MAX,
   publishStory,
+  type ReplyTarget,
   SHORT_STORY,
   type Story,
   type StoryFields,
@@ -28,6 +29,7 @@ import MultiChips from '../components/MultiChips'
 import MembersOnly from '../components/MembersOnly'
 import Notice from '../components/Notice'
 import PageTitle from '../components/PageTitle'
+import ReplyTag from '../components/ReplyTag'
 import Sheet from '../components/Sheet'
 import Signature from '../components/Signature'
 import StoryText from '../components/StoryText'
@@ -47,6 +49,9 @@ type Draft = {
   content_warnings: ContentWarning[]
   content_note: string
   author_note: string
+  /** Répondre par une histoire (#107) : à laquelle, et si celle-ci en prend à son tour. */
+  reply_to: ReplyTarget | null
+  open_to_replies: boolean
 }
 
 // Ce qui se passe en ce moment. « Pas encore enregistré » se déduit : le texte diffère du dernier envoi.
@@ -65,6 +70,8 @@ function fromStory(story: Story): Draft {
     content_warnings: story.content_warnings,
     content_note: story.content_note ?? '',
     author_note: story.author_note ?? '',
+    reply_to: story.reply_to,
+    open_to_replies: story.open_to_replies,
   }
 }
 
@@ -76,6 +83,7 @@ function toFields(draft: Draft): StoryFields {
     content_warnings: draft.content_warnings,
     content_note: draft.content_note.trim() || null,
     author_note: draft.author_note.trim() || null,
+    open_to_replies: draft.open_to_replies,
   }
 }
 
@@ -90,7 +98,16 @@ function readBackup(id: number | null): Backup | null {
     if (!raw) return null
     const backup = JSON.parse(raw) as { draft: Partial<Draft>; at: number }
     // Une copie gardée avant l'arrivée d'un champ ne l'a pas : on le complète à vide.
-    const defaults = { character_id: 0, title: '', body: '', content_warnings: [], content_note: '', author_note: '' }
+    const defaults = {
+      character_id: 0,
+      title: '',
+      body: '',
+      content_warnings: [],
+      content_note: '',
+      author_note: '',
+      reply_to: null,
+      open_to_replies: true,
+    }
     return { at: backup.at, draft: { ...defaults, ...backup.draft } }
   } catch {
     return null
@@ -119,11 +136,13 @@ type EditorProps = {
   initial: Story | null
   characters: MyCharacter[]
   defaultCharacter: number
+  /** Une nouvelle réponse (#107) : l'histoire à laquelle elle répond. */
+  replyTo: ReplyTarget | null
   /** La première sauvegarde a créé l'histoire : la page la connaît désormais. */
   onCreated: (id: number) => void
 }
 
-function Editor({ initial, characters, defaultCharacter, onCreated }: EditorProps) {
+function Editor({ initial, characters, defaultCharacter, replyTo, onCreated }: EditorProps) {
   const navigate = useNavigate()
   const queryClient = useQueryClient()
   const toast = useToast()
@@ -135,6 +154,8 @@ function Editor({ initial, characters, defaultCharacter, onCreated }: EditorProp
     content_warnings: [],
     content_note: '',
     author_note: '',
+    reply_to: replyTo,
+    open_to_replies: true,
   }
   const start = initial ? fromStory(initial) : empty
   const [draft, setDraft] = useState<Draft>(start)
@@ -160,6 +181,9 @@ function Editor({ initial, characters, defaultCharacter, onCreated }: EditorProp
   const idRef = useRef(storyId)
   const saving = useRef(false)
   const again = useRef(false)
+  // Le lien envoyé en dernier (#107). On ne le renvoie que s'il change : une réponse que l'autre
+  // auteur a détachée arrive sans lien, et l'enregistrer ne doit pas l'effacer pour de bon.
+  const sentLink = useRef(initial ? (initial.reply_to?.id ?? null) : null)
 
   const dirty = !same(draft, saved)
   const status: Status = activity === 'idle' ? (dirty ? 'unsaved' : 'saved') : activity
@@ -186,6 +210,8 @@ function Editor({ initial, characters, defaultCharacter, onCreated }: EditorProp
     setActivity('saving')
     try {
       const fields = toFields(sent)
+      const link = sent.reply_to?.id ?? null
+      if (link !== sentLink.current) fields.reply_to_id = link
       const story = idRef.current === null ? await createStory(fields) : await updateStory(idRef.current, fields)
       if (idRef.current === null) {
         idRef.current = story.id
@@ -197,6 +223,7 @@ function Editor({ initial, characters, defaultCharacter, onCreated }: EditorProp
       }
       queryClient.setQueryData(['story', story.id], story)
       void queryClient.invalidateQueries({ queryKey: ['stories', 'mine'] })
+      sentLink.current = link
       setSaved(sent)
       setSavedAt(new Date())
       setFailure(null)
@@ -383,6 +410,16 @@ function Editor({ initial, characters, defaultCharacter, onCreated }: EditorProp
           </div>
         </div>
         {signing?.inactive && <span className="hint">En retrait : il peut raconter ses souvenirs, ou ce qu'il fait loin des autres.</span>}
+        {draft.reply_to && (
+          <div className={styles.replying}>
+            <ReplyTag target={draft.reply_to} onRemove={() => set('reply_to', null)} />
+            <span className="hint">
+              Elle paraîtra sous {draft.reply_to.character ? `l'histoire ${ofName(draft.reply_to.character.name)}` : "l'histoire d'origine"}
+              {signing && <>, et sur la fiche {ofName(signing.name)}</>}.
+            </span>
+          </div>
+        )}
+        {errors.reply_to_id && <p className={styles.error}>{errors.reply_to_id}</p>}
 
         <Field
           label="Titre"
@@ -465,6 +502,21 @@ function Editor({ initial, characters, defaultCharacter, onCreated }: EditorProp
             error={errors.author_note}
           />
         </Disclosure>
+
+        {/* Une réponse n'en prend pas (#107) : la question ne se pose que pour une histoire. */}
+        {!draft.reply_to && (
+          <div className={styles.replying}>
+            <label className={styles.check}>
+              <input type="checkbox" checked={draft.open_to_replies} onChange={(e) => set('open_to_replies', e.target.checked)} />
+              Ouverte aux réponses
+            </label>
+            <span className="hint">
+              {draft.open_to_replies
+                ? "D'autres membres peuvent y répondre par une histoire de leur personnage. Tu peux fermer à tout moment ; les réponses déjà là restent."
+                : 'Plus de nouvelle réponse. Celles déjà là restent, et tu peux rouvrir quand tu veux.'}
+            </span>
+          </div>
+        )}
 
         {/* À portée, même au bout d'un long texte. Sur téléphone, seulement quand des corrections attendent :
             publiée, une histoire ne s'enregistre plus seule, ses corrections attendent le bouton. */}
@@ -580,6 +632,14 @@ function WriteStoryPage() {
     queryFn: () => fetchStory(storyId!),
     enabled: storyId !== null && !created,
   })
+  // Répondre (#107) : /histoires/nouvelle?reponse=12. Introuvable, on écrit une histoire simple.
+  const replyId = Number(new URLSearchParams(location.search).get('reponse')) || null
+  const origin = useQuery({
+    queryKey: ['story', replyId],
+    queryFn: () => fetchStory(replyId!),
+    enabled: storyId === null && replyId !== null,
+    retry: false,
+  })
 
   const heading = storyId === null || created ? 'Écrire une histoire' : story.data ? `Modifier ${quoted(titleOf(story.data))}` : 'Modifier une histoire'
   const page = (content: ReactNode) => (
@@ -604,6 +664,7 @@ function WriteStoryPage() {
       </Notice>,
     )
   }
+  if (storyId === null && replyId !== null && origin.isPending) return null
   if (storyId !== null && !created) {
     if (story.isPending) return null
     if (story.isError) {
@@ -637,6 +698,7 @@ function WriteStoryPage() {
       initial={storyId !== null && !created ? (story.data ?? null) : null}
       characters={mine}
       defaultCharacter={active?.id ?? mine[0].id}
+      replyTo={origin.data ? { id: origin.data.id, title: titleOf(origin.data), character: origin.data.character } : null}
       onCreated={setAdopted}
     />,
   )

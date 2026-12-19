@@ -1,6 +1,7 @@
 from datetime import datetime
 
 from sqlalchemy import (
+    Boolean,
     CheckConstraint,
     DateTime,
     ForeignKey,
@@ -8,10 +9,11 @@ from sqlalchemy import (
     String,
     Text,
     func,
+    select,
     text,
 )
 from sqlalchemy.dialects.postgresql import ARRAY
-from sqlalchemy.orm import Mapped, mapped_column, relationship
+from sqlalchemy.orm import Mapped, aliased, column_property, mapped_column, relationship
 
 from backend.characters.models import Character
 from backend.db import Base, Timestamps, sql_list
@@ -59,6 +61,8 @@ class Story(Timestamps, Base):
         ),
         # Les listes de la communauté : publiées, les plus récentes d'abord.
         Index("ix_stories_published", "published_at"),
+        # Une histoire ne se répond pas à elle-même (#107).
+        CheckConstraint("reply_to_id <> id", name="not_own_reply"),
     )
 
     id: Mapped[int] = mapped_column(primary_key=True)
@@ -79,8 +83,16 @@ class Story(Timestamps, Base):
     author_note: Mapped[str | None] = mapped_column(String(1000))
     published_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
     hidden_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    # Répondre par une histoire (#107) : celle à laquelle elle répond, sur un seul niveau.
+    # Supprimée, l'histoire d'origine laisse la réponse en ligne, sans le lien.
+    reply_to_id: Mapped[int | None] = mapped_column(
+        ForeignKey("stories.id", ondelete="SET NULL"), index=True
+    )
+    # Ouverte aux réponses, d'office ; fermer n'empêche que les nouvelles.
+    open_to_replies: Mapped[bool] = mapped_column(Boolean, server_default=text("true"))
 
     character: Mapped[Character | None] = relationship()
+    reply_to: Mapped["Story | None"] = relationship(remote_side=[id], lazy="selectin")
 
     @property
     def label(self) -> str:
@@ -99,6 +111,21 @@ class Story(Timestamps, Base):
     citations: Mapped[list["StoryMention"]] = relationship(
         cascade="all, delete-orphan", lazy="selectin"
     )
+
+    @property
+    def shown_reply_to(self) -> "Story | None":
+        """L'histoire à laquelle elle répond, telle qu'on peut la montrer : publiée, pas
+        masquée, signée d'un personnage visible, et sans que son auteur ait détaché la réponse."""
+        target = self.reply_to
+        if (
+            target is None
+            or self.reply_detached
+            or target.published_at is None
+            or target.hidden_at is not None
+            or (target.character is not None and not target.character.public)
+        ):
+            return None
+        return target
 
 
 class StoryMention(Base):
@@ -136,3 +163,64 @@ class MentionBlock(Base):
     created_at: Mapped[datetime] = mapped_column(
         DateTime(timezone=True), server_default=func.now()
     )
+
+
+class DetachedReply(Base):
+    """Une réponse que l'auteur de l'histoire d'origine a détachée (#107) : elle reste en ligne,
+    sur la fiche de qui l'a écrite, mais ne s'affiche plus sous la sienne. Une ligne à part : le
+    détachement tient même si l'autre retire son lien puis le remet. Supprimer la ligne la
+    rattache."""
+
+    __tablename__ = "detached_replies"
+
+    origin_id: Mapped[int] = mapped_column(
+        ForeignKey("stories.id", ondelete="CASCADE"), primary_key=True
+    )
+    reply_id: Mapped[int] = mapped_column(
+        ForeignKey("stories.id", ondelete="CASCADE"), primary_key=True, index=True
+    )
+    created_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True), server_default=func.now()
+    )
+
+
+def attached_to(story):
+    """La réponse (story) n'a pas été détachée de l'histoire à laquelle elle répond."""
+    # Corrélée à la main : une requête qui joint déjà ces tables ne doit pas la vider.
+    return ~(
+        select(DetachedReply.reply_id)
+        .where(
+            DetachedReply.reply_id == story.id,
+            DetachedReply.origin_id == story.reply_to_id,
+        )
+        .correlate_except(DetachedReply)
+        .exists()
+    )
+
+
+def shown_reply(reply, origin_id):
+    """Une réponse qu'une liste peut montrer : une histoire publiée, pas masquée, attachée,
+    signée d'un personnage visible."""
+    return (
+        reply.reply_to_id == origin_id,
+        reply.kind == "story",
+        reply.published_at.is_not(None),
+        reply.hidden_at.is_(None),
+        attached_to(reply),
+        select(Character.id)
+        .where(Character.id == reply.character_id, Character.public)
+        .correlate_except(Character)
+        .exists(),
+    )
+
+
+Story.reply_detached = column_property(~attached_to(Story))
+
+_reply = aliased(Story)
+# Combien lui répondent (#107), pour les cartes : seulement ce que tout le monde peut lire.
+Story.reply_count = column_property(
+    select(func.count(_reply.id))
+    .where(*shown_reply(_reply, Story.id))
+    .correlate_except(_reply)
+    .scalar_subquery()
+)

@@ -12,7 +12,7 @@ Le responsable des données est l'éditeur du site, joignable à contact@troolpl
 |---|---|---|
 | Ton adresse email | te connecter, te renvoyer un mot de passe oublié | tant que ton compte existe. Si tu ne la confirmes pas, ton compte et ses fiches sont effacés au bout de 7 jours, après un rappel par mail au 5ᵉ jour |
 | Ton mot de passe | te connecter. On n'en garde qu'une empreinte, impossible à retransformer en mot de passe, même pour nous | tant que ton compte existe |
-| Tes personnages, histoires et brouillons | les afficher, c'est le but du site | jusqu'à ce que tu les supprimes, ou ton compte |
+| Tes personnages, histoires et brouillons, et les réponses que tu as détachées des tiennes | les afficher, c'est le but du site | jusqu'à ce que tu les supprimes, ou ton compte |
 | Ton pseudo de joueur, si tu en choisis un | nommer ta page de joueur, si tu montres tes personnages ensemble | jusqu'à ce que tu le changes, ou ton compte |
 | Les personnages que tu ignores | les retirer de tes listes ; personne d'autre ne le sait | tant que ton compte existe, ou jusqu'à ce que tu ne les ignores plus |
 | Les personnages et les joueurs que tu suis, les histoires que tu gardes | te montrer d'abord ce qu'ils font, retrouver ce que tu veux relire ; personne d'autre ne le sait, et rien ne les compte | tant que ton compte existe, ou jusqu'à ce que tu les retires |

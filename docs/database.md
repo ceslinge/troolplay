@@ -33,6 +33,7 @@ erDiagram
 | followed_characters | personnage qu'un membre suit (#136), privé | PK (user_id, character_id) | suit les deux |
 | followed_players | joueur qu'un membre suit par sa page (#136), privé | PK (user_id, player_id), pas soi-même | suit les deux comptes |
 | kept_stories | histoire gardée, un marque-page privé (#136) | PK (user_id, story_id) | suit les deux |
+| detached_replies | réponse que l'auteur de l'histoire d'origine a détachée (#107) | PK (origin_id, reply_id) | suit les deux |
 | character_links (après V1) | source considère cible comme… | PK (source_id, target_id), source différente de cible | suit les deux |
 | ignored_characters | personnage qu'un membre ignore | PK (user_id, character_id) | suit les deux |
 | reports | signalement | une cible au plus (personnage, histoire, ou joueur pour son pseudo), copie du contenu | survit à tout |
@@ -47,7 +48,7 @@ erDiagram
 - **game_servers** : id, game, name, is_active, catalog_name (son nom dans le catalogue, s'il en vient : renommé sur le site, il n'y revient pas en double)
 - **characters** : id, user_id, server_id, is_npc, name, title (#216), apart (gardé à part de ses autres personnages, #201), gender, ingame_name, class, level, avatar, seal_wax, seal_form, seal_emblem, hook, appearance, personality, backstory, goals, flaws, rumors, ooc_note, play_days, play_periods, inactive_at, inactive_note, hidden_at, position, created_at, updated_at
 - **character_hangouts** : id, character_id, area, x, y, label, habits
-- **stories** : id, user_id, character_id, kind (story, ou trace pour une trace, #198), title (NULL pour une trace), body, content_warnings, content_note, author_note, published_at, hidden_at, created_at, updated_at
+- **stories** : id, user_id, character_id, kind (story, ou trace pour une trace, #198), title (NULL pour une trace), body, content_warnings, content_note, author_note, published_at, hidden_at, reply_to_id, open_to_replies, created_at, updated_at
 - **mention_blocks** : character_id, author_id, created_at
 - **story_mentions** : story_id, character_id, refused_at (le propriétaire du personnage a retiré le lien). Relevées à chaque enregistrement du texte ; un lien retiré reste retenu, même si la mention quitte le texte puis revient
 - **favorite_characters** : user_id, character_id, created_at
@@ -91,6 +92,8 @@ Tous ces champs sont facultatifs.
 - `content_warnings` : `varchar[]` parmi violence, death, torture, sexual_themes, abuse, self_harm, addiction, phobia. `content_note` précise librement.
 - Le serveur d'une histoire est celui de son personnage : elle le suit s'il déménage (décision 29).
 - `story_mentions` : les fiches citées par `@[Nom](numéro)` dans `body` (#130), relevées à chaque enregistrement. Le texte garde le nom écrit ; une fiche supprimée emporte le lien, la mention retombe en texte simple. Pas d'acceptation : les liens sont unilatéraux (décision 4), une mention malveillante se signale.
+- `reply_to_id` (#107) : l'histoire à laquelle elle répond, sur un seul niveau ; passe à NULL si celle-ci est supprimée, la réponse reste. Contrainte `not_own_reply`. `open_to_replies` : vrai par défaut, fermer n'arrête que les nouvelles réponses.
+- `detached_replies` : une ligne à part plutôt qu'une colonne, pour que le détachement tienne si l'auteur de la réponse retire son lien puis le remet. Supprimer la ligne rattache la réponse.
 
 ## Les signalements
 - `reason` : un motif de la charte de modération (off_topic, disrespect, hate, explicit, personal_info, impersonation, spam, illegal, other). `details` précise, obligatoire avec other.

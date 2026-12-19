@@ -38,6 +38,8 @@ const PATHS = {
   ),
   // Vers la suite : « Toutes les traces », « Les retrouver ».
   arrow: <path d="M5 12h14M13 6l6 6-6 6" />,
+  // Répondre (#107) : une flèche qui revient vers l'histoire d'origine.
+  reply: <path d="M9 14L4 9l5-5M4 9h10a6 6 0 016 6v4" />,
   check: <path d="M5 12.5l4.5 4.5L19 7.5" />,
   crossed: <path d="M4 20L20 4M15 4h5v5M4 4l6 6M14 14l6 6M20 15v5h-5" />,
 }

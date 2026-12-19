@@ -5,7 +5,9 @@ import { ApiError } from '../api/client'
 import { fetchStory, type Story } from '../api/stories'
 import MembersOnly from '../components/MembersOnly'
 import PageTitle from '../components/PageTitle'
+import ReplyTag from '../components/ReplyTag'
 import ReportButton from '../components/ReportButton'
+import StoryReplies from '../components/StoryReplies'
 import { KeepButton } from '../components/FollowControl'
 import Button from '../components/Button'
 import Seal from '../components/Seal'
@@ -58,6 +60,7 @@ function Reading({ story }: { story: Story }) {
               {story.hidden ? 'Masquée par la modération : toi seul la vois.' : 'Brouillon : toi seul le vois.'}
             </p>
           )}
+          {story.reply_to && <ReplyTag target={story.reply_to} />}
           <h1 className={styles.title}>{titleOf(story)}</h1>
           <p className={styles.meta}>
             {c ? (
@@ -134,6 +137,7 @@ function Reading({ story }: { story: Story }) {
           <TeamBox target="story" id={story.id} />
         </div>
       </Sheet>
+      <StoryReplies story={story} />
       {c && (
         <p className={styles.back}>
           <Link to={`/personnages/${c.id}`}>Les autres histoires {ofName(c.name)}</Link>

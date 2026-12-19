@@ -21,7 +21,13 @@ from backend.stories.mentions import (
     record_mentions,
     visible_mentions,
 )
-from backend.stories.models import MentionBlock, Story, StoryMention
+from backend.stories.models import (
+    DetachedReply,
+    MentionBlock,
+    Story,
+    StoryMention,
+    shown_reply,
+)
 from backend.stories.schemas import (
     MyStories,
     MyStorySummary,
@@ -77,14 +83,46 @@ def load_mine(
     return story
 
 
+def replies_to(session: Session, story: Story, viewer: User) -> dict[str, list]:
+    """Les réponses qu'on montre sous une histoire (#107), sans celles des personnages que ce
+    lecteur ignore ; pour son auteur, aussi celles qu'il a détachées."""
+    shown = session.scalars(
+        select(Story)
+        .where(*shown_reply(Story, story.id), not_ignored(viewer, Story.character_id))
+        .options(WITH_CHARACTER)
+        .order_by(Story.published_at, Story.id)
+    )
+    found: dict[str, list] = {
+        "replies": [StorySummary.model_validate(s) for s in shown]
+    }
+    if story.user_id == viewer.id:
+        detached = session.scalars(
+            select(Story)
+            .join(DetachedReply, DetachedReply.reply_id == Story.id)
+            .where(
+                DetachedReply.origin_id == story.id,
+                Story.reply_to_id == story.id,
+                Story.published_at.is_not(None),
+                Story.hidden_at.is_(None),
+            )
+            .options(WITH_CHARACTER)
+            .order_by(DetachedReply.created_at.desc())
+        )
+        found["detached_replies"] = [StorySummary.model_validate(s) for s in detached]
+    return found
+
+
 def present(session: Session, story: Story, viewer: User) -> StoryOwnedOut | StoryOut:
     mine = story.user_id == viewer.id
-    mentions = visible_mentions(session, story, viewer)
+    extra = {
+        "mentions": visible_mentions(session, story, viewer),
+        **replies_to(session, story, viewer),
+    }
     if mine or can(viewer, Capability.SEE_HIDDEN):
         return StoryOwnedOut.model_validate(story).model_copy(
-            update={"is_mine": mine, "mentions": mentions}
+            update={"is_mine": mine, **extra}
         )
-    return StoryOut.model_validate(story).model_copy(update={"mentions": mentions})
+    return StoryOut.model_validate(story).model_copy(update=extra)
 
 
 def check_room_for_a_draft(session: Session, user: User) -> None:
@@ -105,6 +143,37 @@ def check_signature(session: Session, character_id: int, user: User) -> None:
     character = session.get(Character, character_id)
     if character is None or character.user_id != user.id:
         raise field_error("character_id", "Choisis un de tes personnages")
+
+
+def check_reply_target(
+    session: Session, target_id: int, user: User, story: Story | None = None
+) -> None:
+    """On répond à une histoire publiée qu'on peut lire, ouverte aux réponses, et qui n'est pas
+    elle-même une réponse : un seul niveau (#107). Une histoire qui a des réponses ne répond pas
+    à son tour."""
+    try:
+        target = load_story(session, target_id, user)
+    except HTTPException:
+        raise field_error("reply_to_id", "Cette histoire est introuvable") from None
+    if (
+        target.kind != "story"
+        or target.published_at is None
+        or (story is not None and target.id == story.id)
+    ):
+        raise field_error("reply_to_id", "On ne répond qu'à une histoire publiée")
+    if target.reply_to_id is not None:
+        raise field_error(
+            "reply_to_id", "Réponds à l'histoire d'origine : une réponse n'en prend pas"
+        )
+    if not target.open_to_replies:
+        raise field_error("reply_to_id", "Cette histoire ne prend plus de réponses")
+    if story is not None and session.scalar(
+        select(Story.id).where(Story.reply_to_id == story.id).limit(1)
+    ):
+        raise field_error(
+            "reply_to_id",
+            "Ton histoire a déjà des réponses : elle ne peut pas répondre",
+        )
 
 
 @router.get("")
@@ -238,6 +307,8 @@ def create_story(
     data: StoryCreate, user: CurrentUser, session: SessionDep
 ) -> StoryOwnedOut | StoryOut:
     check_signature(session, data.character_id, user)
+    if data.reply_to_id is not None:
+        check_reply_target(session, data.reply_to_id, user)
     check_room_for_a_draft(session, user)
     throttle(session, "story", str(user.id), limit=CREATE_LIMIT, window=CREATE_WINDOW)
     story = Story(user_id=user.id, **data.model_dump())
@@ -254,11 +325,21 @@ def update_story(
     story = load_mine(session, story_id, user)
     changes = data.model_dump(exclude_unset=True)
     # Seule la précision peut s'effacer : le reste se remplace, sans jamais rester vide.
-    for field in ("title", "body", "content_warnings", "character_id"):
+    for field in (
+        "title",
+        "body",
+        "content_warnings",
+        "character_id",
+        "open_to_replies",
+    ):
         if field in changes and changes[field] is None:
             raise field_error(field, "Ce champ ne peut pas être vide")
     if "character_id" in changes:
         check_signature(session, changes["character_id"], user)
+    # Le même lien se renvoie sans rien vérifier : fermer n'empêche que les nouvelles réponses.
+    target = changes.get("reply_to_id")
+    if target is not None and target != story.reply_to_id:
+        check_reply_target(session, target, user, story)
     if story.published_at is not None and changes.get("body", story.body).strip() == "":
         raise field_error("body", "Une histoire publiée ne peut pas être vide")
     for field, value in changes.items():
@@ -280,6 +361,12 @@ def publish_story(
         if story.character_id is None:
             raise field_error(
                 "character_id", "Choisis un personnage pour signer cette histoire"
+            )
+        # Une réponse encore en brouillon est une nouvelle réponse : l'histoire doit être ouverte.
+        if story.reply_to is not None and not story.reply_to.open_to_replies:
+            raise field_error(
+                "reply_to_id",
+                "Cette histoire ne prend plus de réponses : retire le lien pour publier",
             )
         throttle(
             session, "publish", str(user.id), limit=PUBLISH_LIMIT, window=PUBLISH_WINDOW
@@ -307,6 +394,40 @@ def delete_story(story_id: int, user: CurrentUser, session: SessionDep) -> None:
     if story.user_id != user.id and not can(user, Capability.DELETE_ANY):
         raise HTTPException(status_code=403, detail="Ce n'est pas ton histoire")
     session.delete(story)
+    session.commit()
+
+
+def own_reply(session: Session, story_id: int, reply_id: int, user: User) -> None:
+    """Une réponse à une de mes histoires, ou 404."""
+    load_mine(session, story_id, user)
+    reply = session.get(Story, reply_id)
+    if reply is None or reply.reply_to_id != story_id or reply.published_at is None:
+        raise HTTPException(status_code=404, detail="Réponse introuvable")
+
+
+@router.put("/{story_id}/replies/{reply_id}/detached", status_code=204)
+def detach_reply(
+    story_id: int, reply_id: int, user: CurrentUser, session: SessionDep
+) -> None:
+    """L'auteur détache une réponse de son histoire (#107) : elle reste en ligne, sur la fiche
+    de qui l'a écrite. Personne n'efface le texte d'un autre ; l'autre n'en est pas prévenu."""
+    own_reply(session, story_id, reply_id, user)
+    if session.get(DetachedReply, (story_id, reply_id)) is None:
+        session.add(DetachedReply(origin_id=story_id, reply_id=reply_id))
+    session.commit()
+
+
+@router.delete("/{story_id}/replies/{reply_id}/detached", status_code=204)
+def reattach_reply(
+    story_id: int, reply_id: int, user: CurrentUser, session: SessionDep
+) -> None:
+    """Détachée par erreur, ou on a changé d'avis : elle revient, même réponses fermées."""
+    own_reply(session, story_id, reply_id, user)
+    session.execute(
+        delete(DetachedReply).where(
+            DetachedReply.origin_id == story_id, DetachedReply.reply_id == reply_id
+        )
+    )
     session.commit()
 
 

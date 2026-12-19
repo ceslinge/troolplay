@@ -59,6 +59,16 @@ class StoryCharacter(BaseModel):
     server: ServerOut | None
 
 
+class ReplyTarget(BaseModel):
+    """L'histoire à laquelle une autre répond (#107) : de quoi la nommer et y mener."""
+
+    model_config = ConfigDict(from_attributes=True)
+
+    id: int
+    title: str
+    character: StoryCharacter | None
+
+
 class StoryFields(BaseModel):
     model_config = ConfigDict(extra="forbid")
 
@@ -67,6 +77,9 @@ class StoryFields(BaseModel):
     content_warnings: Warnings | None = None
     content_note: Note = None
     author_note: AuthorNote = None
+    # Répondre par une histoire (#107) : celle à laquelle on répond, ou null pour retirer le lien.
+    reply_to_id: int | None = None
+    open_to_replies: bool | None = None
 
 
 class StoryCreate(StoryFields):
@@ -74,6 +87,7 @@ class StoryCreate(StoryFields):
     title: Title
     body: Body = ""
     content_warnings: Warnings = []
+    open_to_replies: bool = True
 
 
 class StoryUpdate(StoryFields):
@@ -96,6 +110,9 @@ class StorySummary(BaseModel):
     # tous ceux de celui qui signe (#198, revue de sécurité du 16 décembre).
     link_removed: bool = False
     author_blocked: bool = False
+    # Répondre par une histoire (#107) : à quoi elle répond, et combien lui répondent.
+    reply_to: ReplyTarget | None = Field(None, validation_alias="shown_reply_to")
+    replies: int = Field(0, validation_alias="reply_count")
 
     @computed_field
     def reading_minutes(self) -> int:
@@ -160,6 +177,12 @@ class StoryOut(BaseModel):
     kept: bool = False
     # Les personnages cités que ce lecteur peut voir (#130) : les autres restent du texte.
     mentions: list[CharacterSummary] = []
+    # Répondre par une histoire (#107).
+    reply_to: ReplyTarget | None = Field(None, validation_alias="shown_reply_to")
+    open_to_replies: bool = True
+    replies: list[StorySummary] = []
+    # Pour son seul auteur : les réponses qu'il a détachées, pour les rattacher.
+    detached_replies: list[StorySummary] = []
 
     @computed_field
     def published(self) -> bool:
