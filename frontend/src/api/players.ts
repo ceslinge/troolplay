@@ -5,8 +5,9 @@ import { apiFetch } from './client'
 export type Player = {
   pseudo: string
   characters: CharacterSummary[]
-  /** Pour moi seul : je le suis (#136). */
+  /** Pour moi seul : je le suis (#136), je l'ignore (#241). */
   followed: boolean
+  ignored: boolean
 }
 
 export const fetchPlayer = (pseudo: string) => apiFetch<Player>(`/players/${encodeURIComponent(pseudo)}`)

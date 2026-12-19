@@ -36,3 +36,14 @@ STORY_TEXT = "Le vent tournait. *Encore une nuit sans sommeil*, pensa-t-elle."
 def journal(session: Session) -> list[ModerationAction]:
     """Les lignes du journal de modération, de la plus ancienne à la plus récente."""
     return list(session.scalars(select(ModerationAction).order_by(ModerationAction.id)))
+
+
+# Le pseudo d'un joueur qui montre ses personnages ensemble (#201).
+PSEUDO = "Joueur-de-test"
+
+
+def show_together(client: TestClient, on: bool = True) -> None:
+    body: dict = (
+        {"show_together": on, "pseudo": PSEUDO} if on else {"show_together": False}
+    )
+    assert client.patch("/me/player", json=body).status_code == 200

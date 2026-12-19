@@ -108,7 +108,7 @@ def test_ignored_characters_stay_out_of_the_page(
     me: TestClient, stranger: TestClient, two: tuple[int, int]
 ) -> None:
     together(me)
-    stranger.put(f"/me/ignored/{two[1]}")
+    stranger.put(f"/me/ignored/characters/{two[1]}")
 
     assert names(stranger.get("/players/Joueur-de-test")) == ["Maëlis"]
 

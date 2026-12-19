@@ -13,7 +13,7 @@ import MentionActions from '../components/MentionActions'
 import RetreatControl from '../components/RetreatControl'
 import Seal from '../components/Seal'
 import Section from '../components/Section'
-import { IgnoreForm, IgnoredBanner } from '../components/IgnoreControl'
+import { IgnoreCharacterButton, IgnoredNote, IgnoreForm } from '../components/IgnoreControl'
 import { FollowCharacterButton } from '../components/FollowControl'
 import MoreMenu from '../components/MoreMenu'
 import ReportForm from '../components/ReportForm'
@@ -147,7 +147,6 @@ function CharacterPage() {
     <Place back={`à la fiche ${ofName(c.name)}`}>
     <main className={styles.page}>
       <PageTitle>{c.name}</PageTitle>
-      <IgnoredBanner character={c} />
       <Sheet as="section" contentClassName={styles.header} seed={`${c.id}-entete`} age={age}>
         {/* En attendant de vrais portraits (#177), le sceau en grand. */}
         <Seal character={c} size="xl" />
@@ -159,14 +158,15 @@ function CharacterPage() {
           {c.player && <SamePlayer pseudo={c.player} characterId={c.id} />}
           <div className={styles.actions}>
             <FollowCharacterButton character={c} />
+            <IgnoreCharacterButton character={c} onAsk={() => setPanel('ignore')} />
             <MoreMenu
               label={`Plus d'actions sur ${c.name}`}
               items={[
                 member && !c.is_mine && { label: 'Signaler cette fiche', onSelect: () => setPanel('report') },
-                member && !c.is_mine && !c.ignored && { label: `Ignorer ${c.name}`, onSelect: () => setPanel('ignore') },
               ]}
             />
           </div>
+          <IgnoredNote character={c} />
           {c.is_mine && (
             <div className={styles.ownerActions}>
               <Link to={`/personnages/${c.id}/modifier`} className={`${buttons.button} ${buttons.secondary}`}>

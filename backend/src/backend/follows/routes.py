@@ -17,10 +17,11 @@ from backend.characters.routes import load_character
 from backend.characters.schemas import CharacterSummary
 from backend.db import Base, SessionDep
 from backend.errors import field_error
-from backend.follows.filters import followed_by, showing_players
+from backend.follows.filters import followed_by
 from backend.follows.models import FollowedCharacter, FollowedPlayer, KeptStory
-from backend.ignores.filters import not_ignored
-from backend.ignores.models import IgnoredCharacter
+from backend.ignores.filters import how_ignored, not_ignored
+from backend.ignores.models import IgnoredCharacter, IgnoredPlayer
+from backend.players.filters import showing_players
 from backend.players.routes import key_of, public_player
 from backend.stories.models import Story
 from backend.stories.routes import WITH_CHARACTER, load_story
@@ -102,6 +103,8 @@ def follow_character(
     character = load_character(session, character_id, user)
     if character.user_id == user.id:
         raise field_error("id", "On ne suit pas ses propres personnages")
+    if how_ignored(session, user, character) == "player":
+        raise field_error("id", "Tu ignores son joueur : ne plus l'ignorer d'abord")
     add(
         session,
         FollowedCharacter,
@@ -140,6 +143,12 @@ def follow_player(pseudo: str, user: CurrentUser, session: SessionDep) -> Respon
     if player.id == user.id:
         raise field_error("id", "On ne se suit pas soi-même")
     add(session, FollowedPlayer, user, "joueurs suivis", player_id=player.id)
+    # On ne suit pas ce qu'on fuit : il quitte les ignorés (#241).
+    session.execute(
+        delete(IgnoredPlayer).where(
+            IgnoredPlayer.user_id == user.id, IgnoredPlayer.player_id == player.id
+        )
+    )
     session.commit()
     return Response(status_code=204)
 

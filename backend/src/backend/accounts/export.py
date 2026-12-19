@@ -20,7 +20,7 @@ from backend.accounts.throttle import throttle
 from backend.characters.models import Character
 from backend.db import SessionDep
 from backend.follows.models import FollowedCharacter, FollowedPlayer, KeptStory
-from backend.ignores.models import IgnoredCharacter
+from backend.ignores.models import IgnoredCharacter, IgnoredPlayer
 from backend.moderation.models import Contest, ModerationAction, Report
 from backend.stories.models import DetachedReply, Story
 from backend.support.models import Conversation
@@ -89,6 +89,12 @@ def export(session, user: User) -> dict[str, Any]:
         "ignored_characters": [
             row(i) | {"name": session.get(Character, i.character_id).name}
             for i in ignored
+        ],
+        "ignored_players": [
+            row(i) | {"pseudo": session.get(User, i.player_id).pseudo}
+            for i in session.scalars(
+                select(IgnoredPlayer).where(IgnoredPlayer.user_id == user.id)
+            )
         ],
         # Ceux que je suis et ce que je garde (#136) : le joueur par son pseudo, jamais son compte.
         "followed_characters": [

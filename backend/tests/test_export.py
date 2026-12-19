@@ -53,7 +53,7 @@ def test_i_download_what_the_site_keeps_about_me(
             "gender": "feminine",
         },
     ).json()
-    me.put(f"/me/ignored/{theirs['id']}")
+    me.put(f"/me/ignored/characters/{theirs['id']}")
     stranger_story = stranger.post(
         "/stories",
         json={"character_id": theirs["id"], "title": "Ailleurs", "body": TEXT},

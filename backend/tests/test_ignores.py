@@ -8,7 +8,7 @@ TEXT = "Le vent tournait. Encore une nuit sans sommeil, pensa-t-elle."
 
 
 def ignore(client: TestClient, character_id: int) -> int:
-    return client.put(f"/me/ignored/{character_id}").status_code
+    return client.put(f"/me/ignored/characters/{character_id}").status_code
 
 
 def test_ignoring_takes_them_out_of_my_directory_only(
@@ -83,12 +83,12 @@ def test_the_sheet_stays_open_and_says_so_to_me_alone(
 ) -> None:
     ignore(stranger, mine)
 
-    assert stranger.get(f"/characters/{mine}").json()["ignored"] is True
-    assert me.get(f"/characters/{mine}").json()["ignored"] is False
+    assert stranger.get(f"/characters/{mine}").json()["ignored"] == "character"
+    assert me.get(f"/characters/{mine}").json()["ignored"] is None
 
 
 def test_one_does_not_ignore_oneself(me: TestClient, mine: int) -> None:
-    response = me.put(f"/me/ignored/{mine}")
+    response = me.put(f"/me/ignored/characters/{mine}")
 
     assert response.status_code == 422
 
@@ -98,24 +98,24 @@ def test_ignoring_twice_changes_nothing_and_can_be_undone(
 ) -> None:
     assert ignore(stranger, mine) == 204
     assert ignore(stranger, mine) == 204
-    assert [c["id"] for c in stranger.get("/me/ignored").json()["items"]] == [mine]
+    assert [c["id"] for c in stranger.get("/me/ignored").json()["characters"]] == [mine]
 
-    assert stranger.delete(f"/me/ignored/{mine}").status_code == 204
+    assert stranger.delete(f"/me/ignored/characters/{mine}").status_code == 204
 
-    assert stranger.get("/me/ignored").json()["items"] == []
+    assert stranger.get("/me/ignored").json()["characters"] == []
     assert stranger.get(f"/characters?server_id={server.id}").json()["total"] == 1
 
 
 def test_a_hidden_or_unknown_character_cannot_be_ignored(
     stranger: TestClient,
 ) -> None:
-    assert stranger.put("/me/ignored/999999").status_code == 404
+    assert stranger.put("/me/ignored/characters/999999").status_code == 404
 
 
 def test_ignoring_needs_a_session(client: TestClient, mine: int) -> None:
     client.delete("/session")
 
-    assert client.put(f"/me/ignored/{mine}").status_code == 401
+    assert client.put(f"/me/ignored/characters/{mine}").status_code == 401
     assert client.get("/me/ignored").status_code == 401
 
 
@@ -125,5 +125,5 @@ def test_nobody_learns_who_ignores_whom(
     ignore(stranger, mine)
 
     # Le propriétaire ne voit rien changer, sur sa fiche comme dans ses listes.
-    assert me.get(f"/characters/{mine}").json()["ignored"] is False
+    assert me.get(f"/characters/{mine}").json()["ignored"] is None
     assert "ignored" not in me.get("/me/characters").json()["items"][0]

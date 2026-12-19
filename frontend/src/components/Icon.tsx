@@ -5,6 +5,14 @@ const PATHS = {
       <circle cx="12" cy="12" r="3" />
     </>
   ),
+  // Ignorer (#241) : l'œil barré, ne plus le voir passer.
+  'eye-off': (
+    <>
+      <path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12z" />
+      <circle cx="12" cy="12" r="3" />
+      <path d="M4 3l16 18" />
+    </>
+  ),
   path: (
     <>
       <path d="M6 21c0-4 4-5 6-7s1-5 4-7 4-3 4-3" />

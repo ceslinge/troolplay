@@ -460,19 +460,19 @@ Ni les traces masquées, ni celles d'un personnage masqué.
 Décoché par défaut : le lien entre un compte et ses personnages n'est pas affiché (décision 6). Qui le choisit publie une page de joueur (décision 33).
 
 - `PATCH /api/me/player` avec `{"show_together": true, "pseudo": "Camesl"}`. Le pseudo : 2 à 30 caractères, des lettres, des chiffres, des espaces et `. ' - _`, unique sans tenir compte des majuscules ni des accents (422 sur `pseudo` s'il est pris). Cocher sans pseudo, ni en avoir déjà un : 422 sur `pseudo`. `{"show_together": false}` retire la page ; le pseudo est gardé pour la prochaine fois. Réponse : `{"show_together", "pseudo"}`. `GET /api/me` les porte aussi.
-- `GET /api/players/{pseudo}`, accessible sans compte, retrouve le pseudo sans majuscules ni accents : `{"pseudo", "characters": [résumés de fiche]}`, ses personnages visibles dans son ordre, sauf ceux gardés à part et ceux que le lecteur ignore. 404 si personne ne montre ses personnages sous ce nom (sans dire s'il existe), ou si le compte est suspendu.
+- `GET /api/players/{pseudo}`, accessible sans compte, retrouve le pseudo sans majuscules ni accents : `{"pseudo", "characters": [résumés de fiche]}`, ses personnages visibles dans son ordre, sauf ceux gardés à part et ceux que le lecteur ignore un par un (ignorer le joueur lui-même ne les retire pas de sa page : on y vient exprès). `followed` et `ignored` disent, au lecteur seul, s'il suit ou ignore ce joueur. 404 si personne ne montre ses personnages sous ce nom (sans dire s'il existe), ou si le compte est suspendu.
 - Une fiche porte `player`, le pseudo, quand son joueur montre ses personnages ensemble et ne la garde pas à part ; sinon `null`.
 - `apart` (`PATCH /api/characters/{id}`) garde une fiche à part : elle ne figure pas sur la page du joueur et ne porte pas de `player`. Seul son propriétaire voit ce champ.
 
-## Ignorer un personnage
+## Ignorer un personnage ou un joueur
 
-Pour ne plus croiser un personnage, sans que personne soit sanctionné (#112). Connecté.
+Pour ne plus croiser un personnage, ou tous ceux d'un joueur, sans que personne soit sanctionné (#112, #241). Connecté. C'est un filtre sur ce que je lis, pas un blocage : celui que j'ignore peut toujours me lire, me citer, me répondre.
 
-- `PUT /api/me/ignored/{id}` : l'ignorer. 204, et le refaire ne change rien. 404 si je ne peux pas le lire, 422 si c'est un des miens.
-- `DELETE /api/me/ignored/{id}` : ne plus l'ignorer. 204.
-- `GET /api/me/ignored` : mes personnages ignorés, résumés, le dernier ignoré d'abord.
+- `PUT /api/me/ignored/characters/{id}` : ignorer un personnage. 204, et le refaire ne change rien. 404 si je ne peux pas le lire, 422 si c'est un des miens. On cesse alors de le suivre. `DELETE` : ne plus l'ignorer, 204.
+- `PUT /api/me/ignored/players/{pseudo}` : ignorer un joueur qui montre ses personnages ensemble (#201) : tous ceux qu'il montre, et ceux à venir, jamais ceux qu'il garde à part. 404 comme sa page, 422 pour soi-même. On cesse alors de le suivre, lui et ceux de ses personnages qu'on suivait un par un ; le suivre de nouveau lève l'ignorance. S'il cesse de se montrer (ou s'il est suspendu), elle s'endort sans rien dire et revient avec lui. `DELETE` : ne plus l'ignorer, 204 qu'il existe ou non.
+- `GET /api/me/ignored` : `{"characters": [résumés], "players": [{"pseudo"}]}`, le dernier ignoré d'abord, sans les joueurs qui ne se montrent plus.
 
-Il disparaît alors de mes listes : l'annuaire, « Qui traîne ici ? », les histoires du serveur et l'accueil. Sa fiche et ses histoires restent lisibles par un lien ; sur sa fiche, `ignored: true` me le rappelle, et sa liste d'histoires reste complète. On ignore un personnage, jamais un joueur : tous les personnages d'un compte disparaissant d'un coup diraient qu'ils ont le même joueur (décision 6). Personne d'autre ne sait qui ignore qui.
+Ils disparaissent alors de ce que je lis : l'annuaire, « Qui traîne ici ? », l'accueil, les histoires et les traces des listes, les réponses sous une histoire, « Cité dans » ; une mention vers eux s'affiche en texte simple. Leurs fiches et leurs histoires restent lisibles par un lien ; sur une fiche, `ignored` vaut `"character"` ou `"player"` pour me le rappeler, et sa liste d'histoires reste complète. Un joueur ne s'ignore en entier que s'il montre lui-même ses personnages ensemble : sinon, tous les personnages d'un compte disparaissant d'un coup diraient qu'ils ont le même joueur (décision 6). Suivre un personnage qu'on ignore par son joueur : 422. Personne d'autre ne sait qui ignore qui.
 
 ## Suivre, garder (#136)
 
@@ -586,7 +586,7 @@ Une conversation close s'efface au bout d'un an, au moment où l'on liste les co
 
 ### Exporter ses données (#55)
 
-`GET /api/me/export` : un fichier JSON à télécharger (`Content-Disposition: attachment`), avec tout ce que le site garde de la personne : `account`, `characters` (et leurs `hangouts`), `stories` (brouillons compris), `ignored_characters`, `reports_sent`, `decisions_about_me`, `contests`, `requests_to_the_team` (et leurs `messages`). Les colonnes viennent des modèles ; en sont retirés les secrets (`password_hash`) et tout ce qui désigne un autre compte (`actor_id`, `author_id`, `reported_user_id`, la copie du contenu signalé…). Ouvert aussi à un compte suspendu (`SessionUser`). 10 exports par jour au plus.
+`GET /api/me/export` : un fichier JSON à télécharger (`Content-Disposition: attachment`), avec tout ce que le site garde de la personne : `account`, `characters` (et leurs `hangouts`), `stories` (brouillons compris), `ignored_characters`, `ignored_players` (le joueur par son pseudo), `reports_sent`, `decisions_about_me`, `contests`, `requests_to_the_team` (et leurs `messages`). Les colonnes viennent des modèles ; en sont retirés les secrets (`password_hash`) et tout ce qui désigne un autre compte (`actor_id`, `author_id`, `reported_user_id`, la copie du contenu signalé…). Ouvert aussi à un compte suspendu (`SessionUser`). 10 exports par jour au plus.
 
 ### Le journal
 

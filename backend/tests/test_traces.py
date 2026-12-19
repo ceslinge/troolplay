@@ -90,7 +90,7 @@ def test_ignored_characters_are_left_out_except_on_their_own_sheet(
     me: TestClient, stranger: TestClient, mine: int, nerée: int, server: GameServer
 ) -> None:
     trace = note(me, mine, f"Croisé @[Nérée]({nerée}).")
-    stranger.put(f"/me/ignored/{mine}")
+    stranger.put(f"/me/ignored/characters/{mine}")
 
     assert ids(stranger, server_id=server.id) == []
     assert ids(stranger, character_id=nerée) == []

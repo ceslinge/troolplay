@@ -1,4 +1,3 @@
-from datetime import UTC, datetime
 from typing import Literal
 
 from sqlalchemy import ColumnElement, and_, false, or_, select
@@ -7,20 +6,8 @@ from sqlalchemy.orm import Session
 from backend.accounts.models import User
 from backend.characters.models import Character
 from backend.follows.models import FollowedCharacter, FollowedPlayer
-from backend.ignores.filters import not_ignored
-from backend.ignores.models import IgnoredCharacter
-
-
-def showing_players():
-    """Les joueurs qui montrent leurs personnages ensemble en ce moment (#201) : les seuls
-    qu'un suivi de joueur atteint. Un joueur qui ne les montre plus, ou suspendu, endort ce
-    suivi sans que rien ne le dise."""
-    return and_(
-        User.show_together,
-        User.pseudo.is_not(None),
-        User.email_verified_at.is_not(None),
-        User.active(datetime.now(UTC)),
-    )
+from backend.ignores.filters import how_ignored, not_ignored
+from backend.players.filters import showing_players, through_player
 
 
 def followed_players(viewer: User):
@@ -59,18 +46,10 @@ def how_followed(
 ) -> Literal["character", "player"] | None:
     """Comment cette personne suit ce personnage : lui-même, par son joueur, ou pas. Ignoré,
     il n'est pas suivi : sa fiche ne dit pas « Suivi avec … » sous le bandeau qui le dit écarté."""
-    if viewer is None or session.get(IgnoredCharacter, (viewer.id, character.id)):
+    if viewer is None or how_ignored(session, viewer, character):
         return None
     if session.get(FollowedCharacter, (viewer.id, character.id)):
         return "character"
-    if (
-        not character.apart
-        and character.user_id is not None
-        and session.scalar(
-            followed_players(viewer).where(
-                FollowedPlayer.player_id == character.user_id
-            )
-        )
-    ):
+    if through_player(session, followed_players(viewer), character):
         return "player"
     return None

@@ -14,7 +14,7 @@ Le responsable des données est l'éditeur du site, joignable à contact@troolpl
 | Ton mot de passe | te connecter. On n'en garde qu'une empreinte, impossible à retransformer en mot de passe, même pour nous | tant que ton compte existe |
 | Tes personnages, histoires et brouillons, et les réponses que tu as détachées des tiennes | les afficher, c'est le but du site | jusqu'à ce que tu les supprimes, ou ton compte |
 | Ton pseudo de joueur, si tu en choisis un | nommer ta page de joueur, si tu montres tes personnages ensemble | jusqu'à ce que tu le changes, ou ton compte |
-| Les personnages que tu ignores | les retirer de tes listes ; personne d'autre ne le sait | tant que ton compte existe, ou jusqu'à ce que tu ne les ignores plus |
+| Les personnages et les joueurs que tu ignores | les retirer de tes listes ; personne d'autre ne le sait | tant que ton compte existe, ou jusqu'à ce que tu ne les ignores plus |
 | Les personnages et les joueurs que tu suis, les histoires que tu gardes | te montrer d'abord ce qu'ils font, retrouver ce que tu veux relire ; personne d'autre ne le sait, et rien ne les compte | tant que ton compte existe, ou jusqu'à ce que tu les retires |
 | Les signalements | permettre la modération | jusqu'à leur traitement. La copie du contenu signalé est alors effacée |
 | Ton adresse IP, dans les journaux du serveur | protéger le site contre les abus | 30 jours |
@@ -47,7 +47,7 @@ Tu peux à tout moment :
 
 - consulter et corriger tes données depuis ton compte ;
 - supprimer ton compte, ce qui efface tes données. Elles disparaissent aussi des sauvegardes au fur et à mesure qu'elles expirent, en 35 jours au plus ;
-- télécharger une copie de tes données depuis ton compte, rubrique « Mes données », même si ton compte est suspendu. C'est un fichier JSON, lisible par un autre site comme par toi : ton compte (sans ton mot de passe), tes personnages et leurs lieux, tes histoires et brouillons, les personnages que tu ignores, ceux que tu suis et les histoires que tu gardes, tes signalements, les décisions qui te concernent et tes contestations, tes échanges avec l'équipe. Il ne contient rien sur les autres : ni qui tu as signalé, ni qui, dans l'équipe, a décidé ou répondu ;
+- télécharger une copie de tes données depuis ton compte, rubrique « Mes données », même si ton compte est suspendu. C'est un fichier JSON, lisible par un autre site comme par toi : ton compte (sans ton mot de passe), tes personnages et leurs lieux, tes histoires et brouillons, les personnages et les joueurs que tu ignores, ceux que tu suis et les histoires que tu gardes, tes signalements, les décisions qui te concernent et tes contestations, tes échanges avec l'équipe. Il ne contient rien sur les autres : ni qui tu as signalé, ni qui, dans l'équipe, a décidé ou répondu ;
 - poser une question sur tes données, depuis ton compte (« Écrire à l'équipe ») ou à contact@troolplay.fr.
 
 On te répond sous un mois au plus. Si ça ne te convient pas, tu peux saisir la CNIL (cnil.fr).

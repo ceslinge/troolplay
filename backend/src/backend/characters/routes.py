@@ -31,8 +31,7 @@ from backend.characters.seals import SealEmblem, SealForm, SealWax
 from backend.db import SessionDep
 from backend.errors import field_error
 from backend.follows.filters import followed_by, how_followed
-from backend.ignores.filters import not_ignored
-from backend.ignores.models import IgnoredCharacter
+from backend.ignores.filters import how_ignored, not_ignored
 from backend.players.routes import player_of
 from backend.servers.models import GameServer
 
@@ -204,8 +203,8 @@ def read_character(
 ) -> CharacterOwnedOut | CharacterOut:
     character = load_character(session, character_id, viewer)
     shown = present(character, viewer)
-    if viewer is not None and session.get(IgnoredCharacter, (viewer.id, character_id)):
-        shown = shown.model_copy(update={"ignored": True})
+    if ignored := how_ignored(session, viewer, character):
+        shown = shown.model_copy(update={"ignored": ignored})
     if followed := how_followed(session, viewer, character):
         shown = shown.model_copy(update={"followed": followed})
     return shown

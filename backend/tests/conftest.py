@@ -166,6 +166,14 @@ def mine(me: TestClient, server: GameServer) -> int:
 
 
 @pytest.fixture
+def oswin(me: TestClient, server: GameServer) -> int:
+    """Un second personnage du même joueur."""
+    return me.post(
+        "/characters", json={"name": "Oswin", "server_id": server.id}
+    ).json()["id"]
+
+
+@pytest.fixture
 def story(me: TestClient, mine: int) -> int:
     """Une histoire publiée du propriétaire, signée par son personnage."""
     created = me.post(

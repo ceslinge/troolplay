@@ -192,9 +192,9 @@ def test_ignored_hidden_or_gone(
 ) -> None:
     answer = reply(stranger, theirs, story)
 
-    me.put(f"/me/ignored/{theirs}")
+    me.put(f"/me/ignored/characters/{theirs}")
     assert replies(me, story) == []
-    me.delete(f"/me/ignored/{theirs}")
+    me.delete(f"/me/ignored/characters/{theirs}")
 
     session.get(Character, theirs).hidden_at = datetime.now(UTC)
     session.flush()
