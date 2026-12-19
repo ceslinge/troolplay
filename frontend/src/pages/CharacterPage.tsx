@@ -5,7 +5,7 @@ import { type Character, fetchCharacter } from '../api/characters'
 import { fetchStories } from '../api/stories'
 import CharacterTraces from '../components/CharacterTraces'
 import CopyButton from '../components/CopyButton'
-import type { IconName } from '../components/Icon'
+import Icon, { type IconName } from '../components/Icon'
 import Medallion from '../components/Medallion'
 import SamePlayer from '../components/SamePlayer'
 import MentionActions from '../components/MentionActions'
@@ -34,6 +34,8 @@ type SectionData = {
   id: string
   icon: IconName
   title: string
+  /** Son nom court, dans les onglets en tête de fiche (#229). */
+  tab: string
   text: string | null
   tone?: 'rumor'
 }
@@ -43,6 +45,7 @@ function sectionsOf(c: Character): SectionData[] {
     {
       id: 'apparence',
       icon: 'eye',
+      tab: 'Allure',
       title: agree(c.gender, {
         feminine: 'À quoi on la reconnaît',
         masculine: 'À quoi on le reconnaît',
@@ -50,16 +53,18 @@ function sectionsOf(c: Character): SectionData[] {
       }),
       text: c.appearance,
     },
-    { id: 'caractere', icon: 'mask', title: 'Son caractère', text: c.personality },
+    { id: 'caractere', icon: 'mask', tab: 'Caractère', title: 'Son caractère', text: c.personality },
     {
       id: 'histoire',
       icon: 'path',
+      tab: 'Passé',
       title: agree(c.gender, { feminine: "D'où elle vient", masculine: "D'où il vient", neutral: 'Son histoire' }),
       text: c.backstory,
     },
     {
       id: 'quete',
       icon: 'compass',
+      tab: 'Quête',
       title: agree(c.gender, {
         feminine: "Ce qu'elle cherche",
         masculine: "Ce qu'il cherche",
@@ -70,10 +75,11 @@ function sectionsOf(c: Character): SectionData[] {
     {
       id: 'failles',
       icon: 'chain',
+      tab: 'Failles',
       title: agree(c.gender, { feminine: 'Ce qui la perdra', masculine: 'Ce qui le perdra', neutral: 'Ses failles' }),
       text: c.flaws,
     },
-    { id: 'rumeurs', icon: 'bubbles', title: "Ce qu'on raconte au comptoir", text: c.rumors, tone: 'rumor' },
+    { id: 'rumeurs', icon: 'bubbles', tab: 'Rumeurs', title: "Ce qu'on raconte au comptoir", text: c.rumors, tone: 'rumor' },
   ]
   return sections.filter((section) => section.text)
 }
@@ -188,18 +194,19 @@ function CharacterPage() {
       {panel === 'report' && <ReportForm target="character" targetId={c.id} onClose={() => setPanel(null)} />}
       {panel === 'ignore' && <IgnoreForm character={c} onClose={() => setPanel(null)} />}
 
+      {/* Des onglets nommés (#229) : on sait où chacun mène sans deviner une icône. */}
       <nav className={`paper-tag ${styles.summary}`} aria-label="Sections de la fiche">
-        {sections.map((section) => (
-          <a key={section.id} href={`#${section.id}`} title={section.title} aria-label={section.title}>
-            <Medallion icon={section.icon} />
+        {[
+          ...sections.map((s) => ({ id: s.id, icon: s.icon, tab: s.tab })),
+          { id: 'en-jeu', icon: 'pin' as const, tab: 'En jeu' },
+          { id: 'histoires', icon: 'quill' as const, tab: 'Histoires' },
+          { id: 'traces', icon: 'crossed' as const, tab: 'Croisés en jeu' },
+        ].map((link) => (
+          <a key={link.id} href={`#${link.id}`}>
+            <Icon name={link.icon} size={16} />
+            {link.tab}
           </a>
         ))}
-        <a href="#en-jeu" title={findTitle} aria-label={findTitle}>
-          <Medallion icon="pin" />
-        </a>
-        <a href="#histoires" title="Ses histoires" aria-label="Ses histoires">
-          <Medallion icon="quill" />
-        </a>
       </nav>
 
       <div className={styles.columns}>
@@ -287,7 +294,7 @@ function CharacterPage() {
       </section>
 
       <section id="traces" className={styles.stories} aria-labelledby="traces-titre">
-        <CharacterTraces character={c} heading={{ id: 'traces-titre', title: 'Croisés en jeu', icon: 'pin' }} />
+        <CharacterTraces character={c} heading={{ id: 'traces-titre', title: 'Croisés en jeu', icon: 'crossed' }} />
       </section>
 
       <CitedIn character={c} member={Boolean(member)} />
