@@ -157,3 +157,8 @@
   flex-direction: column;
 }
 
+
+/* Garder, et les gestes rares derrière « ⋯ » (#229). */
+.actions {
+  composes: withMore from '../components/MoreMenu.module.css';
+}

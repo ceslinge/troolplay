@@ -43,8 +43,20 @@
 }
 
 .facts {
+  display: flex;
+  flex-wrap: wrap;
+  column-gap: 0.375rem;
   font-size: 0.875rem;
   color: var(--encre-douce);
+}
+
+.facts > span {
+  white-space: nowrap;
+}
+
+.facts > * + *::before {
+  content: '·';
+  margin-right: 0.375rem;
 }
 
 .hook {

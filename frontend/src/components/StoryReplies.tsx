@@ -7,6 +7,7 @@ import { ofName, plural } from '../lib/text'
 import buttons from './Button.module.css'
 import Button from './Button'
 import Icon from './Icon'
+import MoreMenu from './MoreMenu'
 import Seal from './Seal'
 import StoryCard from './StoryCard'
 import styles from './StoryReplies.module.css'
@@ -82,16 +83,18 @@ function StoryReplies({ story }: { story: Story }) {
                 showReplyTo={false}
                 footer={
                   mine && (
-                    <button
-                      type="button"
-                      className="action-link"
-                      onClick={() => {
-                        setUndo({ reply: r, at: i })
-                        detach.mutate(r, { onError: () => setUndo(null) })
-                      }}
-                    >
-                      Détacher de mon histoire
-                    </button>
+                    <MoreMenu
+                      label={`Plus d'actions sur la réponse ${r.title}`}
+                      items={[
+                        {
+                          label: 'Détacher de mon histoire',
+                          onSelect: () => {
+                            setUndo({ reply: r, at: i })
+                            detach.mutate(r, { onError: () => setUndo(null) })
+                          },
+                        },
+                      ]}
+                    />
                   )
                 }
               />

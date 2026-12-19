@@ -25,9 +25,7 @@ type Props = {
  * panneau, son sceau pressé à cheval sur le coin ; une sur trois tient par un bout de ruban adhésif.
  */
 function CharacterCard({ character: c, pinned = false, preview = false, showServer = false }: Props) {
-  const facts = [showServer && c.server?.name, c.class && CLASS_LABELS[c.class], c.level && `niv. ${c.level}`]
-    .filter(Boolean)
-    .join(' · ')
+  const facts = [showServer && c.server?.name, c.class && CLASS_LABELS[c.class], c.level && `niv. ${c.level}`].filter(Boolean)
   const schedule = formatSchedule(c.play_days, c.play_periods)
   const fastener = pinned ? 'pin' : c.id % 3 === 1 ? 'tape' : undefined
   const followed = useMarks().characters.has(c.id) && !preview
@@ -50,10 +48,17 @@ function CharacterCard({ character: c, pinned = false, preview = false, showServ
           </span>
         </span>
       )}
-      <div className={`${styles.identity} ${followed ? marks.besideRibbon : ''}`}>
-        <h3 className={styles.name}>{c.name}</h3>
+      <div className={styles.identity}>
+        <h3 className={`${styles.name} ${followed ? marks.clearRibbon : ''}`}>{c.name}</h3>
         {c.title && <span className={styles.title}>{c.title}</span>}
-        {facts && <span className={styles.facts}>{facts}</span>}
+        {/* Chaque information d'un tenant : la ligne ne se coupe qu'entre deux. */}
+        {facts.length > 0 && (
+          <span className={styles.facts}>
+            {facts.map((fact) => (
+              <span key={String(fact)}>{fact}</span>
+            ))}
+          </span>
+        )}
       </div>
       {c.hook && <p className={styles.hook}>{quoted(c.hook)}</p>}
       {schedule && <p className={styles.schedule}>{schedule}</p>}

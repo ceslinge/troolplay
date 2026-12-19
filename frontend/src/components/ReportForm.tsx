@@ -2,10 +2,9 @@ import { useMutation } from '@tanstack/react-query'
 import { type FormEvent, useId, useState } from 'react'
 import { ApiError } from '../api/client'
 import { DETAILS_MAX, type ReportIn, type ReportReason, sendReport } from '../api/reports'
-import { useMember } from '../lib/useMe'
 import FormActions from './FormActions'
 import Notice from './Notice'
-import styles from './ReportButton.module.css'
+import styles from './ReportForm.module.css'
 import Field from './Field'
 
 // Dans l'ordre de la charte de modération : du hors-sujet au plus grave.
@@ -29,21 +28,20 @@ type Props = {
   /** Une fiche ou une histoire, par son numéro ; un joueur, par son pseudo (#201). */
   targetId?: number
   pseudo?: string
-  /** Le contenu est-il le mien ? On ne signale pas le sien. */
-  mine: boolean
+  /** Annuler, ou fermer une fois envoyé. */
+  onClose: () => void
 }
 
-/** Un lien discret qui ouvre un petit formulaire : choisir un motif, préciser si besoin, envoyer. */
-function ReportButton({ target, targetId, pseudo, mine }: Props) {
-  const member = useMember()
+/**
+ * Le petit formulaire de signalement, ouvert depuis « ⋯ » (#229) : choisir un motif, préciser si
+ * besoin, envoyer. Celui qui l'ouvre s'assure qu'on peut signaler : membre, et pas son propre contenu.
+ */
+function ReportForm({ target, targetId, pseudo, onClose }: Props) {
   const id = useId()
-  const [open, setOpen] = useState(false)
   const [reason, setReason] = useState<ReportReason | null>(null)
   const [details, setDetails] = useState('')
   const send = useMutation({ mutationFn: sendReport })
   const error = send.error instanceof ApiError ? send.error : null
-
-  if (!member || mine) return null
 
   function submit(event: FormEvent) {
     event.preventDefault()
@@ -56,14 +54,6 @@ function ReportButton({ target, targetId, pseudo, mine }: Props) {
       <Notice tone="success">
         <p>{send.data.detail}</p>
       </Notice>
-    )
-  }
-
-  if (!open) {
-    return (
-      <button type="button" className={`action-link ${styles.open}`} onClick={() => setOpen(true)}>
-        Signaler
-      </button>
     )
   }
 
@@ -103,9 +93,9 @@ function ReportButton({ target, targetId, pseudo, mine }: Props) {
         rows={3}
         maxLength={DETAILS_MAX}
       />
-      <FormActions confirm="Envoyer le signalement" onCancel={() => setOpen(false)} busy={send.isPending} disabled={!reason || needsDetails} />
+      <FormActions confirm="Envoyer le signalement" onCancel={onClose} busy={send.isPending} disabled={!reason || needsDetails} />
     </form>
   )
 }
 
-export default ReportButton
+export default ReportForm
