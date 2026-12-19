@@ -178,18 +178,8 @@ function CharacterPage() {
           {c.inactive && (
             <span className={styles.inactive}>En retrait{c.inactive_note && ` : ${c.inactive_note}`}</span>
           )}
-          {c.hook && (
-            <>
-              <blockquote className={styles.hook}>{quoted(c.hook)}</blockquote>
-              <span className={styles.meta}>
-                {agree(c.gender, {
-                  feminine: "Ce qu'elle répond, en général, quand on l'aborde",
-                  masculine: "Ce qu'il répond, en général, quand on l'aborde",
-                  neutral: 'Sa réponse habituelle quand on vient lui parler',
-                })}
-              </span>
-            </>
-          )}
+          {/* Les guillemets suffisent à dire que c'est ce qu'il répond (#229). */}
+          {c.hook && <blockquote className={styles.hook}>{quoted(c.hook)}</blockquote>}
         </div>
       </Sheet>
       {panel === 'report' && <ReportForm target="character" targetId={c.id} onClose={() => setPanel(null)} />}
