@@ -3,7 +3,7 @@ import { Link } from 'react-router'
 import { detachReply, reattachReply, type Story, type StorySummary } from '../api/stories'
 import { useMember } from '../lib/useMe'
 import { useToggle } from '../lib/useToggle'
-import { plural } from '../lib/text'
+import { ofName, plural } from '../lib/text'
 import buttons from './Button.module.css'
 import Button from './Button'
 import Icon from './Icon'
@@ -59,7 +59,12 @@ function StoryReplies({ story }: { story: Story }) {
               <div key="undo" className={`paper-tag ${styles.undo}`} role="status">
                 <span>
                   Réponse détachée.
-                  {undo!.reply.character && <> Elle reste sur la fiche de {undo!.reply.character.name}.</>}
+                  {undo!.reply.character && (
+                    <>
+                      {' '}
+                      Elle reste sur <Link to={`/personnages/${undo!.reply.character.id}`}>la fiche {ofName(undo!.reply.character.name)}</Link>.
+                    </>
+                  )}
                 </span>
                 <Button
                   variant="secondary"
