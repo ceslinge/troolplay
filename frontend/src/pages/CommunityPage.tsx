@@ -1,5 +1,6 @@
 import { keepPreviousData, useQuery } from '@tanstack/react-query'
 import Place from '../components/Place'
+import Disclosure from '../components/Disclosure'
 import { useEffect, useRef, useState } from 'react'
 import { Link, Navigate, useNavigate, useParams, useSearchParams } from 'react-router'
 import { type DirectoryFilters, fetchCharacters, PAGE_SIZE, type Period } from '../api/characters'
@@ -256,18 +257,6 @@ function CommunityPage({ tab }: { tab: Tab }) {
       )}
       {tab !== 'histoires' && (
         <Sheet className={refining ? undefined : styles.folded} contentClassName={styles.filters}>
-          <Chips
-            legend="Joue le"
-            options={DAY_OPTIONS}
-            value={filters.day}
-            onChange={(day) => setFilter('day', day ? String(day) : undefined)}
-          />
-          <Chips
-            legend="Plutôt"
-            options={PERIOD_OPTIONS}
-            value={filters.period}
-            onChange={(period) => setFilter('period', period)}
-          />
           {tab === 'personnages' && (
             <>
               <label className={styles.field}>
@@ -293,6 +282,25 @@ function CommunityPage({ tab }: { tab: Tab }) {
               {canFilterFollowed && <FollowedOnly checked={followed} onChange={(on) => setFilter('suivis', on ? 'oui' : undefined)} />}
             </>
           )}
+          {/* Un horaire déclaré reste approximatif (#229) : on peut s'en servir, la recherche n'en dépend pas. */}
+          <div className={styles.when}>
+            <Disclosure label="Selon l'horaire indiqué sur la fiche" open={Boolean(filters.day || filters.period)}>
+              <div className={styles.whenChips}>
+                <Chips
+                  legend="Joue le"
+                  options={DAY_OPTIONS}
+                  value={filters.day}
+                  onChange={(day) => setFilter('day', day ? String(day) : undefined)}
+                />
+                <Chips
+                  legend="Plutôt"
+                  options={PERIOD_OPTIONS}
+                  value={filters.period}
+                  onChange={(period) => setFilter('period', period)}
+                />
+              </div>
+            </Disclosure>
+          </div>
         </Sheet>
       )}
 
