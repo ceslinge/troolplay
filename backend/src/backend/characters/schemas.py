@@ -28,6 +28,8 @@ def no_duplicates(values: list) -> list:
 # Les règles des champs, écrites une fois (docs/api.md, « Champs et limites »).
 Name = filled(2, 40)
 Day = Annotated[int, Field(ge=1, le=7)]
+# Large : au-delà de 200, les niveaux Oméga.
+LEVEL_MAX = 99_999
 Days = Annotated[list[Day], AfterValidator(no_duplicates)]
 Periods = Annotated[list[Period], AfterValidator(no_duplicates)]
 
@@ -143,7 +145,7 @@ class CharacterFields(BaseModel):
     apart: bool | None = None
     ingame_name: text(40) = None
     class_: CharacterClass | None = Field(default=None, alias="class")
-    level: Annotated[int | None, Field(ge=1)] = None
+    level: Annotated[int | None, Field(ge=1, le=LEVEL_MAX)] = None
     avatar: text(40) = None
     seal_wax: SealWax | None = None
     seal_form: SealForm | None = None

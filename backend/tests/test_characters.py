@@ -1,6 +1,7 @@
 from typing import Any
 
 import pytest
+from fastapi.testclient import TestClient
 from sqlalchemy import select
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
@@ -110,3 +111,15 @@ def test_two_accounts_cannot_share_an_email_whatever_the_case(
 
     with pytest.raises(IntegrityError):
         session.flush()
+
+
+@pytest.mark.parametrize(
+    ("level", "status"), [(1, 200), (99_999, 200), (0, 422), (100_000, 422)]
+)
+def test_a_level_goes_from_1_to_99999(
+    me: TestClient, mine: int, level: int, status: int
+) -> None:
+    """Au-delà de 200, les niveaux Oméga ; au-delà de 99 999, une erreur de saisie claire."""
+    response = me.patch(f"/characters/{mine}", json={"level": level})
+
+    assert response.status_code == status
