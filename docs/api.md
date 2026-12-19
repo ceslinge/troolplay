@@ -338,17 +338,22 @@ Une histoire appartient à un compte et est signée par un de ses personnages (s
   "published_at": "2026-11-24T20:00:00Z",
   "updated_at": "2026-11-24T21:12:00Z",
   "is_mine": false,
-  "hidden": false
+  "hidden": false,
+  "reply_to": null,
+  "open_to_replies": true,
+  "replies": [],
+  "detached_replies": []
 }
 ```
 
 - `character` vaut `null` si le personnage qui la signait a été supprimé. Son auteur peut la signer d'un autre de ses personnages.
 - `body` est du texte. Le site y met en forme `*italique*` et `**gras**`, rien d'autre : aucun HTML n'est interprété.
 - `hidden` n'apparaît que pour l'auteur et la modération.
+- `reply_to`, `open_to_replies`, `replies`, `detached_replies` : voir « Répondre par une histoire (#107) ».
 
 ### Résumé, pour les listes
 
-Le titre, le personnage, les avertissements, `published_at`, `reading_minutes` (le temps de lecture, à 230 mots par minute, une minute au moins), et `excerpt` : les 200 premiers caractères du texte, sans les astérisques de mise en forme. `excerpt` vaut `null` quand l'histoire porte un avertissement : on choisit avant de lire.
+Le titre, le personnage, les avertissements, `published_at`, `reading_minutes` (le temps de lecture, à 230 mots par minute, une minute au moins), et `excerpt` : les 200 premiers caractères du texte, sans les astérisques de mise en forme. `excerpt` vaut `null` quand l'histoire porte un avertissement : on choisit avant de lire. Aussi `reply_to` (`{id, title, character}` ou `null`) et `replies`, le nombre de réponses que tout le monde peut lire (#107).
 
 ### Champs et limites
 
@@ -360,6 +365,8 @@ Le titre, le personnage, les avertissements, `published_at`, `reading_minutes` (
 | `content_warnings` | parmi `violence`, `death`, `torture`, `sexual_themes`, `abuse`, `self_harm`, `addiction`, `phobia`, chacun une fois |
 | `content_note` | 200 caractères au plus : une précision libre sur ce qui attend le lecteur |
 | `author_note` | 1 000 caractères au plus : le mot de l'auteur, hors RP, affiché à part du texte. Absent des résumés |
+| `reply_to_id` | l'histoire à laquelle elle répond (#107), ou `null` pour retirer le lien. Voir plus bas |
+| `open_to_replies` | `true` par défaut. Jamais `null` |
 
 `sexual_themes` prévient d'un thème, jamais d'une scène explicite : celles-ci restent interdites (règles d'usage).
 
@@ -412,6 +419,17 @@ Erreurs : 422 si le personnage n'est pas à moi. 409 au-delà de 30 brouillons :
 - `POST /api/stories/{id}/unpublish` : elle redevient brouillon. 409 si j'ai déjà 30 brouillons.
 
 Réponse 200 avec l'histoire complète. Son auteur seulement.
+
+### Répondre par une histoire (#107)
+
+Une réponse est une histoire comme une autre, sur la fiche de qui la signe, qui porte `reply_to_id`.
+
+- On répond à une histoire publiée qu'on peut lire, ouverte aux réponses (`open_to_replies`), et qui n'est pas elle-même une réponse : un seul niveau. Une histoire qui a des réponses ne répond pas à son tour, et elle ne se répond pas à elle-même. Sinon 422 sur `reply_to_id`.
+- Fermer les réponses (`open_to_replies: false`) n'arrête que les nouvelles : celles déjà publiées restent, et renvoyer le même `reply_to_id` ne coince pas. Un brouillon déjà lié est une nouvelle réponse : le publier répond 422 tant que l'histoire est fermée.
+- `replies` : les réponses publiées, dans l'ordre où elles sont parues, sans celles qui sont masquées, détachées, ou signées d'un personnage que j'ignore.
+- `PUT /api/stories/{id}/replies/{reply_id}/detached` : l'auteur de l'histoire détache une réponse. Elle reste en ligne, sur la fiche de qui l'a écrite ; son `reply_to` vaut `null` pour tout le monde, et son auteur n'en est pas prévenu. Le détachement tient même s'il retire son lien puis le remet. `DELETE` : la rattacher, même réponses fermées. 204 ; 404 si ce n'est pas une réponse publiée à mon histoire, 403 si l'histoire n'est pas la mienne.
+- `detached_replies` : pour l'auteur de l'histoire seul, les réponses qu'il a détachées, pour les rattacher.
+- Supprimée, l'histoire d'origine laisse ses réponses en ligne, sans le lien.
 
 ### Supprimer une histoire
 

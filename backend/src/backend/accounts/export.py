@@ -22,7 +22,7 @@ from backend.db import SessionDep
 from backend.follows.models import FollowedCharacter, FollowedPlayer, KeptStory
 from backend.ignores.models import IgnoredCharacter
 from backend.moderation.models import Contest, ModerationAction, Report
-from backend.stories.models import Story
+from backend.stories.models import DetachedReply, Story
 from backend.support.models import Conversation
 
 router = APIRouter(prefix="/me", tags=["accounts"])
@@ -107,6 +107,15 @@ def export(session, user: User) -> dict[str, Any]:
             row(k) | {"title": session.get(Story, k.story_id).title}
             for k in session.scalars(
                 select(KeptStory).where(KeptStory.user_id == user.id)
+            )
+        ],
+        # Les réponses que j'ai détachées de mes histoires (#107), avec leur titre.
+        "detached_replies": [
+            row(d) | {"title": session.get(Story, d.reply_id).title}
+            for d in session.scalars(
+                select(DetachedReply)
+                .join(Story, Story.id == DetachedReply.origin_id)
+                .where(Story.user_id == user.id)
             )
         ],
         "reports_sent": [

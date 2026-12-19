@@ -27,6 +27,13 @@ export type StoryCharacter = {
 }
 
 /** L'histoire complète. hidden n'arrive que pour son auteur et la modération. */
+/** L'histoire à laquelle une autre répond (#107). */
+export type ReplyTarget = {
+  id: number
+  title: string
+  character: StoryCharacter | null
+}
+
 export type Story = {
   id: number
   /** Une histoire, ou une trace (#198) : sans titre, elle se lit aussi ici. */
@@ -46,6 +53,12 @@ export type Story = {
   mentions: CharacterSummary[]
   /** Pour moi seul : je la garde (#136). */
   kept: boolean
+  /** Répondre par une histoire (#107) : à quoi elle répond, et ce qui lui répond. */
+  reply_to: ReplyTarget | null
+  open_to_replies: boolean
+  replies: StorySummary[]
+  /** Pour son auteur seul : les réponses qu'il a détachées. */
+  detached_replies: StorySummary[]
 }
 
 export type StorySummary = {
@@ -61,6 +74,9 @@ export type StorySummary = {
   link_removed: boolean
   /** ou tous ceux du personnage qui signe, présents et à venir. */
   author_blocked: boolean
+  /** Elle répond à cette histoire (#107), et combien lui répondent. */
+  reply_to: ReplyTarget | null
+  replies: number
 }
 
 export type StoryOrder = 'newest' | 'oldest'
@@ -87,6 +103,9 @@ export type StoryFields = {
   content_warnings: ContentWarning[]
   content_note: string | null
   author_note: string | null
+  /** Répondre (#107) : null retire le lien. Absent, il ne change pas. */
+  reply_to_id?: number | null
+  open_to_replies: boolean
 }
 
 // Les limites du serveur (docs/api.md, « Les histoires »).
@@ -135,3 +154,10 @@ export const setAuthorBlocked = (characterId: number, authorId: number, blocked:
 /** Retirer, ou rétablir, le lien vers un de mes personnages cité dans une histoire. */
 export const setMentionLink = (storyId: number, characterId: number, linked: boolean) =>
   apiFetch<void>(`/stories/${storyId}/mentions/${characterId}`, { method: linked ? 'PUT' : 'DELETE' })
+
+/** Détacher une réponse de mon histoire (#107), ou la rattacher. */
+export const detachReply = (storyId: number, replyId: number) =>
+  apiFetch<void>(`/stories/${storyId}/replies/${replyId}/detached`, { method: 'PUT' })
+
+export const reattachReply = (storyId: number, replyId: number) =>
+  apiFetch<void>(`/stories/${storyId}/replies/${replyId}/detached`, { method: 'DELETE' })

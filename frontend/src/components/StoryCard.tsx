@@ -7,6 +7,7 @@ import Sheet from './Sheet'
 import styles from './StoryCard.module.css'
 import { useMarks } from '../lib/useFollow'
 import Icon from './Icon'
+import { plural, quoted } from '../lib/text'
 
 type Props = {
   story: StorySummary
@@ -18,13 +19,16 @@ type Props = {
   footer?: ReactNode
   /** Parue depuis ma dernière visite (#136). */
   fresh?: boolean
+  /** Sous l'histoire d'origine, inutile de redire à quoi elle répond (#107). */
+  showReplyTo?: boolean
 }
 
 /** Une histoire dans une liste : de quoi choisir avant de l'ouvrir. De travers sur le panneau, scellée du sceau de qui la signe. */
-function StoryCard({ story, showCharacter = true, showServer = false, footer, fresh = false }: Props) {
+function StoryCard({ story, showCharacter = true, showServer = false, footer, fresh = false, showReplyTo = true }: Props) {
   const warned = story.content_warnings.length > 0
   // Une histoire que je garde (#136) : un marque-page, que moi seul vois.
   const kept = useMarks().stories.has(story.id)
+  const replyTo = showReplyTo ? story.reply_to : null
   return (
     <Sheet
       as="article"
@@ -49,10 +53,25 @@ function StoryCard({ story, showCharacter = true, showServer = false, footer, fr
         )}
         {story.published_at && storyDate(story.published_at)} · {readingLabel(story.reading_minutes)}
       </p>
-      {kept && (
-        <span className={styles.kept}>
-          <Icon name="bookmark" size={14} /> Gardée
-        </span>
+      {/* Répondre par une histoire (#107) : à quoi elle répond, et combien lui répondent, s'il y en a. */}
+      {(kept || replyTo || story.replies > 0) && (
+        <p className={styles.marks}>
+          {replyTo && (
+            <span className={styles.replyTo}>
+              <Icon name="reply" size={14} /> Réponse à {quoted(replyTo.title)}
+            </span>
+          )}
+          {story.replies > 0 && (
+            <span className={styles.replyTo}>
+              <Icon name="bubbles" size={14} /> {plural(story.replies, 'réponse')}
+            </span>
+          )}
+          {kept && (
+            <span className={styles.kept}>
+              <Icon name="bookmark" size={14} /> Gardée
+            </span>
+          )}
+        </p>
       )}
       {warned ? (
         <p className={styles.warning}>

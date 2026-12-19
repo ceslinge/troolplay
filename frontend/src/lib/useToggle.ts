@@ -8,20 +8,21 @@ function reason(error: Error): string {
   return field ?? error.message
 }
 
-type Side = { run: () => Promise<void>; done: string }
+/** done : le mot en bas de l'écran ; vide quand la page le dit déjà sur place. */
+type Side<T> = { run: (target: T) => Promise<void>; done: string }
 
 /**
  * Un geste qui se défait : ignorer, suivre, garder… Après chacun, toutes les listes se rechargent
  * (sauf le compte lui-même), et un mot en bas de l'écran dit ce qui a changé.
  */
-export function useToggle(on: Side, off: Side) {
+export function useToggle<T = void>(on: Side<T>, off: Side<T>) {
   const queryClient = useQueryClient()
   const toast = useToast()
-  const side = ({ run, done }: Side) => ({
+  const side = ({ run, done }: Side<T>) => ({
     mutationFn: run,
     onSuccess: async () => {
       await queryClient.invalidateQueries({ predicate: (q) => q.queryKey[0] !== 'me' })
-      toast.show(done, 'success')
+      if (done) toast.show(done, 'success')
     },
     onError: (e: Error) => toast.show(`Pas fait : ${reason(e)}`, 'error'),
   })

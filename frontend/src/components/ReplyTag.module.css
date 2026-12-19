@@ -1,0 +1,50 @@
+/* Un bout de papier plus sombre, bordé de cire : le fil vers l'histoire d'origine. */
+.tag {
+  display: inline-flex;
+  align-items: center;
+  align-self: flex-start;
+  gap: 0.5rem;
+  max-width: 100%;
+  padding: 0.25rem 0.75rem 0.25rem 0.625rem;
+  border-left: 3px solid var(--cire);
+  border-radius: 2px;
+  background: var(--papier-sombre);
+  font-size: 0.9375rem;
+  color: var(--encre-douce);
+  text-decoration: none;
+}
+
+.tag svg {
+  flex: none;
+}
+
+.tag cite {
+  font-weight: 600;
+  color: var(--encre);
+}
+
+a.tag:hover cite,
+a.tag:focus-visible cite {
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+}
+
+.editing {
+  min-height: 2.75rem;
+  padding-right: 0;
+}
+
+.remove {
+  flex: none;
+  min-width: 2.75rem;
+  min-height: 2.75rem;
+  border: 0;
+  background: none;
+  font-size: 1.25rem;
+  color: var(--encre-douce);
+  cursor: pointer;
+}
+
+.remove:hover {
+  color: var(--cire);
+}
