@@ -7,7 +7,8 @@ import MembersOnly from '../components/MembersOnly'
 import PageTitle from '../components/PageTitle'
 import ReplyTag from '../components/ReplyTag'
 import { markOpened } from '../lib/fresh'
-import ReportButton from '../components/ReportButton'
+import MoreMenu from '../components/MoreMenu'
+import ReportForm from '../components/ReportForm'
 import StoryReplies from '../components/StoryReplies'
 import { KeepButton } from '../components/FollowControl'
 import Button from '../components/Button'
@@ -51,6 +52,7 @@ function Reading({ story }: { story: Story }) {
   // L'auteur sait ce qu'il a écrit : seul le lecteur passe par l'avertissement.
   const [revealed, setRevealed] = useState(story.is_mine || story.content_warnings.length === 0)
   const c = story.character
+  const [reporting, setReporting] = useState(false)
 
   return (
     <>
@@ -95,7 +97,14 @@ function Reading({ story }: { story: Story }) {
                 Modifier mon histoire
               </Link>
             ))}
-          <KeepButton story={story} />
+          <div className={styles.actions}>
+            <KeepButton story={story} />
+            <MoreMenu
+              label={`Plus d'actions sur ${titleOf(story)}`}
+              items={[story.published && !story.is_mine && { label: `Signaler ${story.kind === 'trace' ? 'cette trace' : 'cette histoire'}`, onSelect: () => setReporting(true) }]}
+            />
+          </div>
+          {reporting && <ReportForm target="story" targetId={story.id} onClose={() => setReporting(false)} />}
         </header>
 
         {story.content_warnings.length > 0 && (
@@ -131,11 +140,6 @@ function Reading({ story }: { story: Story }) {
           </aside>
         )}
 
-        {story.published && (
-          <div className={styles.report}>
-            <ReportButton target="story" targetId={story.id} mine={story.is_mine} />
-          </div>
-        )}
         <div className={styles.report}>
           <TeamBox target="story" id={story.id} />
         </div>

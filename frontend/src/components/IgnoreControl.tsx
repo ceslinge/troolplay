@@ -1,24 +1,11 @@
-import { useState } from 'react'
 import type { Character } from '../api/characters'
 import { useIgnore } from '../lib/useIgnore'
-import { useMember } from '../lib/useMe'
 import Button from './Button'
 import styles from './IgnoreControl.module.css'
 
-/** Sur la fiche d'un autre : l'ignorer, après une courte explication de ce que ça fait. */
-export function IgnoreButton({ character }: { character: Character }) {
-  const member = useMember()
-  const [asking, setAsking] = useState(false)
+/** Ignorer un personnage, ouvert depuis « ⋯ » (#229) : dire ce que ça fait, puis confirmer. */
+export function IgnoreForm({ character, onClose }: { character: Character; onClose: () => void }) {
   const { ignore } = useIgnore(character.id, character.name)
-  if (!member || character.is_mine || character.ignored) return null
-
-  if (!asking) {
-    return (
-      <button type="button" className={`action-link ${styles.open}`} onClick={() => setAsking(true)}>
-        Ignorer
-      </button>
-    )
-  }
   return (
     <div className={styles.panel}>
       <p>
@@ -27,7 +14,7 @@ export function IgnoreButton({ character }: { character: Character }) {
       </p>
       <p className="hint">Pour ce qui enfreint les règles, mieux vaut signaler.</p>
       <div className={styles.actions}>
-        <Button variant="secondary" onClick={() => setAsking(false)}>
+        <Button variant="secondary" onClick={onClose}>
           Annuler
         </Button>
         <Button busy={ignore.isPending} onClick={() => ignore.mutate()}>

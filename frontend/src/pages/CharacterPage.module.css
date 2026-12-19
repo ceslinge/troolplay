@@ -179,6 +179,11 @@
   font-size: 1.125rem;
 }
 
+/* Suivre, et les gestes rares derrière « ⋯ » (#229). */
+.actions {
+  composes: withMore from '../components/MoreMenu.module.css';
+}
+
 .ownerActions {
   display: flex;
   flex-wrap: wrap;
@@ -193,13 +198,3 @@
   gap: 1rem;
 }
 
-/* Discret, sous la colonne : on le trouve quand on le cherche. */
-.report {
-  display: flex;
-  flex-direction: column;
-  padding: 0 0.25rem;
-}
-
-.report > button {
-  color: var(--papier);
-}

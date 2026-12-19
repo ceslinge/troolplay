@@ -1,6 +1,7 @@
-import { type KeyboardEvent, useEffect, useId, useLayoutEffect, useRef, useState } from 'react'
+import { type KeyboardEvent, useCallback, useEffect, useId, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
 import { normalize } from '../lib/text'
+import { usePopover } from '../lib/usePopover'
 import styles from './Menu.module.css'
 
 /** group : un titre au-dessus des options qui se suivent avec le même (par exemple le jeu d'un serveur). */
@@ -20,9 +21,6 @@ type MenuProps<T> = {
   variant?: 'field' | 'title' | 'compact'
 }
 
-type Place = { top: number; left: number; minWidth: number; maxHeight: number; above: boolean }
-
-const GAP = 4
 const TYPE_AHEAD_DELAY = 600
 
 /**
@@ -46,7 +44,7 @@ function Menu<T extends string | number>({
   const list = useRef<HTMLUListElement>(null)
   const [open, setOpen] = useState(false)
   const [active, setActive] = useState(0)
-  const [place, setPlace] = useState<Place | null>(null)
+  const close = useCallback(() => setOpen(false), [])
   const typed = useRef({ text: '', at: 0 })
 
   const selected = options.findIndex((o) => o.value === value)
@@ -64,43 +62,8 @@ function Menu<T extends string | number>({
     setOpen(false)
   }
 
-  // La liste vit hors de la feuille (son bord déchiré la couperait) : on la pose sous le bouton,
-  // ou au-dessus quand la place manque en bas de l'écran.
-  useLayoutEffect(() => {
-    if (!open) return
-    function measure() {
-      const rect = button.current?.getBoundingClientRect()
-      if (!rect) return
-      const below = window.innerHeight - rect.bottom - GAP * 3
-      const aboveSpace = rect.top - GAP * 3
-      const above = below < 200 && aboveSpace > below
-      setPlace({
-        top: above ? rect.top - GAP : rect.bottom + GAP,
-        left: Math.max(GAP, Math.min(rect.left, window.innerWidth - rect.width - GAP)),
-        minWidth: rect.width,
-        maxHeight: Math.min(320, above ? aboveSpace : below),
-        above,
-      })
-    }
-    measure()
-    window.addEventListener('resize', measure)
-    window.addEventListener('scroll', measure, true)
-    return () => {
-      window.removeEventListener('resize', measure)
-      window.removeEventListener('scroll', measure, true)
-    }
-  }, [open])
-
-  // Un clic ou un toucher ailleurs referme la liste.
-  useEffect(() => {
-    if (!open) return
-    function outside(event: PointerEvent) {
-      const target = event.target as Node
-      if (!button.current?.contains(target) && !list.current?.contains(target)) setOpen(false)
-    }
-    document.addEventListener('pointerdown', outside)
-    return () => document.removeEventListener('pointerdown', outside)
-  }, [open])
+  // La liste vit hors de la feuille : sous le bouton, ou au-dessus quand la place manque.
+  const place = usePopover(open, close, button, list)
 
   // L'option active reste visible quand on descend dans une longue liste.
   useEffect(() => {

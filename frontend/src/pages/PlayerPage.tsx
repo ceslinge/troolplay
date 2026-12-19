@@ -1,10 +1,12 @@
 import { useQuery } from '@tanstack/react-query'
+import { useState } from 'react'
 import { Link, useParams } from 'react-router'
 import { ApiError } from '../api/client'
 import { fetchPlayer } from '../api/players'
 import CharacterCard from '../components/CharacterCard'
 import PageTitle from '../components/PageTitle'
-import ReportButton from '../components/ReportButton'
+import MoreMenu from '../components/MoreMenu'
+import ReportForm from '../components/ReportForm'
 import { FollowPlayerButton } from '../components/FollowControl'
 import StatusPage from '../components/StatusPage'
 import Unreachable from '../components/Unreachable'
@@ -18,6 +20,7 @@ function PlayerPage() {
   const { pseudo = '' } = useParams()
   const me = useMe()
   const player = useQuery({ queryKey: ['player', pseudo], queryFn: () => fetchPlayer(pseudo), retry: false })
+  const [reporting, setReporting] = useState(false)
 
   if (player.isPending) return null
   if (player.isError) {
@@ -37,13 +40,21 @@ function PlayerPage() {
   }
 
   const { characters } = player.data
+  const mine = me.data?.pseudo === player.data.pseudo
   return (
     <main className={styles.page}>
       <PageTitle>{`Les personnages de ${player.data.pseudo}`}</PageTitle>
       <div className={styles.head}>
         <h1 className="paper-tag page-heading">Les personnages de {player.data.pseudo}</h1>
-        <FollowPlayerButton pseudo={player.data.pseudo} followed={player.data.followed} mine={me.data?.pseudo === player.data.pseudo} onWood />
+        <FollowPlayerButton pseudo={player.data.pseudo} followed={player.data.followed} mine={mine} onWood />
+        <MoreMenu
+          label={`Plus d'actions sur ${player.data.pseudo}`}
+          onWood
+          items={[me.data && !mine && { label: 'Signaler ce pseudo', onSelect: () => setReporting(true) }]}
+        />
       </div>
+      {/* Un pseudo déplacé se signale (#201) : l'équipe peut le retirer. */}
+      {reporting && <ReportForm target="player" pseudo={player.data.pseudo} onClose={() => setReporting(false)} />}
       <p className="tally">{characters.length ? plural(characters.length, 'personnage') : 'Aucun personnage à montrer pour l’instant.'}</p>
       {/* Les cartes portent un titre de niveau 3 : la liste a le sien, pour qui navigue de titre en titre. */}
       <h2 className="visually-hidden">Ses personnages</h2>
@@ -51,10 +62,6 @@ function PlayerPage() {
         {characters.map((character) => (
           <CharacterCard key={character.id} character={character} showServer />
         ))}
-      </div>
-      {/* Un pseudo déplacé se signale (#201) : l'équipe peut le retirer. */}
-      <div className={`paper-tag ${styles.report}`}>
-        <ReportButton target="player" pseudo={player.data.pseudo} mine={me.data?.pseudo === player.data.pseudo} />
       </div>
     </main>
   )

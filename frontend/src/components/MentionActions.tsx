@@ -2,6 +2,7 @@ import { useMutation, useQueryClient } from '@tanstack/react-query'
 import { setAuthorBlocked, setMentionLink } from '../api/stories'
 import { quoted } from '../lib/text'
 import { useToast } from '../lib/toast'
+import MoreMenu, { type MoreItem } from './MoreMenu'
 
 /** Une histoire ou une trace qui cite un de mes personnages. */
 type Citing = {
@@ -12,12 +13,19 @@ type Citing = {
   character: { id: number; name: string } | null
 }
 
+type Props = {
+  citing: Citing
+  character: { id: number; name: string }
+  /** D'autres gestes rares à mettre dans le même menu, comme signaler. */
+  extra?: (MoreItem | false | null)[]
+}
+
 /**
  * Sur la fiche d'un de mes personnages, là où on le cite : retirer le lien de cette histoire ou
  * de cette trace, ou d'office tous ceux de son auteur, présents et à venir. Tout se rétablit ;
  * l'auteur n'en sait rien. Seul ce personnage-là est concerné.
  */
-function MentionLinkToggle({ citing, character }: { citing: Citing; character: { id: number; name: string } }) {
+function MentionActions({ citing, character, extra = [] }: Props) {
   const queryClient = useQueryClient()
   const toast = useToast()
   const author = citing.character
@@ -48,38 +56,27 @@ function MentionLinkToggle({ citing, character }: { citing: Citing; character: {
     onError: (error) => toast.show(`Pas changé : ${error.message}`, 'error'),
   })
   const busy = link.isPending || all.isPending
-  // Plusieurs cartes, les mêmes boutons : le lecteur d'écran sait lesquels.
-  const where = citing.title ? ` dans ${quoted(citing.title)}` : ''
+  // Plusieurs cartes, les mêmes gestes : le lecteur d'écran sait lesquels.
+  const where = `vers ${character.name}${citing.title ? ` dans ${quoted(citing.title)}` : ''}`
+  const blocked = citing.author_blocked && author
 
-  if (citing.author_blocked && author) {
-    return (
-      <>
-        <span className="hint">Liens de {author.name} retirés d'office.</span>
-        <button type="button" className="action-link" disabled={busy} onClick={() => all.mutate()}>
-          Rétablir ses liens
-          <span className="visually-hidden"> vers {character.name}</span>
-        </button>
-      </>
-    )
-  }
+  const items: (MoreItem | false | null)[] = blocked
+      ? [{ label: 'Rétablir ses liens', detail: `vers ${character.name}`, onSelect: () => busy || all.mutate() }]
+      : [
+          { label: citing.link_removed ? 'Rétablir le lien' : 'Retirer le lien', detail: where, onSelect: () => busy || link.mutate() },
+          author && author.id !== character.id && { label: `Retirer tous les liens de ${author.name}`, onSelect: () => busy || all.mutate() },
+        ]
   return (
     <>
-      {citing.link_removed && <span className="hint">Lien retiré : ton personnage n'y est plus qu'un nom.</span>}
-      <button type="button" className="action-link" disabled={busy} onClick={() => link.mutate()}>
-        {citing.link_removed ? 'Rétablir le lien' : 'Retirer le lien'}
-        <span className="visually-hidden">
-          {' '}
-          vers {character.name}
-          {where}
-        </span>
-      </button>
-      {author && author.id !== character.id && (
-        <button type="button" className="action-link" disabled={busy} onClick={() => all.mutate()}>
-          Retirer tous les liens de {author.name}
-        </button>
+      {/* L'état reste écrit sur la carte ; les gestes passent derrière « ⋯ » (#229). */}
+      {blocked ? (
+        <span className="hint">Liens de {author.name} retirés d'office.</span>
+      ) : (
+        citing.link_removed && <span className="hint">Lien retiré : ton personnage n'y est plus qu'un nom.</span>
       )}
+      <MoreMenu label={`Plus d'actions ${where}`} items={[...items, ...extra]} />
     </>
   )
 }
 
-export default MentionLinkToggle
+export default MentionActions

@@ -1,4 +1,5 @@
 import { useQuery } from '@tanstack/react-query'
+import { useState } from 'react'
 import { Link, useParams } from 'react-router'
 import { type Character, fetchCharacter } from '../api/characters'
 import { fetchStories } from '../api/stories'
@@ -7,13 +8,14 @@ import CopyButton from '../components/CopyButton'
 import type { IconName } from '../components/Icon'
 import Medallion from '../components/Medallion'
 import SamePlayer from '../components/SamePlayer'
-import MentionLinkToggle from '../components/MentionLinkToggle'
+import MentionActions from '../components/MentionActions'
 import RetreatControl from '../components/RetreatControl'
 import Seal from '../components/Seal'
 import Section from '../components/Section'
-import { IgnoreButton, IgnoredBanner } from '../components/IgnoreControl'
+import { IgnoreForm, IgnoredBanner } from '../components/IgnoreControl'
 import { FollowCharacterButton } from '../components/FollowControl'
-import ReportButton from '../components/ReportButton'
+import MoreMenu from '../components/MoreMenu'
+import ReportForm from '../components/ReportForm'
 import Sheet from '../components/Sheet'
 import StoryList from '../components/StoryList'
 import TeamBox from '../components/TeamBox'
@@ -84,6 +86,8 @@ function ageOf(character: Character): number {
 function CharacterPage() {
   const { id = '' } = useParams()
   const member = useMember()
+  // Signaler, ignorer : ouverts depuis « ⋯ », sous l'en-tête (#229).
+  const [panel, setPanel] = useState<'report' | 'ignore' | null>(null)
   const query = useQuery({
     queryKey: ['character', id],
     queryFn: async () => {
@@ -143,7 +147,16 @@ function CharacterPage() {
           {c.title && <p className={styles.title}>{c.title}</p>}
           {/* Son joueur a choisi de montrer ses personnages ensemble (#201). */}
           {c.player && <SamePlayer pseudo={c.player} characterId={c.id} />}
-          <FollowCharacterButton character={c} />
+          <div className={styles.actions}>
+            <FollowCharacterButton character={c} />
+            <MoreMenu
+              label={`Plus d'actions sur ${c.name}`}
+              items={[
+                member && !c.is_mine && { label: 'Signaler cette fiche', onSelect: () => setPanel('report') },
+                member && !c.is_mine && !c.ignored && { label: `Ignorer ${c.name}`, onSelect: () => setPanel('ignore') },
+              ]}
+            />
+          </div>
           {c.is_mine && (
             <div className={styles.ownerActions}>
               <Link to={`/personnages/${c.id}/modifier`} className={`${buttons.button} ${buttons.secondary}`}>
@@ -169,6 +182,8 @@ function CharacterPage() {
           )}
         </div>
       </Sheet>
+      {panel === 'report' && <ReportForm target="character" targetId={c.id} onClose={() => setPanel(null)} />}
+      {panel === 'ignore' && <IgnoreForm character={c} onClose={() => setPanel(null)} />}
 
       <nav className={`paper-tag ${styles.summary}`} aria-label="Sections de la fiche">
         {sections.map((section) => (
@@ -245,10 +260,6 @@ function CharacterPage() {
             </Sheet>
           )}
 
-          <div className={styles.report}>
-            <ReportButton target="character" targetId={c.id} mine={c.is_mine ?? false} />
-            <IgnoreButton character={c} />
-          </div>
           <TeamBox target="character" id={c.id} />
         </div>
       </div>
@@ -303,7 +314,7 @@ function CitedIn({ character, member }: { character: Character; member: boolean 
         filters={{ mentioning: character.id }}
         ofCharacter
         empty=""
-        action={character.is_mine ? (story) => <MentionLinkToggle citing={story} character={character} /> : undefined}
+        action={character.is_mine ? (story) => <MentionActions citing={story} character={character} /> : undefined}
       />
     </section>
   )

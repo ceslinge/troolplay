@@ -5,8 +5,9 @@ import { deleteStory } from '../api/stories'
 import { type Trace, updateTrace } from '../api/traces'
 import { storyDate } from '../lib/stories'
 import { useToast } from '../lib/toast'
-import MentionLinkToggle from './MentionLinkToggle'
-import ReportButton from './ReportButton'
+import MentionActions from './MentionActions'
+import ReportForm from './ReportForm'
+import MoreMenu from './MoreMenu'
 import Seal from './Seal'
 import Sheet from './Sheet'
 import StoryText from './StoryText'
@@ -27,6 +28,8 @@ function TraceCard({ trace, showServer = false, citedAs }: Props) {
   const toast = useToast()
   const [editing, setEditing] = useState(false)
   const [confirming, setConfirming] = useState(false)
+  const [reporting, setReporting] = useState(false)
+  const report = { label: 'Signaler cette trace', onSelect: () => setReporting(true) }
   const refresh = () => queryClient.invalidateQueries({ queryKey: ['traces'] })
   const remove = useMutation({
     mutationFn: () => deleteStory(trace.id),
@@ -71,34 +74,32 @@ function TraceCard({ trace, showServer = false, citedAs }: Props) {
       ) : (
         <StoryText body={trace.body} mentions={trace.mentions} dropCap={false} />
       )}
+      {reporting && <ReportForm target="story" targetId={trace.id} onClose={() => setReporting(false)} />}
+      {/* Les gestes rares derrière « ⋯ » (#229) ; supprimer demande encore confirmation, sur place. */}
       {!editing && (
         <div className={styles.actions}>
-          {trace.is_mine ? (
-            confirming ? (
-              <>
-                <span>La supprimer pour de bon ?</span>
-                <button type="button" className="action-link" onClick={() => setConfirming(false)}>
-                  Non, la garder
-                </button>
-                <button type="button" className="action-link" disabled={remove.isPending} onClick={() => remove.mutate()}>
-                  Oui, supprimer
-                </button>
-              </>
-            ) : (
-              <>
-                <button type="button" className="action-link" onClick={() => setEditing(true)}>
-                  Corriger
-                </button>
-                <button type="button" className="action-link" onClick={() => setConfirming(true)}>
-                  Supprimer
-                </button>
-              </>
-            )
-          ) : (
+          {confirming ? (
             <>
-              {citedAs && c && c.id !== citedAs.id && <MentionLinkToggle citing={trace} character={citedAs} />}
-              <ReportButton target="story" targetId={trace.id} mine={false} />
+              <span>La supprimer pour de bon ?</span>
+              <button type="button" className="action-link" onClick={() => setConfirming(false)}>
+                Non, la garder
+              </button>
+              <button type="button" className="action-link" disabled={remove.isPending} onClick={() => remove.mutate()}>
+                Oui, supprimer
+              </button>
             </>
+          ) : trace.is_mine ? (
+            <MoreMenu
+              label="Plus d'actions sur ma trace"
+              items={[
+                { label: 'Corriger', onSelect: () => setEditing(true) },
+                { label: 'Supprimer', onSelect: () => setConfirming(true) },
+              ]}
+            />
+          ) : citedAs && c && c.id !== citedAs.id ? (
+            <MentionActions citing={trace} character={citedAs} extra={[report]} />
+          ) : (
+            <MoreMenu label={`Plus d'actions sur la trace${c ? ` de ${c.name}` : ''}`} items={[report]} />
           )}
         </div>
       )}

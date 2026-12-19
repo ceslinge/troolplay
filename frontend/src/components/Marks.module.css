@@ -29,6 +29,11 @@
   margin-right: 6.375rem;
 }
 
+/* Le nom, quand le bloc qui le porte laisse déjà la place au sceau : seule sa ligne croise le ruban. */
+.clearRibbon {
+  padding-right: 2.625rem;
+}
+
 /* Nouveau : un bout de ruban adhésif collé de travers, le mot écrit à la main. Il se décolle à la lecture. */
 .tape {
   position: absolute;
