@@ -51,7 +51,12 @@ function Welcome() {
             <Link to="/histoires/nouvelle" className={`${buttons.button} ${buttons.primary} ${styles.action}`}>
               <Icon name="quill" size={18} /> Écrire une histoire
             </Link>
-            <Link to={`/personnages/${active.id}#traces`} className={`${buttons.button} ${buttons.secondary} ${styles.action}`}>
+            {/* « Pour écrire » : arriver sur la section par un onglet ne doit pas ouvrir le clavier. */}
+            <Link
+              to={`/personnages/${active.id}#traces`}
+              state={{ write: true }}
+              className={`${buttons.button} ${buttons.secondary} ${styles.action}`}
+            >
               <Icon name="pin" size={18} /> Noter une trace
             </Link>
           </>

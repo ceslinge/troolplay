@@ -16,7 +16,9 @@ import styles from './CharacterTraces.module.css'
  */
 function CharacterTraces({ character, heading }: { character: Character; heading: Heading }) {
   const member = useMember()
-  const { hash } = useLocation()
+  // Venu exprès pour écrire, depuis « Noter une trace » de l'accueil (#229).
+  const { state } = useLocation()
+  const write = (state as { write?: boolean } | null)?.write === true
   const queryClient = useQueryClient()
   const toast = useToast()
 
@@ -38,7 +40,7 @@ function CharacterTraces({ character, heading }: { character: Character; heading
           <Sheet seed={`trace-nouvelle-${character.id}`} contentClassName={styles.composer}>
             <TraceForm
               signer={character}
-              focused={hash === '#traces'}
+              focused={write}
               submitLabel="Noter"
               onSubmit={(body) => createTrace(character.id, body)}
               onDone={() => {
