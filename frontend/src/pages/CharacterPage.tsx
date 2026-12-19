@@ -124,7 +124,8 @@ function CharacterPage() {
   const kicker = [
     c.server && `${c.server.name}${c.server.closed ? ' (serveur fermé)' : ''}`,
     c.class && CLASS_LABELS[c.class],
-    c.level && `niveau ${c.level}`,
+    // Le niveau, comme on le dit en RP : son cercle.
+    c.level && `cercle ${c.level}`,
   ]
     .filter(Boolean)
     .join(' · ')

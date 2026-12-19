@@ -25,7 +25,7 @@ type Props = {
  * panneau, son sceau pressé à cheval sur le coin ; une sur trois tient par un bout de ruban adhésif.
  */
 function CharacterCard({ character: c, pinned = false, preview = false, showServer = false }: Props) {
-  const facts = [showServer && c.server?.name, c.class && CLASS_LABELS[c.class], c.level && `niv. ${c.level}`].filter(Boolean)
+  const facts = [showServer && c.server?.name, c.class && CLASS_LABELS[c.class], c.level && `cercle ${c.level}`].filter(Boolean)
   const schedule = formatSchedule(c.play_days, c.play_periods)
   const fastener = pinned ? 'pin' : c.id % 3 === 1 ? 'tape' : undefined
   const followed = useMarks().characters.has(c.id) && !preview
