@@ -10,6 +10,7 @@ import Icon from './Icon'
 import MoreMenu from './MoreMenu'
 import Seal from './Seal'
 import StoryCard from './StoryCard'
+import StoryLink from './StoryLink'
 import styles from './StoryReplies.module.css'
 
 /**
@@ -110,7 +111,7 @@ function StoryReplies({ story }: { story: Story }) {
               <li key={r.id}>
                 {r.character && <Seal character={r.character} />}
                 <span>
-                  <Link to={`/histoires/${r.id}`}>{r.title}</Link>
+                  <StoryLink id={r.id}>{r.title}</StoryLink>
                   {r.character && <span className={styles.by}> de {r.character.name}</span>}
                 </span>
                 <Button variant="secondary" busy={busy(r)} onClick={() => reattach.mutate(r)}>

@@ -1,5 +1,6 @@
 import type { ReactNode } from 'react'
 import { Link } from 'react-router'
+import { useFromHere } from '../lib/place'
 import type { CharacterSummary } from '../api/characters'
 import styles from './AccountRows.module.css'
 import Button from './Button'
@@ -19,9 +20,11 @@ type RowProps = {
 
 /** Une ligne d'une liste de « Mon compte » : ce qu'on a mis de côté, et de quoi le reprendre. */
 export function AccountRow({ lead, to, name, detail, action, busy, onAction }: RowProps) {
+  // Une histoire gardée s'ouvre avec « ← Retour à ton compte » (#229).
+  const from = useFromHere()
   return (
     <li className={styles.row}>
-      <Link to={to} className={styles.who}>
+      <Link to={to} state={from} className={styles.who}>
         {lead}
         <span className={styles.name}>{name}</span>
         {detail && <span className={styles.detail}>{detail}</span>}

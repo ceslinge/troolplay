@@ -20,6 +20,7 @@ import styles from './HomePage.module.css'
 import { ofName, plural, quoted } from '../lib/text'
 import Notice from '../components/Notice'
 import FollowedFeed from '../components/FollowedFeed'
+import Place from '../components/Place'
 import MoreLink from '../components/MoreLink'
 import { newSheetOn } from '../lib/next'
 import type { SealWax } from '../lib/seal'
@@ -176,6 +177,7 @@ function HomePage() {
   }
 
   return (
+    <Place back="à l’accueil">
     <main className={styles.page}>
       <PageTitle />
       <section className={`${styles.hero} ${pinned.length ? '' : styles.alone}`}>
@@ -256,6 +258,7 @@ function HomePage() {
         </>
       )}
     </main>
+    </Place>
   )
 }
 

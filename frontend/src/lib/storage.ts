@@ -13,6 +13,8 @@ export const SINCE_KEY = 'troolplay:nouveau-depuis'
 /** et les histoires déjà ouvertes, dont le ruban s'est décollé. */
 export const OPENED_STORIES_KEY = 'troolplay:histoires-ouvertes'
 const STORY_BACKUP_PREFIX = 'troolplay:histoire:'
+/** Le défilement de chaque page visitée dans cet onglet, pour y revenir (#229). */
+export const SCROLL_KEY = 'troolplay:defilement'
 
 /** La copie de secours d'une histoire, ou d'une nouvelle histoire pas encore enregistrée. */
 export const storyBackupKey = (id: number | null) => `${STORY_BACKUP_PREFIX}${id ?? 'nouvelle'}`
@@ -60,5 +62,22 @@ export function clearLocalDrafts() {
     }
   } catch {
     // Stockage inaccessible : il n'y avait rien à effacer.
+  }
+}
+
+/** Ce qui ne vaut que pour cet onglet, oublié à sa fermeture. */
+export function readSession(key: string): string | null {
+  try {
+    return sessionStorage.getItem(key)
+  } catch {
+    return null
+  }
+}
+
+export function storeSession(key: string, value: string) {
+  try {
+    sessionStorage.setItem(key, value)
+  } catch {
+    // Le retour arrivera en haut de la page, voilà tout.
   }
 }
