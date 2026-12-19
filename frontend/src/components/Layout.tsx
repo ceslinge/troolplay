@@ -5,6 +5,7 @@ import { LEGAL_PAGES } from '../lib/legal'
 import { useCan } from '../lib/useCan'
 import { useHeaderHeight } from '../lib/useHeaderHeight'
 import { useMe } from '../lib/useMe'
+import { useScrollMemory } from '../lib/useScrollMemory'
 import SuspendedPage from '../pages/SuspendedPage'
 import CharacterRail from './CharacterRail'
 import ConfirmAddress from './ConfirmAddress'
@@ -19,6 +20,7 @@ function Layout() {
   const { pathname } = useLocation()
   const header = useRef<HTMLElement>(null)
   useHeaderHeight(header)
+  useScrollMemory()
   // Un compte suspendu ne voit que sa suspension, et les pages légales pour lire les règles (#141).
   const suspended = me.data?.suspended ? me.data : null
   const legal = Object.values(LEGAL_PAGES).some((page) => page.path === pathname)

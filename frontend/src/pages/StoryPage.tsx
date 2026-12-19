@@ -1,6 +1,6 @@
 import { useQuery } from '@tanstack/react-query'
 import { type ReactNode, type RefObject, useEffect, useRef, useState } from 'react'
-import { Link, useParams } from 'react-router'
+import { Link, useNavigate, useParams } from 'react-router'
 import { ApiError } from '../api/client'
 import { fetchStory, type Story } from '../api/stories'
 import MembersOnly from '../components/MembersOnly'
@@ -21,7 +21,10 @@ import Unreachable from '../components/Unreachable'
 import { readingLabel, readingMinutes, storyDate, WARNING_LABELS, titleOf } from '../lib/stories'
 import { useMe, useMember } from '../lib/useMe'
 import styles from './StoryPage.module.css'
-import { ofName } from '../lib/text'
+import { ofName, quoted } from '../lib/text'
+import { useCameFrom } from '../lib/place'
+import Icon from '../components/Icon'
+import Place from '../components/Place'
 
 /** Une fine barre en haut de l'écran : où l'on en est dans un long texte. */
 function ReadingProgress({ target }: { target: RefObject<HTMLElement | null> }) {
@@ -45,6 +48,39 @@ function ReadingProgress({ target }: { target: RefObject<HTMLElement | null> }) 
   return <div className={styles.progress} style={{ transform: `scaleX(${progress})` }} aria-hidden="true" />
 }
 
+/**
+ * En haut de l'histoire (#229) : revenir là d'où l'on vient, à sa place, comme le bouton précédent
+ * du navigateur. Arrivé par un lien partagé, sans page d'avant : les histoires de qui la signe.
+ */
+function Back({ story }: { story: Story }) {
+  const from = useCameFrom()
+  const navigate = useNavigate()
+  const arrow = <Icon name="arrow" size={16} />
+  if (from) {
+    return (
+      <a
+        href={from.path}
+        className={styles.backLink}
+        onClick={(event) => {
+          // Ouvrir dans un autre onglet reste possible ; un simple clic revient en arrière.
+          if (event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return
+          event.preventDefault()
+          navigate(-1)
+        }}
+      >
+        {arrow} Retour {from.back}
+      </a>
+    )
+  }
+  const c = story.character
+  if (!c) return null
+  return (
+    <Link to={`/personnages/${c.id}#histoires`} className={styles.backLink}>
+      {arrow} Les histoires {ofName(c.name)}
+    </Link>
+  )
+}
+
 function Reading({ story }: { story: Story }) {
   const text = useRef<HTMLElement>(null)
   // Ouverte : son ruban « nouveau » se décolle des cartes (#229).
@@ -55,8 +91,10 @@ function Reading({ story }: { story: Story }) {
   const [reporting, setReporting] = useState(false)
 
   return (
-    <>
+    // Ses réponses, et l'histoire à laquelle elle répond, ramènent ici (#229).
+    <Place back={`à ${quoted(titleOf(story))}`}>
       <ReadingProgress target={text} />
+      <Back story={story} />
       <Sheet as="article" seed={`histoire-${story.id}`} contentClassName={styles.sheet}>
         <header className={styles.header}>
           {(!story.published || story.hidden) && (
@@ -152,7 +190,7 @@ function Reading({ story }: { story: Story }) {
           {c.server && !c.server.closed && <Link to={`/communaute/${c.server.id}/histoires`}>Les histoires {ofName(c.server.name)}</Link>}
         </p>
       )}
-    </>
+    </Place>
   )
 }
 

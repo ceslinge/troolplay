@@ -22,6 +22,7 @@ import { RESUME_SHEET } from '../lib/next'
 import { useMe } from '../lib/useMe'
 import { pendingDraftName } from './characterForm'
 import PageTitle from '../components/PageTitle'
+import Place from '../components/Place'
 import PlayerSettings from '../components/PlayerSettings'
 import Unreachable from '../components/Unreachable'
 import { useLeave, useLogOut } from '../lib/useLeave'
@@ -174,6 +175,7 @@ function AccountPage() {
   }
 
   return (
+    <Place back="à ton compte">
     <main className={styles.page}>
       <PageTitle>Mon compte</PageTitle>
       <h1 className="paper-tag page-heading">Mon compte</h1>
@@ -238,6 +240,7 @@ function AccountPage() {
         </div>
       </div>
     </main>
+    </Place>
   )
 }
 

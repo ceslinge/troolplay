@@ -1,4 +1,5 @@
 import { keepPreviousData, useQuery } from '@tanstack/react-query'
+import Place from '../components/Place'
 import { useEffect, useRef, useState } from 'react'
 import { Link, Navigate, useNavigate, useParams, useSearchParams } from 'react-router'
 import { type DirectoryFilters, fetchCharacters, PAGE_SIZE, type Period } from '../api/characters'
@@ -203,6 +204,7 @@ function CommunityPage({ tab }: { tab: Tab }) {
   const pages = Math.max(1, Math.ceil(total / PAGE_SIZE))
 
   return (
+    <Place back={`aux histoires ${of}`}>
     <main className={styles.page}>
       <PageTitle>{`Communauté ${of}`}</PageTitle>
       <div className={styles.top}>
@@ -391,6 +393,7 @@ function CommunityPage({ tab }: { tab: Tab }) {
         </>
       )}
     </main>
+    </Place>
   )
 }
 

@@ -1,6 +1,6 @@
-import { Link } from 'react-router'
 import type { ReplyTarget } from '../api/stories'
 import Icon from './Icon'
+import StoryLink from './StoryLink'
 import styles from './ReplyTag.module.css'
 
 type Props = {
@@ -22,9 +22,9 @@ function ReplyTag({ target, onRemove }: Props) {
   )
   if (!onRemove) {
     return (
-      <Link to={`/histoires/${target.id}`} className={styles.tag}>
+      <StoryLink id={target.id} className={styles.tag}>
         {text}
-      </Link>
+      </StoryLink>
     )
   }
   return (

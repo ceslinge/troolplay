@@ -25,7 +25,8 @@ import { formatSchedule } from '../lib/schedule'
 import PageTitle from '../components/PageTitle'
 import buttons from '../components/Button.module.css'
 import styles from './CharacterPage.module.css'
-import { quoted } from '../lib/text'
+import { ofName, quoted } from '../lib/text'
+import Place from '../components/Place'
 import { useMember } from '../lib/useMe'
 import { useScrollToHash } from '../lib/useScrollToHash'
 
@@ -136,6 +137,7 @@ function CharacterPage() {
   })
 
   return (
+    <Place back={`à la fiche ${ofName(c.name)}`}>
     <main className={styles.page}>
       <PageTitle>{c.name}</PageTitle>
       <IgnoredBanner character={c} />
@@ -290,6 +292,7 @@ function CharacterPage() {
 
       <CitedIn character={c} member={Boolean(member)} />
     </main>
+    </Place>
   )
 }
 

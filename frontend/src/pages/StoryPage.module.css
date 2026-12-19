@@ -162,3 +162,13 @@
 .actions {
   composes: withMore from '../components/MoreMenu.module.css';
 }
+
+/* « ← Retour à … » (#229), au-dessus de la feuille : l'étiquette des « voir plus », flèche retournée. */
+.backLink {
+  composes: more from '../components/MoreLink.module.css';
+  align-self: flex-start;
+}
+
+.backLink svg {
+  transform: scaleX(-1);
+}

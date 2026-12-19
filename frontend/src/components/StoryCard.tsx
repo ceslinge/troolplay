@@ -9,6 +9,7 @@ import Icon from './Icon'
 import marks from './Marks.module.css'
 import Seal from './Seal'
 import Sheet from './Sheet'
+import StoryLink from './StoryLink'
 import styles from './StoryCard.module.css'
 
 type Props = {
@@ -55,7 +56,7 @@ function StoryCard({ story, showCharacter = true, showServer = false, footer, sh
         </span>
       )}
       <h3 className={`${styles.title} ${kept ? marks.besideRibbon : ''}`}>
-        <Link to={`/histoires/${story.id}`}>{story.title}</Link>
+        <StoryLink id={story.id}>{story.title}</StoryLink>
       </h3>
       <p className={styles.meta}>
         {showCharacter && story.character && (

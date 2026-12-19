@@ -1,5 +1,6 @@
 import { useEffect } from 'react'
 import { useLocation } from 'react-router'
+import { followGrowth } from './followGrowth'
 
 // Le temps que les listes au-dessus de la section finissent d'arriver.
 const SETTLE_MS = 1500
@@ -16,17 +17,6 @@ export function useScrollToHash(id: string | undefined, ready: boolean) {
     if (!id || !ready || hash !== `#${id}`) return
     const target = document.getElementById(id)
     if (!target) return
-    const go = () => target.scrollIntoView({ block: 'start' })
-    go()
-    const follow = new ResizeObserver(go)
-    follow.observe(document.body)
-    const stop = () => {
-      follow.disconnect()
-      clearTimeout(timer)
-      for (const event of ['wheel', 'touchstart', 'keydown'] as const) window.removeEventListener(event, stop)
-    }
-    const timer = setTimeout(stop, SETTLE_MS)
-    for (const event of ['wheel', 'touchstart', 'keydown'] as const) window.addEventListener(event, stop, { passive: true })
-    return stop
+    return followGrowth(() => target.scrollIntoView({ block: 'start' }), SETTLE_MS)
   }, [id, ready, hash])
 }
