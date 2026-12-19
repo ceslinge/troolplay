@@ -1,4 +1,5 @@
 import { useQueryClient } from '@tanstack/react-query'
+import { useLocation } from 'react-router'
 import type { Character } from '../api/characters'
 import { createTrace } from '../api/traces'
 import { useMember } from '../lib/useMe'
@@ -15,6 +16,7 @@ import styles from './CharacterTraces.module.css'
  */
 function CharacterTraces({ character, heading }: { character: Character; heading: Heading }) {
   const member = useMember()
+  const { hash } = useLocation()
   const queryClient = useQueryClient()
   const toast = useToast()
 
@@ -36,6 +38,7 @@ function CharacterTraces({ character, heading }: { character: Character; heading
           <Sheet seed={`trace-nouvelle-${character.id}`} contentClassName={styles.composer}>
             <TraceForm
               signer={character}
+              focused={hash === '#traces'}
               submitLabel="Noter"
               onSubmit={(body) => createTrace(character.id, body)}
               onDone={() => {
