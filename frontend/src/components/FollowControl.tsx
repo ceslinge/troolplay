@@ -48,7 +48,8 @@ function Toggle({ on, busy, icon, label, done, undo, onClick, onWood = false }: 
 export function FollowCharacterButton({ character: c }: { character: Character }) {
   const member = useMember()
   const { follow, unfollow } = useFollowCharacter(c.id, c.name)
-  if (!member || c.is_mine) return null
+  // Ignoré : on ne propose pas de suivre ce qu'on vient d'écarter ; le bandeau permet d'y revenir.
+  if (!member || c.is_mine || c.ignored) return null
   if (c.followed === 'player' && c.player) {
     return (
       <Link to={playerPath(c.player)} className={`${styles.toggle} ${styles.on}`}>

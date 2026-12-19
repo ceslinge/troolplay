@@ -232,9 +232,7 @@ def list_kept(user: CurrentUser, session: SessionDep) -> KeptOut:
 @router.get("/marks")
 def marks(user: CurrentUser, session: SessionDep) -> Marks:
     followed = session.scalars(
-        select(Character.id).where(
-            followed_by(user), Character.public, not_ignored(user)
-        )
+        select(Character.id).where(followed_by(user), Character.public)
     )
     kept = session.scalars(
         select(KeptStory.story_id).where(KeptStory.user_id == user.id)
@@ -245,7 +243,7 @@ def marks(user: CurrentUser, session: SessionDep) -> Marks:
 @router.get("/feed")
 def feed(user: CurrentUser, session: SessionDep) -> Feed:
     """Ceux que je suis, du plus récemment actif au moins, et leurs dernières histoires."""
-    visible = (followed_by(user), Character.public, not_ignored(user))
+    visible = (followed_by(user), Character.public)
     latest = (
         select(func.max(Story.published_at))
         .where(
