@@ -5,7 +5,8 @@ import { type Character, fetchCharacter } from '../api/characters'
 import { fetchStories } from '../api/stories'
 import CharacterTraces from '../components/CharacterTraces'
 import CopyButton from '../components/CopyButton'
-import Icon, { type IconName } from '../components/Icon'
+import type { IconName } from '../components/Icon'
+import TabBar from '../components/TabBar'
 import Medallion from '../components/Medallion'
 import SamePlayer from '../components/SamePlayer'
 import MentionActions from '../components/MentionActions'
@@ -195,19 +196,15 @@ function CharacterPage() {
       {panel === 'ignore' && <IgnoreForm character={c} onClose={() => setPanel(null)} />}
 
       {/* Des onglets nommés (#229) : on sait où chacun mène sans deviner une icône. */}
-      <nav className={`paper-tag ${styles.summary}`} aria-label="Sections de la fiche">
-        {[
-          ...sections.map((s) => ({ id: s.id, icon: s.icon, tab: s.tab })),
-          { id: 'en-jeu', icon: 'pin' as const, tab: 'En jeu' },
-          { id: 'histoires', icon: 'quill' as const, tab: 'Histoires' },
-          { id: 'traces', icon: 'crossed' as const, tab: 'Croisés en jeu' },
-        ].map((link) => (
-          <a key={link.id} href={`#${link.id}`}>
-            <Icon name={link.icon} size={16} />
-            {link.tab}
-          </a>
-        ))}
-      </nav>
+      <TabBar
+        label="Sections de la fiche"
+        tabs={[
+          ...sections.map((s) => ({ href: `#${s.id}`, icon: s.icon, label: s.tab })),
+          { href: '#en-jeu', icon: 'pin', label: 'En jeu' },
+          { href: '#histoires', icon: 'quill', label: 'Histoires' },
+          { href: '#traces', icon: 'crossed', label: 'Croisés en jeu' },
+        ]}
+      />
 
       <div className={styles.columns}>
         {sections.length > 0 && (

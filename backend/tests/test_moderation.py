@@ -217,7 +217,7 @@ def test_a_suspension_ends_the_sessions_and_closes_the_site(
     assert mine["capabilities"] == []
     assert me.get("/me/characters").status_code == 401
     assert "suspendu" in outbox[-1]["subject"]
-    assert "/compte#decisions" in outbox[-1]["body"]
+    assert "/compte/reglages#decisions" in outbox[-1]["body"]
     assert journal(session)[-1].detail == "week"
 
 

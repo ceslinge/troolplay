@@ -46,7 +46,7 @@ function Layout() {
             )}
             {suspended ? (
               <NavLink to="/compte" className={styles.link}>
-                Mon compte
+                Mon espace
               </NavLink>
             ) : me.data ? (
               <>
@@ -62,7 +62,7 @@ function Layout() {
                   </NavLink>
                 )}
                 <NavLink to="/compte" className={styles.link}>
-                  Mon compte
+                  Mon espace
                 </NavLink>
                 {/* Avec des personnages, le « + » de la barre suffit. */}
                 {mine?.length === 0 && (

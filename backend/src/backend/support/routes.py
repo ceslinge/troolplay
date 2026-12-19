@@ -207,7 +207,7 @@ def reply_as_team(
         member.email,
         "L'équipe t'a répondu",
         "L'équipe de tRoolPlay a répondu à ta demande. Tu peux la lire, et répondre, "
-        f"depuis ton compte : {settings.site_url}/compte#demandes",
+        f"depuis ton espace : {settings.site_url}/compte/reglages#demandes",
     )
     return team_out(session, conversation)
 

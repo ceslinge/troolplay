@@ -66,6 +66,7 @@ function App() {
           <Route path="/mot-de-passe-oublie" element={<ForgotPasswordPage />} />
           <Route path="/mot-de-passe" element={<ResetPasswordPage />} />
           <Route path="/compte" element={<AccountPage />} />
+          <Route path="/compte/:tab" element={<AccountPage />} />
           {(Object.keys(LEGAL_PAGES) as LegalPageName[]).map((name) => (
             <Route
               key={name}

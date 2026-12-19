@@ -147,7 +147,7 @@ function CreateCharacterPage() {
         <Notice>
           <p>
             Tu ne peux pas présenter de nouveau personnage : un compte peut en avoir {MAX_CHARACTERS} au plus. Pour faire de la
-            place, retire une fiche dont tu ne te sers plus, depuis <Link to="/compte">ton compte</Link>. Mettre un
+            place, retire une fiche dont tu ne te sers plus, depuis <Link to="/compte">ton espace</Link>. Mettre un
             personnage en retrait ne libère pas de place.
           </p>
           {draft.name.trim() && (

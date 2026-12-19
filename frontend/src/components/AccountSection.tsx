@@ -18,7 +18,7 @@ type Props = {
   children: ReactNode
 }
 
-/** Une rubrique de Mon compte : son titre sur une étiquette, puis une feuille. */
+/** Une rubrique de Mon espace : son titre sur une étiquette, puis une feuille. */
 function AccountSection({ title, seed, id, ready = true, actions, bare = false, children }: Props) {
   // Le lien d'un mail mène ici : on y descend une fois le contenu arrivé.
   useScrollToHash(id, ready)

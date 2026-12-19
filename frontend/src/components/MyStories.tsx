@@ -11,7 +11,7 @@ function state(story: MyStorySummary): string {
   return story.published ? 'Publiée' : 'Brouillon'
 }
 
-/** Mes histoires, brouillons compris, la dernière modifiée d'abord : pour Mon compte. */
+/** Mes histoires, brouillons compris, la dernière modifiée d'abord : pour Mon espace. */
 function MyStories() {
   const stories = useQuery({ queryKey: ['stories', 'mine'], queryFn: fetchMyStories })
   const drafts = stories.data?.filter((s) => !s.published).length ?? 0

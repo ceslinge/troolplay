@@ -65,7 +65,7 @@ function Reply({ conversation }: { conversation: Conversation }) {
   )
 }
 
-/** Dans Mon compte : écrire à l'équipe, et suivre ses demandes (#142). */
+/** Dans Mon espace : écrire à l'équipe, et suivre ses demandes (#142). */
 function MyConversations() {
   const conversations = useQuery({ queryKey: ['conversations'], queryFn: fetchMyConversations })
   const [writing, setWriting] = useState(false)

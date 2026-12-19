@@ -20,7 +20,7 @@ function RetreatControl({ character }: { character: Character }) {
     mutationFn: (inactive: boolean) =>
       updateCharacter(character.id, inactive ? { inactive, inactive_note: note.trim() || null } : { inactive }),
     onSuccess: async (_, inactive) => {
-      // La fiche, l'annuaire, Mon compte et l'accueil changent tous.
+      // La fiche, l'annuaire, Mon espace et l'accueil changent tous.
       await queryClient.invalidateQueries({ queryKey: ['character', String(character.id)] })
       await queryClient.invalidateQueries({ queryKey: ['characters'] })
       await queryClient.invalidateQueries({ queryKey: ['home'] })
