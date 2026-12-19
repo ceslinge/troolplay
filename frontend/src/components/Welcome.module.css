@@ -1,0 +1,37 @@
+/* Une étiquette de papier, large : le nom à gauche, les gestes à droite. */
+.welcome {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem 1.5rem;
+  padding: 1.25rem 1.5rem;
+}
+
+.text {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+}
+
+.hello {
+  margin: 0;
+  font-size: clamp(1.625rem, 4vw, 2.125rem);
+  line-height: 1.15;
+}
+
+.news {
+  margin: 0;
+  font-size: 1rem;
+  color: var(--encre-douce);
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+.action {
+  gap: 0.5rem;
+}

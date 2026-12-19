@@ -1,5 +1,5 @@
 import { useMutation } from '@tanstack/react-query'
-import { type FormEvent, useId, useRef, useState } from 'react'
+import { type FormEvent, useEffect, useId, useRef, useState } from 'react'
 import { ApiError } from '../api/client'
 import { TRACE_MAX, type Trace } from '../api/traces'
 import { ofName } from '../lib/text'
@@ -15,13 +15,19 @@ type Props = {
   onSubmit: (body: string) => Promise<Trace>
   onDone: (trace: Trace) => void
   onCancel?: () => void
+  /** Venu exprès pour écrire (« Noter une trace », #229) : le curseur attend dans le champ. */
+  focused?: boolean
 }
 
 /** Noter une trace, ou la corriger : quelques lignes, @ pour citer ceux qu'on a croisés (#198). */
-function TraceForm({ signer, initial = '', submitLabel, onSubmit, onDone, onCancel }: Props) {
+function TraceForm({ signer, initial = '', submitLabel, onSubmit, onDone, onCancel, focused = false }: Props) {
   const id = useId()
   const field = useRef<HTMLTextAreaElement>(null)
   const [body, setBody] = useState(initial)
+  // Sans défiler : l'ancre de la section s'en charge déjà.
+  useEffect(() => {
+    if (focused) field.current?.focus({ preventScroll: true })
+  }, [focused])
   const save = useMutation({
     mutationFn: () => onSubmit(body),
     onSuccess: (trace) => {

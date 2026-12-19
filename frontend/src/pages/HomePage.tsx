@@ -5,6 +5,7 @@ import TraceList from '../components/TraceList'
 import type { Period } from '../api/characters'
 import { fetchHome, fetchOverheard, type Overheard, type RightNow } from '../api/home'
 import { fetchServers } from '../api/servers'
+import type { CharacterSummary } from '../api/characters'
 import CharacterCard from '../components/CharacterCard'
 import Medallion from '../components/Medallion'
 import Menu from '../components/Menu'
@@ -21,6 +22,7 @@ import { ofName, plural, quoted } from '../lib/text'
 import Notice from '../components/Notice'
 import FollowedFeed from '../components/FollowedFeed'
 import Place from '../components/Place'
+import Welcome from '../components/Welcome'
 import MoreLink from '../components/MoreLink'
 import { newSheetOn } from '../lib/next'
 import type { SealWax } from '../lib/seal'
@@ -158,6 +160,43 @@ function Steps() {
   )
 }
 
+/** La vitrine, pour qui n'est pas encore membre : ce qu'est le site, et le liège des nouveaux venus. */
+function Showcase({ pinned }: { pinned: CharacterSummary[] }) {
+  return (
+    <section className={`${styles.hero} ${pinned.length ? '' : styles.alone}`}>
+      <div className={styles.intro}>
+        <p className={styles.kicker}>Bienvenue à la taverne</p>
+        <h1 className={styles.title}>Le panneau des rôlistes de Dofus.</h1>
+        <p className={styles.lead}>
+          Présente ton personnage et raconte son histoire au fil du temps.
+        </p>
+        <div className={styles.actions}>
+          <Link to="/personnages/nouveau" className={`${buttons.button} ${buttons.primary}`}>
+            Épingler mon personnage
+          </Link>
+          <Link to="/communaute" className={`${buttons.button} ${buttons.secondary} ${buttons.onWood}`}>
+            Voir le panneau
+          </Link>
+        </div>
+      </div>
+      {pinned.length > 0 && (
+        <>
+          <h2 id="punaises" className="visually-hidden">
+            Fraîchement punaisés
+          </h2>
+          <ul className={styles.board} aria-labelledby="punaises">
+            {pinned.map((c) => (
+              <li key={c.id} className={styles.pinned}>
+                <CharacterCard character={c} pinned />
+              </li>
+            ))}
+          </ul>
+        </>
+      )}
+    </section>
+  )
+}
+
 function HomePage() {
   const me = useMe()
   const member = useMember()
@@ -168,8 +207,9 @@ function HomePage() {
   // Le panneau de liège : trois fiches récentes qui ont une réplique à faire entendre.
   const recent = home.data?.recent ?? []
   const pinned = recent.filter((c) => c.hook).slice(0, 3)
-  // Les autres viennent dessous ; celles du panneau n'y reviennent pas une seconde fois.
-  const others = recent.filter((c) => !pinned.includes(c))
+  // Les autres viennent dessous ; celles du panneau n'y reviennent pas une seconde fois. Un membre
+  // n'a pas le liège : il les voit toutes ici.
+  const others = member ? recent : recent.filter((c) => !pinned.includes(c))
 
   function chooseServer(id: number) {
     setServerId(id)
@@ -180,40 +220,15 @@ function HomePage() {
     <Place back="à l’accueil">
     <main className={styles.page}>
       <PageTitle />
-      <section className={`${styles.hero} ${pinned.length ? '' : styles.alone}`}>
-        <div className={styles.intro}>
-          <p className={styles.kicker}>Bienvenue à la taverne</p>
-          <h1 className={styles.title}>Le panneau des rôlistes de Dofus.</h1>
-          <p className={styles.lead}>
-            Présente ton personnage et raconte son histoire au fil du temps.
-          </p>
-          <div className={styles.actions}>
-            <Link to="/personnages/nouveau" className={`${buttons.button} ${buttons.primary}`}>
-              Épingler mon personnage
-            </Link>
-            <Link to="/communaute" className={`${buttons.button} ${buttons.secondary} ${buttons.onWood}`}>
-              Voir le panneau
-            </Link>
-          </div>
-        </div>
-        {pinned.length > 0 && (
-          <>
-            <h2 id="punaises" className="visually-hidden">
-              Fraîchement punaisés
-            </h2>
-            <ul className={styles.board} aria-labelledby="punaises">
-              {pinned.map((c) => (
-                <li key={c.id} className={styles.pinned}>
-                  <CharacterCard character={c} pinned />
-                </li>
-              ))}
-            </ul>
-          </>
-        )}
-      </section>
-
-      {/* Ceux qu'on suit passent en premier (#136) ; sans suivi, l'accueil ne change pas. */}
-      {member && <FollowedFeed />}
+      {/* Un membre n'a pas besoin de la vitrine (#229) : son nom, ses gestes, puis ceux qu'il suit. */}
+      {member ? (
+        <>
+          <Welcome />
+          <FollowedFeed />
+        </>
+      ) : (
+        <Showcase pinned={pinned} />
+      )}
 
       {me.data === null && <Steps />}
 
@@ -225,6 +240,18 @@ function HomePage() {
 
       {home.data && (
         <>
+          {/* Les dernières traces de scène (#198), pour les membres : elles se lisent entre membres. */}
+          {member && (
+            <section className={styles.recent} aria-labelledby="traces">
+              <div className={styles.bandRow}>
+                <h2 id="traces" className="band">
+                  Croisés en jeu
+                </h2>
+                <MoreLink to="/communaute/tous/histoires">Toutes les traces</MoreLink>
+              </div>
+              <TraceList filters={{}} first={3} empty="Pas encore de trace : note la première depuis la fiche de ton personnage." showServer />
+            </section>
+          )}
           <div className={styles.pair}>
             {home.data.right_now && <RightNowSheet data={home.data.right_now} onServer={chooseServer} />}
             {home.data.overheard && <OverheardSheet first={home.data.overheard} />}
@@ -243,18 +270,6 @@ function HomePage() {
             </section>
           )}
 
-          {/* Les dernières traces de scène (#198), pour les membres : elles se lisent entre membres. */}
-          {member && (
-            <section className={styles.recent} aria-labelledby="traces">
-              <div className={styles.bandRow}>
-                <h2 id="traces" className="band">
-                  Croisés en jeu
-                </h2>
-                <MoreLink to="/communaute/tous/histoires">Toutes les traces</MoreLink>
-              </div>
-              <TraceList filters={{}} first={3} empty="Pas encore de trace : note la première depuis la fiche de ton personnage." showServer />
-            </section>
-          )}
         </>
       )}
     </main>

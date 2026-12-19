@@ -14,8 +14,24 @@ import styles from './FollowedFeed.module.css'
  */
 function FollowedFeed() {
   const feed = useQuery({ queryKey: ['feed'], queryFn: fetchFeed })
-  if (!feed.data?.characters.length) return null
+  if (!feed.data) return null
   const { characters, stories } = feed.data
+  // Personne encore : l'accueil d'un membre dit comment le remplir (#229).
+  if (!characters.length) {
+    return (
+      <section className={styles.feed} aria-labelledby="suivis">
+        <div className={styles.head}>
+          <h2 id="suivis" className="band">
+            Ceux que tu suis
+          </h2>
+          <MoreLink to="/communaute">Parcourir la communauté</MoreLink>
+        </div>
+        <p className={`paper-tag ${styles.quiet}`}>
+          Personne pour l'instant. Suis des personnages depuis leur fiche pour retrouver ici leurs histoires.
+        </p>
+      </section>
+    )
+  }
 
   return (
     <section className={styles.feed} aria-labelledby="suivis">
