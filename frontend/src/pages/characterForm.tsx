@@ -272,12 +272,12 @@ export function formParts({ draft, set, errors, servers, server, mode, namesakes
     ),
     level: (
       <Field
-        label="Niveau"
+        label="Cercle"
         name="level"
         value={draft.level}
         onChange={(v) => set('level', v.replace(/\D/g, ''))}
         maxLength={5}
-        hint="Facultatif. Jusqu'à 99 999, niveaux Oméga compris."
+        hint="Facultatif. Son niveau en jeu."
         error={errors.level}
       />
     ),
