@@ -187,3 +187,15 @@
   padding: 0 0.75rem;
   font-size: 0.9375rem;
 }
+
+/* Le repli des horaires, sur toute la largeur, sous les autres filtres (#229). */
+.when {
+  flex-basis: 100%;
+}
+
+.whenChips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1rem 2rem;
+  padding-top: 0.5rem;
+}
