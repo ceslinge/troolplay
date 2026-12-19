@@ -4,8 +4,9 @@ from pathlib import Path
 
 from fastapi import FastAPI, Request
 from fastapi.responses import JSONResponse
+from psycopg.errors import NumericValueOutOfRange
 from sqlalchemy import text
-from sqlalchemy.exc import SQLAlchemyError
+from sqlalchemy.exc import DataError, SQLAlchemyError
 
 from backend.accounts.export import router as export_router
 from backend.accounts.routes import router as accounts_router
@@ -42,6 +43,26 @@ UNSAFE_METHODS = {"POST", "PUT", "PATCH", "DELETE"}
 # Un enfant du journal du serveur web : mêmes sorties, même format.
 logger = logging.getLogger("uvicorn.error.troolplay")
 SERVER_ERROR = "Une erreur est survenue de notre côté. Réessaie dans un moment."
+
+
+OUT_OF_RANGE = "Ce nombre est trop grand."
+# Le plus grand entier d'une colonne integer.
+INT_MAX = 2**31 - 1
+
+
+@app.exception_handler(DataError)
+async def out_of_range(request: Request, exc: DataError) -> JSONResponse:
+    """Un nombre que la base ne peut pas contenir (au-delà de 2 147 483 647) : jamais une panne.
+    Dans l'adresse, rien ne porte ce numéro : 404. Dans ce qu'on envoie : une erreur de saisie.
+    Le reste remonte comme une vraie erreur serveur."""
+    if not isinstance(exc.orig, NumericValueOutOfRange):
+        raise exc
+    if any(
+        str(value).isdigit() and int(value) > INT_MAX
+        for value in request.path_params.values()
+    ):
+        return JSONResponse({"detail": "Introuvable"}, status_code=404)
+    return JSONResponse({"detail": OUT_OF_RANGE}, status_code=422)
 
 
 @app.middleware("http")

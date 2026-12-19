@@ -11,6 +11,7 @@ Ce document couvre les personnages, les histoires et les comptes. La modération
 - Être connecté, c'est avoir un cookie de session valide (décision 8).
 - Un champ texte qui exige un contenu (nom, titre, zone, raison) perd ses espaces autour avant d'être vérifié : des espaces seuls sont refusés (422). Les mots de passe sont pris tels quels.
 - Une erreur renvoie `{"detail": "message lisible"}`. Une erreur de validation renvoie le format de FastAPI, avec la liste des champs fautifs.
+- Un nombre que la base ne peut pas contenir (au-delà de 2 147 483 647) n'est jamais une panne : dans l'adresse, rien ne porte ce numéro (404) ; dans un filtre ou un corps, `422` avec « Ce nombre est trop grand. ».
 
 | Code | Quand |
 |---|---|
