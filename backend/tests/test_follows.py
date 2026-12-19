@@ -227,3 +227,23 @@ def test_my_export_holds_them_without_anyone_elses_account(
     assert data["followed_players"][0]["pseudo"] == PSEUDO
     assert "player_id" not in data["followed_players"][0]
     assert data["kept_stories"][0]["title"] == "La nuit"
+
+
+def test_an_ignored_character_is_never_followed(
+    me: TestClient, stranger: TestClient, mine: int, oswin: int
+) -> None:
+    """Suivre son joueur n'en ramène pas un qu'on a écarté : sa fiche ne dit plus « Suivi avec … »
+    sous le bandeau qui le dit ignoré, et il quitte les marques et l'accueil."""
+    show_together(me)
+    stranger.put(f"/me/followed/players/{PSEUDO}")
+    stranger.put(f"/me/ignored/{mine}")
+
+    sheet = stranger.get(f"/characters/{mine}").json()
+    assert sheet["ignored"] is True
+    assert sheet["followed"] is None
+    assert stranger.get("/me/marks").json()["characters"] == [oswin]
+    assert [c["id"] for c in stranger.get("/me/feed").json()["characters"]] == [oswin]
+
+    # Ne plus l'ignorer : le suivi par son joueur reprend.
+    stranger.delete(f"/me/ignored/{mine}")
+    assert followed(stranger, mine) == "player"

@@ -17,7 +17,8 @@ export function IgnoreForm({ character, onClose }: { character: Character; onClo
         <Button variant="secondary" onClick={onClose}>
           Annuler
         </Button>
-        <Button busy={ignore.isPending} onClick={() => ignore.mutate()}>
+        {/* Fait : le panneau se referme, le bandeau en haut de la fiche prend le relais. */}
+        <Button busy={ignore.isPending} onClick={() => ignore.mutate(undefined, { onSuccess: onClose })}>
           Ignorer {character.name}
         </Button>
       </div>
