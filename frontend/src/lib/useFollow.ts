@@ -41,7 +41,7 @@ export function useFollowPlayer(pseudo: string) {
 
 export function useKeep(id: number) {
   const { on, off } = useToggle(
-    { run: () => keepStory(id), done: 'Histoire gardée : tu la retrouveras dans ton compte.' },
+    { run: () => keepStory(id), done: 'Histoire gardée : tu la retrouveras dans ton espace.' },
     { run: () => unkeepStory(id), done: "Tu ne gardes plus cette histoire." },
   )
   return { keep: on, unkeep: off }

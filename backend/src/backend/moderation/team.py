@@ -117,7 +117,7 @@ def tell(
         "\n\nCette décision suit la charte de modération : "
         f"{settings.site_url}/moderation\n"
         "Pour la contester, connecte-toi, même suspendu, et écris-nous depuis "
-        f"{settings.site_url}/compte#decisions : un membre de l'équipe relira."
+        f"{settings.site_url}/compte/reglages#decisions : un membre de l'équipe relira."
     )
     background.add_task(
         emails.send_email, user.email, subject, body + (footer if contestable else "")
@@ -713,7 +713,8 @@ def clear_pseudo(
         f"Ton pseudo {quoted(old)} a été retiré",
         f"L'équipe a retiré ton pseudo de joueur {quoted(old)}. Tes personnages restent sur "
         "le panneau, mais ne sont plus montrés ensemble. Tu peux choisir un autre pseudo "
-        f"depuis ton compte.\n\nLa raison : {data.reason}",
+        f"dans tes réglages : {settings.site_url}/compte/reglages#joueur\n\nLa raison : "
+        f"{data.reason}",
         contestable=True,
     )
     return team_account(session, user)

@@ -32,7 +32,7 @@ function FollowedCharacterRow({ character }: { character: CharacterSummary }) {
   )
 }
 
-/** Dans Mon compte (#136) : ceux que je suis, joueurs d'abord. Rien tant que je ne suis personne. */
+/** Dans Mon espace (#136) : ceux que je suis, joueurs d'abord. Rien tant que je ne suis personne. */
 export function FollowedList() {
   const followed = useQuery({ queryKey: ['followed'], queryFn: fetchFollowed })
   const { players = [], characters = [] } = followed.data ?? {}
@@ -67,7 +67,7 @@ function KeptRow({ story }: { story: StorySummary }) {
   )
 }
 
-/** Dans Mon compte (#136) : les histoires gardées, pour les relire. Rien tant qu'il n'y en a pas. */
+/** Dans Mon espace (#136) : les histoires gardées, pour les relire. Rien tant qu'il n'y en a pas. */
 export function KeptList() {
   const kept = useQuery({ queryKey: ['kept'], queryFn: fetchKept })
   if (!kept.data?.length) return null

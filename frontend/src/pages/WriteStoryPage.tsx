@@ -589,7 +589,7 @@ function DeleteStory({ id }: { id: number }) {
       queryClient.removeQueries({ queryKey: ['story', id] })
       await queryClient.invalidateQueries({ queryKey: ['stories'] })
       toast.show('Histoire supprimée.', 'success')
-      navigate('/compte')
+      navigate('/compte/histoires')
     },
     onError: (error) => toast.show(`Pas supprimée : ${error.message}`, 'error'),
   })

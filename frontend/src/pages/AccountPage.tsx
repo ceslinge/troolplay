@@ -1,8 +1,9 @@
 import { useMutation, useQuery } from '@tanstack/react-query'
 import { type FormEvent, useState } from 'react'
-import { Link, Navigate } from 'react-router'
+import { Link, Navigate, useLocation, useParams } from 'react-router'
 import { changePassword, deleteAccount } from '../api/accounts'
-import { fetchMyCharacters, MAX_CHARACTERS } from '../api/characters'
+import { fetchIgnored, fetchMyCharacters, MAX_CHARACTERS } from '../api/characters'
+import { fetchFollowed, fetchKept } from '../api/follows'
 import CharacterCard from '../components/CharacterCard'
 import CharacterOrder from '../components/CharacterOrder'
 import IgnoredList from '../components/IgnoredList'
@@ -24,6 +25,7 @@ import { pendingDraftName } from './characterForm'
 import PageTitle from '../components/PageTitle'
 import Place from '../components/Place'
 import PlayerSettings from '../components/PlayerSettings'
+import TabBar, { type Tab } from '../components/TabBar'
 import Unreachable from '../components/Unreachable'
 import { useLeave, useLogOut } from '../lib/useLeave'
 import styles from './AccountPage.module.css'
@@ -151,18 +153,126 @@ function DeleteAccountForm({ onDeleted }: { onDeleted: () => void }) {
   )
 }
 
-function AccountPage() {
+// Les onglets de Mon espace (#227), chacun son adresse.
+const TABS: Tab[] = [
+  { to: '/compte', icon: 'eye', label: 'Mes personnages' },
+  { to: '/compte/histoires', icon: 'quill', label: 'Mes histoires' },
+  { to: '/compte/bibliotheque', icon: 'bookmark', label: 'Bibliothèque' },
+  { to: '/compte/reglages', icon: 'mask', label: 'Réglages' },
+]
+const SLUGS = ['histoires', 'bibliotheque', 'reglages']
+// Les rubriques passées dans Réglages : les liens des mails déjà envoyés (#decisions…) y mènent.
+const SETTINGS_ANCHORS = ['#decisions', '#demandes', '#donnees', '#joueur']
+
+/** La bibliothèque (#227) : ce que je suis, garde ou ignore. Toi seul la vois. */
+function Library() {
+  const followed = useQuery({ queryKey: ['followed'], queryFn: fetchFollowed })
+  const kept = useQuery({ queryKey: ['kept'], queryFn: fetchKept })
+  const ignored = useQuery({ queryKey: ['ignored'], queryFn: fetchIgnored })
+  const empty =
+    followed.isSuccess &&
+    kept.isSuccess &&
+    ignored.isSuccess &&
+    !followed.data.characters.length &&
+    !followed.data.players.length &&
+    !kept.data.length &&
+    !ignored.data.length
+  return (
+    <>
+      {empty && (
+        <p className={`paper-tag ${styles.intro}`}>
+          Rien pour l'instant. Depuis une fiche, suis un personnage ; depuis une histoire, garde-la : tu les retrouveras ici. Toi
+          seul les vois.
+        </p>
+      )}
+      <FollowedList />
+      <KeptList />
+      <IgnoredList />
+    </>
+  )
+}
+
+/** Réglages : le compte lui-même, ce que les autres voient de toi, l'équipe, tes données. */
+function Settings() {
   const me = useMe()
   const leave = useLeave()
   const logout = useLogOut()
   // Une fiche pas encore épinglée disparaîtrait avec la déconnexion : on prévient d'abord.
   const [unpinned, setUnpinned] = useState<string | null>(null)
+  if (!me.data) return null
 
   function askToLeave() {
     const name = pendingDraftName()
     if (name) setUnpinned(name)
     else logout.mutate()
   }
+
+  return (
+    <>
+      <Sheet seed="compte" contentClassName={styles.account}>
+        <dl className={styles.facts}>
+          <dt>Adresse</dt>
+          <dd>{me.data.email}</dd>
+          <dt>Membre depuis</dt>
+          <dd>{new Date(me.data.created_at).toLocaleDateString('fr-FR', { dateStyle: 'long' })}</dd>
+        </dl>
+        {unpinned ? (
+          <div className={styles.confirm}>
+            <Notice>
+              <p>
+                Ta fiche {quoted(unpinned)} n'est pas épinglée : elle sera effacée de cet appareil.{' '}
+                <Link to={RESUME_SHEET}>L'épingler d'abord</Link>
+              </p>
+            </Notice>
+            <div className={styles.confirmActions}>
+              <Button variant="secondary" busy={logout.isPending} onClick={() => logout.mutate()}>
+                Se déconnecter quand même
+              </Button>
+              <button type="button" className="action-link" onClick={() => setUnpinned(null)}>
+                Rester connecté
+              </button>
+            </div>
+          </div>
+        ) : (
+          <div>
+            <Button variant="secondary" busy={logout.isPending} onClick={askToLeave}>
+              Se déconnecter
+            </Button>
+          </div>
+        )}
+      </Sheet>
+      {/* Le lien entre le compte et ses personnages : caché, sauf si on le choisit (#201). */}
+      {me.data.verified && <PlayerSettings me={me.data} />}
+      {me.data.verified && <MyConversations />}
+      <MyDecisions />
+      <MyData />
+      {/* Repliés : on y vient rarement. */}
+      <AccountSection title="Sécurité" seed="compte-securite">
+        <Disclosure label="Changer de mot de passe">
+          <ChangePasswordForm />
+        </Disclosure>
+        <Disclosure label="Supprimer mon compte">
+          <DeleteAccountForm onDeleted={leave} />
+        </Disclosure>
+      </AccountSection>
+    </>
+  )
+}
+
+/** Avant la confirmation de l'adresse (#200), les histoires et la bibliothèque attendent. */
+function Unconfirmed() {
+  return (
+    <Notice>
+      <p>Confirme ton adresse : tes histoires et ta bibliothèque t'attendent ici ensuite.</p>
+    </Notice>
+  )
+}
+
+/** /compte, /compte/histoires, /compte/bibliotheque, /compte/reglages : Mon espace (#227). */
+function AccountPage() {
+  const me = useMe()
+  const { tab = '' } = useParams()
+  const { hash, pathname } = useLocation()
 
   if (me.isPending) {
     return null
@@ -171,75 +281,28 @@ function AccountPage() {
     return <Unreachable />
   }
   if (!me.data) {
-    return <Navigate to="/connexion?suite=/compte" replace />
+    return <Navigate to={`/connexion?suite=${encodeURIComponent(`/compte${tab ? `/${tab}` : ''}`)}`} replace />
   }
+  // /compte/ tapé à la main : l'adresse de l'onglet, pour qu'il s'allume.
+  if (pathname.endsWith('/')) return <Navigate to={pathname.replace(/\/+$/, '') + hash} replace />
+  if (tab && !SLUGS.includes(tab)) return <Navigate to="/compte" replace />
+  if (!tab && SETTINGS_ANCHORS.includes(hash)) return <Navigate to={`/compte/reglages${hash}`} replace />
 
+  const verified = me.data.verified
+  const current = TABS.find((t) => t.to === (tab ? `/compte/${tab}` : '/compte'))!
   return (
-    <Place back="à ton compte">
-    <main className={styles.page}>
-      <PageTitle>Mon compte</PageTitle>
-      <h1 className="paper-tag page-heading">Mon compte</h1>
-      <div className={styles.columns}>
-        {/* À gauche, ce qu'on joue ; à droite, le compte lui-même. Sur téléphone, l'un sous l'autre. */}
-        <div className={styles.column}>
-          <MyCharacters />
-          {/* Les histoires, l'équipe, les personnages ignorés : après la confirmation de l'adresse (#200). */}
-          {me.data.verified && <MyStories />}
-          {/* Ceux que je suis, ce que je garde (#136) : privés, comme les ignorés. */}
-          {me.data.verified && <FollowedList />}
-          {me.data.verified && <KeptList />}
-          <MyDecisions />
+    <Place back="à ton espace">
+      <main className={styles.page}>
+        <PageTitle>{tab ? `${current.label} · Mon espace` : 'Mon espace'}</PageTitle>
+        <h1 className="paper-tag page-heading">Mon espace</h1>
+        <TabBar label="Mon espace" tabs={TABS} />
+        <div className={tab === '' ? styles.wide : styles.column}>
+          {tab === '' && <MyCharacters />}
+          {tab === 'histoires' && (verified ? <MyStories /> : <Unconfirmed />)}
+          {tab === 'bibliotheque' && (verified ? <Library /> : <Unconfirmed />)}
+          {tab === 'reglages' && <Settings />}
         </div>
-        <div className={styles.column}>
-          <Sheet seed="compte" contentClassName={styles.account}>
-            <dl className={styles.facts}>
-              <dt>Adresse</dt>
-              <dd>{me.data.email}</dd>
-              <dt>Membre depuis</dt>
-              <dd>{new Date(me.data.created_at).toLocaleDateString('fr-FR', { dateStyle: 'long' })}</dd>
-            </dl>
-            {unpinned ? (
-              <div className={styles.confirm}>
-                <Notice>
-                  <p>
-                    Ta fiche {quoted(unpinned)} n'est pas épinglée : elle sera effacée de cet appareil.{' '}
-                    <Link to={RESUME_SHEET}>L'épingler d'abord</Link>
-                  </p>
-                </Notice>
-                <div className={styles.confirmActions}>
-                  <Button variant="secondary" busy={logout.isPending} onClick={() => logout.mutate()}>
-                    Se déconnecter quand même
-                  </Button>
-                  <button type="button" className="action-link" onClick={() => setUnpinned(null)}>
-                    Rester connecté
-                  </button>
-                </div>
-              </div>
-            ) : (
-              <div>
-                <Button variant="secondary" busy={logout.isPending} onClick={askToLeave}>
-                  Se déconnecter
-                </Button>
-              </div>
-            )}
-          </Sheet>
-          {/* Le lien entre le compte et ses personnages : caché, sauf si on le choisit (#201). */}
-          {me.data.verified && <PlayerSettings me={me.data} />}
-          {me.data.verified && <MyConversations />}
-          <MyData />
-          {me.data.verified && <IgnoredList />}
-          {/* Repliés : on y vient rarement, et la page ne finit plus sur deux grands formulaires. */}
-          <AccountSection title="Sécurité" seed="compte-securite">
-            <Disclosure label="Changer de mot de passe">
-              <ChangePasswordForm />
-            </Disclosure>
-            <Disclosure label="Supprimer mon compte">
-              <DeleteAccountForm onDeleted={leave} />
-            </Disclosure>
-          </AccountSection>
-        </div>
-      </div>
-    </main>
+      </main>
     </Place>
   )
 }

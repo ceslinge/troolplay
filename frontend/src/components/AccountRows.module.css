@@ -36,3 +36,9 @@
   font-weight: 400;
   color: var(--encre-douce);
 }
+
+.action {
+  min-height: 2.75rem;
+  padding: 0 0.25rem;
+  font-size: 0.875rem;
+}

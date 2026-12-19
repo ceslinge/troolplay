@@ -8,24 +8,28 @@
   gap: 1.5rem;
 }
 
-.columns {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(0, 24rem);
-  align-items: start;
-  gap: 2rem;
+.column {
+  display: flex;
+  flex-direction: column;
+  gap: 1.75rem;
+  width: 100%;
+  max-width: 46rem;
+  min-width: 0;
 }
 
-.column {
+/* Mes personnages : leurs cartes ont besoin de la largeur. */
+.wide {
   display: flex;
   flex-direction: column;
   gap: 1.75rem;
   min-width: 0;
 }
 
-@media (max-width: 60rem) {
-  .columns {
-    grid-template-columns: minmax(0, 1fr);
-  }
+.intro {
+  align-self: flex-start;
+  margin: 0;
+  padding: 0.5rem 0.875rem;
+  font-size: 0.9375rem;
 }
 
 .account {

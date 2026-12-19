@@ -11,7 +11,7 @@ function Row({ character }: { character: CharacterSummary }) {
   )
 }
 
-/** Dans Mon compte : les personnages que j'ignore, pour revenir en arrière. Rien s'il n'y en a pas. */
+/** Dans Mon espace : les personnages que j'ignore, pour revenir en arrière. Rien s'il n'y en a pas. */
 function IgnoredList() {
   const ignored = useQuery({ queryKey: ['ignored'], queryFn: fetchIgnored })
   if (!ignored.data?.length) return null

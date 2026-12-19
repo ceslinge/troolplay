@@ -3,7 +3,6 @@ import { Link } from 'react-router'
 import { useFromHere } from '../lib/place'
 import type { CharacterSummary } from '../api/characters'
 import styles from './AccountRows.module.css'
-import Button from './Button'
 import Seal from './Seal'
 
 type RowProps = {
@@ -18,9 +17,9 @@ type RowProps = {
   onAction: () => void
 }
 
-/** Une ligne d'une liste de « Mon compte » : ce qu'on a mis de côté, et de quoi le reprendre. */
+/** Une ligne d'une liste de « Mon espace » : ce qu'on a mis de côté, et de quoi le reprendre. */
 export function AccountRow({ lead, to, name, detail, action, busy, onAction }: RowProps) {
-  // Une histoire gardée s'ouvre avec « ← Retour à ton compte » (#229).
+  // Une histoire gardée s'ouvre avec « ← Retour à ton espace » (#229).
   const from = useFromHere()
   return (
     <li className={styles.row}>
@@ -29,9 +28,10 @@ export function AccountRow({ lead, to, name, detail, action, busy, onAction }: R
         <span className={styles.name}>{name}</span>
         {detail && <span className={styles.detail}>{detail}</span>}
       </Link>
-      <Button variant="secondary" busy={busy} onClick={onAction}>
+      {/* Un geste discret au bout de la ligne (#229), plutôt qu'un gros bouton par ligne. */}
+      <button type="button" className={`action-link ${styles.action}`} disabled={busy} aria-busy={busy || undefined} onClick={onAction}>
         {action}
-      </Button>
+      </button>
     </li>
   )
 }
