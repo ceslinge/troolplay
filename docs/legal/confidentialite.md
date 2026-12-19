@@ -33,6 +33,8 @@ Base légale : ces données servent à te fournir le site selon les [règles d'u
 
 Le site n'utilise qu'un cookie : celui qui te garde connecté. Il est indispensable, c'est pourquoi on ne te demande pas ton accord. Il n'y a ni cookie de mesure d'audience, ni cookie publicitaire.
 
+Ton navigateur garde aussi quelques choses pour toi, sur ton appareil seulement, sans jamais les envoyer au site : une copie de secours de ce que tu écris, ton dernier personnage et ton dernier serveur choisis, la date de ta dernière visite et les histoires que tu as déjà ouvertes, pour marquer d'un ruban « nouveau » ce que tu n'as pas encore lu. Se déconnecter efface tes copies de secours et la liste de ce que tu as lu.
+
 ## Qui d'autre y a accès
 
 - OVH, qui héberge le serveur et la base de données, garde une copie des sauvegardes dans un autre de ses centres, et envoie les emails du site, en France.

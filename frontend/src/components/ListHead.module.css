@@ -1,0 +1,51 @@
+/* Sur une fiche : une étiquette de papier, son médaillon devant. */
+.paper {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem 0.75rem;
+  align-self: flex-start;
+  max-width: 100%;
+  padding: 0.5rem 0.75rem 0.5rem 0.5rem;
+}
+
+/* Dans la communauté : la bande de bois, comme les autres titres posés sur le panneau. */
+.band {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem 0.75rem;
+}
+
+.paper .title {
+  margin: 0;
+  font-size: 1.375rem;
+}
+
+/* Le nombre, dans une pastille ; vide, elle ne prend aucune place. */
+.count:empty {
+  display: none;
+}
+
+.count {
+  padding: 0 0.5rem;
+  border-radius: 999px;
+  background: var(--bois);
+  color: var(--laiton);
+  font-size: 0.875rem;
+  font-weight: 700;
+  line-height: 1.5;
+}
+
+.band .count {
+  background: var(--laiton);
+  color: var(--bois);
+}
+
+.extra {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem 1rem;
+  margin-left: auto;
+}

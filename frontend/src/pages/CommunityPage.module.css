@@ -180,9 +180,6 @@
   gap: 1rem;
 }
 
-.bandRow {
-  composes: bandRow from './HomePage.module.css';
-}
 
 /* La case posée sur le bois, à côté du bandeau « Histoires ». */
 .onWood {

@@ -2,6 +2,7 @@ import { keepPreviousData, useInfiniteQuery, useQuery } from '@tanstack/react-qu
 import { type ReactNode, useState } from 'react'
 import { fetchStories, STORIES_PAGE_SIZE, type StoryFilters, type StoryOrder, type StorySummary } from '../api/stories'
 import { useMember } from '../lib/useMe'
+import ListHead, { type Heading } from './ListHead'
 import MembersOnly from './MembersOnly'
 import Menu from './Menu'
 import StoryCard from './StoryCard'
@@ -52,10 +53,43 @@ type Props = {
   empty: string
   /** En bas de chaque carte, sur une fiche : ce qu'on peut faire de cette histoire. */
   action?: (story: StorySummary) => ReactNode
+  /** Le titre de la liste (#229) : il porte le nombre d'histoires, et le tri à droite. */
+  heading: Heading
+}
+
+const storyCount = (n: number) => plural(n, 'histoire')
+
+/** Le titre et son nombre ; une liste vide le dit juste dessous. */
+function Head({ heading, total, pending, empty, sort }: { heading: Heading; total: number; pending: boolean; empty: string; sort?: ReactNode }) {
+  return (
+    <>
+      <ListHead {...heading} count={pending ? undefined : total} noun={storyCount} extra={<>{heading.extra}{sort}</>} />
+      {!pending && total === 0 && empty && <p className={`paper-tag ${styles.empty}`}>{empty}</p>}
+    </>
+  )
+}
+
+/** Avant la liste : rien tant qu'on ne sait pas qui lit, une invitation pour un visiteur, ou l'erreur. */
+function gate(member: unknown, failed: boolean, heading: Heading): ReactNode | undefined {
+  if (member === undefined) return null
+  if (!member)
+    return (
+      <>
+        <ListHead {...heading} />
+        <MembersOnly />
+      </>
+    )
+  if (failed)
+    return (
+      <Notice tone="error">
+        <p>Impossible de charger les histoires. Réessaie dans un moment.</p>
+      </Notice>
+    )
+  return undefined
 }
 
 /** Les histoires d'un serveur, ou de tous, page par page, regroupées par personnage. */
-function ServerStories({ filters, onPage, empty }: Props) {
+function ServerStories({ filters, onPage, empty, heading }: Props) {
   const member = useMember()
   const stories = useQuery({
     queryKey: ['stories', filters],
@@ -64,13 +98,8 @@ function ServerStories({ filters, onPage, empty }: Props) {
     placeholderData: keepPreviousData,
   })
 
-  if (member === undefined) return null
-  if (!member) return <MembersOnly />
-  if (stories.isError) return (
-      <Notice tone="error">
-        <p>Impossible de charger les histoires. Réessaie dans un moment.</p>
-      </Notice>
-    )
+  const blocked = gate(member, stories.isError, heading)
+  if (blocked !== undefined) return blocked
 
   const total = stories.data?.total ?? 0
   const page = filters.page ?? 1
@@ -78,15 +107,13 @@ function ServerStories({ filters, onPage, empty }: Props) {
 
   return (
     <>
-      <p className="tally" aria-live="polite">
-        {stories.isPending ? 'On parcourt le panneau…' : total === 0 ? empty : plural(total, 'histoire')}
-      </p>
+      <Head heading={heading} total={total} pending={stories.isPending} empty={empty} />
       <div className={styles.list}>
         {groupByCharacter(stories.data?.items ?? []).map((group) => (
           <StoryGroup key={group.key} group={group} showServer={filters.serverId === undefined} />
         ))}
       </div>
-      {onPage && <Pagination page={page} pages={pages} onPage={onPage} previous="Plus récentes" next="Plus anciennes" className={styles.pagination} />}
+      {onPage && <Pagination page={page} pages={pages} onPage={onPage} previous="Plus récentes" next="Plus anciennes" />}
     </>
   )
 }
@@ -99,7 +126,7 @@ const MORE = 10
  * Sur une fiche, les histoires d'un personnage, ou celles qui le citent (#130) : les plus
  * récentes, puis « Voir plus » jusqu'au bout.
  */
-function CharacterStories({ filters, empty, action }: Props) {
+function CharacterStories({ filters, empty, action, heading }: Props) {
   const member = useMember()
   const [order, setOrder] = useState<StoryOrder>('newest')
   const stories = useInfiniteQuery({
@@ -114,24 +141,21 @@ function CharacterStories({ filters, empty, action }: Props) {
     enabled: Boolean(member),
   })
 
-  if (member === undefined) return null
-  if (!member) return <MembersOnly />
-  if (stories.isError) return (
-      <Notice tone="error">
-        <p>Impossible de charger les histoires. Réessaie dans un moment.</p>
-      </Notice>
-    )
+  const blocked = gate(member, stories.isError, heading)
+  if (blocked !== undefined) return blocked
 
   const items = stories.data?.pages.flatMap((page) => page.items) ?? []
   const total = stories.data?.pages[0]?.total ?? 0
 
   return (
     <>
-      <div className={styles.bar}>
-        <p className="tally" aria-live="polite">
-          {stories.isPending ? 'On parcourt le panneau…' : total === 0 ? empty : plural(total, 'histoire')}
-        </p>
-        {total > 1 && (
+      <Head
+        heading={heading}
+        total={total}
+        pending={stories.isPending}
+        empty={empty}
+        sort={
+          total > 1 && (
           <Menu<StoryOrder>
             label="Ordre des histoires"
             hideLabel
@@ -143,8 +167,9 @@ function CharacterStories({ filters, empty, action }: Props) {
             ]}
             onChange={setOrder}
           />
-        )}
-      </div>
+          )
+        }
+      />
       <div className={styles.list}>
         {items.map((story) => (
           <StoryCard key={story.id} story={story} showCharacter={filters.characterId === undefined} footer={action?.(story)} />

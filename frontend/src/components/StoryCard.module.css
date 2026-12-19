@@ -43,6 +43,12 @@
   color: var(--encre-douce);
 }
 
+/* Qui signe · quand · combien de temps : un point entre chaque. */
+.meta > * + *::before {
+  content: '·';
+  margin-right: 0.375rem;
+}
+
 /* Le lien vers le personnage reste cliquable au-dessus du lien de la carte. */
 .character {
   position: relative;
@@ -80,41 +86,39 @@
   font-size: 0.875rem;
 }
 
-.kept {
-  composes: followed from './CharacterCard.module.css';
-}
-
-.marks {
+/* Un fil vers l'histoire à laquelle elle répond : une ligne en italique, sans pastille. */
+.replyTo {
   display: flex;
-  flex-wrap: wrap;
+  align-items: center;
   gap: 0.375rem;
   margin: 0;
-}
-
-/* Un fil vers une autre histoire : en papier, pour ne pas se confondre avec ce que je garde. */
-.replyTo {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.25rem;
-  max-width: 100%;
-  padding: 0.0625rem 0.625rem 0.0625rem 0.5rem;
-  border: 1px solid var(--filet);
-  border-radius: 999px;
-  font-size: 0.8125rem;
-  font-weight: 600;
+  font-size: 0.875rem;
+  font-style: italic;
   color: var(--encre-douce);
 }
 
-/* Parue depuis la dernière visite : une pastille de cire, à côté du titre. */
-.fresh {
-  display: inline-block;
-  margin-left: 0.5rem;
-  padding: 0.0625rem 0.5rem;
-  border-radius: 999px;
-  background: var(--cire);
-  color: var(--clair);
-  font-family: var(--texte);
-  font-size: 0.75rem;
+.replyTo svg {
+  flex: none;
+}
+
+/* Sur une ligne : un titre trop long finit en « … ». */
+.replyTo span {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.replyTo cite {
   font-weight: 600;
-  vertical-align: 0.2em;
+  color: var(--encre);
+}
+
+.replies {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.375rem;
+  margin-right: auto;
+  font-weight: 600;
+  color: var(--encre-douce);
 }

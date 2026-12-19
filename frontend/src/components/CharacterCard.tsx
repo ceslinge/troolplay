@@ -8,6 +8,7 @@ import Sheet from './Sheet'
 import { quoted } from '../lib/text'
 import { useMarks } from '../lib/useFollow'
 import Icon from './Icon'
+import marks from './Marks.module.css'
 
 type Props = {
   character: CharacterSummary
@@ -29,7 +30,6 @@ function CharacterCard({ character: c, pinned = false, preview = false, showServ
     .join(' · ')
   const schedule = formatSchedule(c.play_days, c.play_periods)
   const fastener = pinned ? 'pin' : c.id % 3 === 1 ? 'tape' : undefined
-  // Ceux que je suis (#136) : une marque discrète, que moi seul vois.
   const followed = useMarks().characters.has(c.id) && !preview
 
   const card = (
@@ -41,21 +41,25 @@ function CharacterCard({ character: c, pinned = false, preview = false, showServ
       corner={<Seal character={c} size="lg" />}
       contentClassName={styles.card}
     >
-      <div className={styles.identity}>
+      {/* Ceux que je suis (#136) : un ruban à côté du sceau, comme les histoires que je garde (#229). */}
+      {followed && (
+        <span className={marks.ribbons}>
+          <span className={marks.ribbon}>
+            <Icon name="check" size={14} />
+            <span className="visually-hidden">Suivi</span>
+          </span>
+        </span>
+      )}
+      <div className={`${styles.identity} ${followed ? marks.besideRibbon : ''}`}>
         <h3 className={styles.name}>{c.name}</h3>
         {c.title && <span className={styles.title}>{c.title}</span>}
         {facts && <span className={styles.facts}>{facts}</span>}
       </div>
       {c.hook && <p className={styles.hook}>{quoted(c.hook)}</p>}
       {schedule && <p className={styles.schedule}>{schedule}</p>}
-      {(c.inactive || followed) && (
+      {c.inactive && (
         <div className={styles.tags}>
-          {followed && (
-            <span className={styles.followed}>
-              <Icon name="check" size={14} /> Suivi
-            </span>
-          )}
-          {c.inactive && <span className={styles.inactive}>En retrait</span>}
+          <span className={styles.inactive}>En retrait</span>
         </div>
       )}
     </Sheet>

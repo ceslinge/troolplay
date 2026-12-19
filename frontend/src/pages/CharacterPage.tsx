@@ -254,13 +254,14 @@ function CharacterPage() {
       </div>
 
       <section id="histoires" className={styles.stories} aria-labelledby="histoires-titre">
-        <div className={`paper-tag ${styles.storiesHead}`}>
-          <Medallion icon="quill" />
-          <h2 id="histoires-titre">Ses histoires</h2>
-          {/* Pas encore confirmé (#200) : les histoires attendent, la liste le dit déjà. */}
-          {c.is_mine && member && <Link to="/histoires/nouvelle">Écrire une histoire</Link>}
-        </div>
         <StoryList
+          heading={{
+            id: 'histoires-titre',
+            title: 'Ses histoires',
+            icon: 'quill',
+            // Pas encore confirmé (#200) : les histoires attendent, la liste le dit déjà.
+            extra: c.is_mine && member && <Link to="/histoires/nouvelle">Écrire une histoire</Link>,
+          }}
           filters={{ characterId: c.id }}
           ofCharacter
           empty={agree(c.gender, {
@@ -272,11 +273,7 @@ function CharacterPage() {
       </section>
 
       <section id="traces" className={styles.stories} aria-labelledby="traces-titre">
-        <div className={`paper-tag ${styles.storiesHead}`}>
-          <Medallion icon="pin" />
-          <h2 id="traces-titre">Croisés en jeu</h2>
-        </div>
-        <CharacterTraces character={c} />
+        <CharacterTraces character={c} heading={{ id: 'traces-titre', title: 'Croisés en jeu', icon: 'pin' }} />
       </section>
 
       <CitedIn character={c} member={Boolean(member)} />
@@ -297,11 +294,12 @@ function CitedIn({ character, member }: { character: Character; member: boolean 
   if (!cited.data?.total) return null
   return (
     <section className={styles.stories} aria-labelledby="cite-titre">
-      <div className={`paper-tag ${styles.storiesHead}`}>
-        <Medallion icon="quill" />
-        <h2 id="cite-titre">{agree(character.gender, { feminine: 'Elle est citée dans', masculine: 'Il est cité dans', neutral: 'Cité dans' })}</h2>
-      </div>
       <StoryList
+        heading={{
+          id: 'cite-titre',
+          title: agree(character.gender, { feminine: 'Elle est citée dans', masculine: 'Il est cité dans', neutral: 'Cité dans' }),
+          icon: 'quill',
+        }}
         filters={{ mentioning: character.id }}
         ofCharacter
         empty=""
