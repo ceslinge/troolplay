@@ -5,8 +5,13 @@ export const ACTIVE_CHARACTER_KEY = 'troolplay:personnage-actif'
 export const HOME_SERVER_KEY = 'troolplay:serveur-accueil'
 /** Le dernier choix du menu de la communauté : un serveur, ou « tous ». */
 export const COMMUNITY_SERVER_KEY = 'troolplay:serveur-communaute'
-/** La visite précédente de l'accueil, pour marquer ce qui est paru depuis chez ceux qu'on suit (#136). */
-export const HOME_SEEN_KEY = 'troolplay:accueil-vu'
+/** L'ancienne visite de l'accueil (#136), remplacée par SEEN_KEY et SINCE_KEY (#229) : on l'efface. */
+export const LEGACY_HOME_SEEN_KEY = 'troolplay:accueil-vu'
+/** « Nouveau » (#229) : la dernière fois qu'on a ouvert le site, depuis quand ce qui paraît est nouveau, */
+export const SEEN_KEY = 'troolplay:vu'
+export const SINCE_KEY = 'troolplay:nouveau-depuis'
+/** et les histoires déjà ouvertes, dont le ruban s'est décollé. */
+export const OPENED_STORIES_KEY = 'troolplay:histoires-ouvertes'
 const STORY_BACKUP_PREFIX = 'troolplay:histoire:'
 
 /** La copie de secours d'une histoire, ou d'une nouvelle histoire pas encore enregistrée. */
@@ -38,12 +43,18 @@ export function forget(key: string) {
   }
 }
 
-/** À la déconnexion : la personne qui prend l'appareil ensuite ne retrouve rien de ce qu'on écrivait. */
+/** À la déconnexion : la personne qui prend l'appareil ensuite ne retrouve rien de ce qu'on écrivait,
+ * ni ce qu'on a lu. */
 export function clearLocalDrafts() {
   try {
     const keys = Array.from({ length: localStorage.length }, (_, i) => localStorage.key(i))
     for (const key of keys) {
-      if (key === CHARACTER_DRAFT_KEY || key === ACTIVE_CHARACTER_KEY || key?.startsWith(STORY_BACKUP_PREFIX)) {
+      if (
+        key === CHARACTER_DRAFT_KEY ||
+        key === ACTIVE_CHARACTER_KEY ||
+        key === OPENED_STORIES_KEY ||
+        key?.startsWith(STORY_BACKUP_PREFIX)
+      ) {
         localStorage.removeItem(key)
       }
     }

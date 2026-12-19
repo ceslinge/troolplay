@@ -6,6 +6,7 @@ import { fetchStory, type Story } from '../api/stories'
 import MembersOnly from '../components/MembersOnly'
 import PageTitle from '../components/PageTitle'
 import ReplyTag from '../components/ReplyTag'
+import { markOpened } from '../lib/fresh'
 import ReportButton from '../components/ReportButton'
 import StoryReplies from '../components/StoryReplies'
 import { KeepButton } from '../components/FollowControl'
@@ -45,6 +46,8 @@ function ReadingProgress({ target }: { target: RefObject<HTMLElement | null> }) 
 
 function Reading({ story }: { story: Story }) {
   const text = useRef<HTMLElement>(null)
+  // Ouverte : son ruban « nouveau » se décolle des cartes (#229).
+  useEffect(() => markOpened(story.id), [story.id])
   // L'auteur sait ce qu'il a écrit : seul le lecteur passe par l'avertissement.
   const [revealed, setRevealed] = useState(story.is_mine || story.content_warnings.length === 0)
   const c = story.character

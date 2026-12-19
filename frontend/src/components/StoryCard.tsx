@@ -1,13 +1,15 @@
 import type { ReactNode } from 'react'
 import { Link } from 'react-router'
 import type { StorySummary } from '../api/stories'
+import { useFresh } from '../lib/fresh'
 import { readingLabel, storyDate, WARNING_LABELS } from '../lib/stories'
+import { plural } from '../lib/text'
+import { useMarks } from '../lib/useFollow'
+import Icon from './Icon'
+import marks from './Marks.module.css'
 import Seal from './Seal'
 import Sheet from './Sheet'
 import styles from './StoryCard.module.css'
-import { useMarks } from '../lib/useFollow'
-import Icon from './Icon'
-import { plural, quoted } from '../lib/text'
 
 type Props = {
   story: StorySummary
@@ -17,17 +19,19 @@ type Props = {
   showServer?: boolean
   /** En bas de la carte : ce qu'on peut y faire, comme retirer le lien vers son personnage. */
   footer?: ReactNode
-  /** Parue depuis ma dernière visite (#136). */
-  fresh?: boolean
   /** Sous l'histoire d'origine, inutile de redire à quoi elle répond (#107). */
   showReplyTo?: boolean
 }
 
-/** Une histoire dans une liste : de quoi choisir avant de l'ouvrir. De travers sur le panneau, scellée du sceau de qui la signe. */
-function StoryCard({ story, showCharacter = true, showServer = false, footer, fresh = false, showReplyTo = true }: Props) {
+/**
+ * Une histoire dans une liste : de quoi choisir avant de l'ouvrir. De travers sur le panneau, scellée
+ * du sceau de qui la signe. Ce que moi seul vois s'accroche au bord (#229) : « nouveau » sur un bout
+ * de ruban adhésif, un signet si je la garde.
+ */
+function StoryCard({ story, showCharacter = true, showServer = false, footer, showReplyTo = true }: Props) {
   const warned = story.content_warnings.length > 0
-  // Une histoire que je garde (#136) : un marque-page, que moi seul vois.
   const kept = useMarks().stories.has(story.id)
+  const fresh = useFresh()(story)
   const replyTo = showReplyTo ? story.reply_to : null
   return (
     <Sheet
@@ -37,40 +41,41 @@ function StoryCard({ story, showCharacter = true, showServer = false, footer, fr
       corner={story.character && <Seal character={story.character} size="lg" />}
       contentClassName={styles.card}
     >
-      <h3 className={styles.title}>
+      {fresh && (
+        <span className={marks.tape}>
+          nouveau<span className="visually-hidden"> depuis ta dernière visite</span>
+        </span>
+      )}
+      {kept && (
+        <span className={marks.ribbons}>
+          <span className={marks.ribbon}>
+            <Icon name="bookmark" size={14} />
+            <span className="visually-hidden">Gardée</span>
+          </span>
+        </span>
+      )}
+      <h3 className={`${styles.title} ${kept ? marks.besideRibbon : ''}`}>
         <Link to={`/histoires/${story.id}`}>{story.title}</Link>
-        {fresh && <span className={styles.fresh}>Nouveau</span>}
       </h3>
       <p className={styles.meta}>
         {showCharacter && story.character && (
-          <>
+          <span>
             <Link to={`/personnages/${story.character.id}`} className={styles.character}>
               {story.character.name}
             </Link>
             {showServer && story.character.server && ` sur ${story.character.server.name}`}
-            {' · '}
-          </>
+          </span>
         )}
-        {story.published_at && storyDate(story.published_at)} · {readingLabel(story.reading_minutes)}
+        {story.published_at && <span>{storyDate(story.published_at)}</span>}
+        <span>{readingLabel(story.reading_minutes)}</span>
       </p>
-      {/* Répondre par une histoire (#107) : à quoi elle répond, et combien lui répondent, s'il y en a. */}
-      {(kept || replyTo || story.replies > 0) && (
-        <p className={styles.marks}>
-          {replyTo && (
-            <span className={styles.replyTo}>
-              <Icon name="reply" size={14} /> Réponse à {quoted(replyTo.title)}
-            </span>
-          )}
-          {story.replies > 0 && (
-            <span className={styles.replyTo}>
-              <Icon name="bubbles" size={14} /> {plural(story.replies, 'réponse')}
-            </span>
-          )}
-          {kept && (
-            <span className={styles.kept}>
-              <Icon name="bookmark" size={14} /> Gardée
-            </span>
-          )}
+      {/* Répondre par une histoire (#107) : un fil discret vers celle à laquelle elle répond. */}
+      {replyTo && (
+        <p className={styles.replyTo}>
+          <Icon name="reply" size={14} />
+          <span>
+            en réponse à <cite>{replyTo.title}</cite>
+          </span>
         </p>
       )}
       {warned ? (
@@ -81,7 +86,16 @@ function StoryCard({ story, showCharacter = true, showServer = false, footer, fr
       ) : (
         story.excerpt && <p className={styles.excerpt}>{story.excerpt}</p>
       )}
-      {footer && <div className={styles.footer}>{footer}</div>}
+      {(story.replies > 0 || footer) && (
+        <div className={styles.footer}>
+          {story.replies > 0 && (
+            <span className={styles.replies}>
+              <Icon name="bubbles" size={14} /> {plural(story.replies, 'réponse')}
+            </span>
+          )}
+          {footer}
+        </div>
+      )}
     </Sheet>
   )
 }

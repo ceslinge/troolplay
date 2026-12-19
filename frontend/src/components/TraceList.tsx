@@ -1,7 +1,9 @@
 import { useInfiniteQuery } from '@tanstack/react-query'
+import type { ReactNode } from 'react'
 import { fetchTraces, type TraceFilters } from '../api/traces'
 import { useMember } from '../lib/useMe'
 import { plural } from '../lib/text'
+import ListHead, { type Heading } from './ListHead'
 import Notice from './Notice'
 import TraceCard from './TraceCard'
 import styles from './TraceList.module.css'
@@ -17,10 +19,16 @@ type Props = {
   showServer?: boolean
   /** Sur la fiche d'un de mes personnages : on peut retirer le lien des traces qui le citent. */
   citedAs?: { id: number; name: string }
+  /** Le titre de la liste (#229), qui porte son nombre. Sans lui, un simple aperçu. */
+  heading?: Heading
+  /** Entre le titre et les traces : de quoi en noter une. */
+  intro?: ReactNode
 }
 
+const traceCount = (n: number) => plural(n, 'trace')
+
 /** Des traces (#198), les plus récentes d'abord. Rien pour qui n'est pas membre : chaque page le dit à sa façon. */
-function TraceList({ filters, first, more, empty, showServer = false, citedAs }: Props) {
+function TraceList({ filters, first, more, empty, showServer = false, citedAs, heading, intro }: Props) {
   const member = useMember()
   const traces = useInfiniteQuery({
     queryKey: ['traces', filters, first],
@@ -49,12 +57,10 @@ function TraceList({ filters, first, more, empty, showServer = false, citedAs }:
 
   return (
     <div className={styles.traces}>
-      {/* Un aperçu, sans suite : le compte promettrait des traces qu'on ne montre pas. */}
-      {(more || total === 0) && (
-        <p className="tally" aria-live="polite">
-          {traces.isPending ? 'On parcourt le panneau…' : total === 0 ? empty : plural(total, 'trace')}
-        </p>
-      )}
+      {/* Un aperçu, sans suite, ne dit pas son nombre : il promettrait des traces qu'on ne montre pas. */}
+      {heading && <ListHead {...heading} count={more && !traces.isPending ? total : undefined} noun={traceCount} />}
+      {intro}
+      {!traces.isPending && total === 0 && <p className={`paper-tag ${styles.empty}`}>{empty}</p>}
       <div className={styles.list}>
         {items.map((trace) => (
           <TraceCard key={trace.id} trace={trace} showServer={showServer} citedAs={citedAs} />

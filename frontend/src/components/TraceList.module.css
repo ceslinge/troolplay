@@ -15,3 +15,7 @@
 .more {
   composes: more from './StoryList.module.css';
 }
+
+.empty {
+  composes: empty from './StoryList.module.css';
+}

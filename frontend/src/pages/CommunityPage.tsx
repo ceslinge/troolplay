@@ -300,10 +300,8 @@ function CommunityPage({ tab }: { tab: Tab }) {
               Entre membres seulement : un visiteur trouve juste dessous de quoi se connecter. */}
           {member && (
             <section className={styles.part} aria-labelledby="traces">
-              <h3 id="traces" className="band">
-                Croisés en jeu
-              </h3>
               <TraceList
+                heading={{ id: 'traces', title: 'Croisés en jeu', level: 3 }}
                 filters={{ serverId: server?.id }}
                 first={6}
                 more={12}
@@ -313,19 +311,19 @@ function CommunityPage({ tab }: { tab: Tab }) {
             </section>
           )}
           <section className={styles.part} aria-labelledby="histoires">
-            <div className={styles.bandRow}>
-              <h3 id="histoires" className="band">
-                Histoires
-              </h3>
-              {canFilterFollowed && (
-                <FollowedOnly
-                  checked={followed}
-                  onChange={(on) => setFilter('suivis', on ? 'oui' : undefined)}
-                  className={`paper-tag ${styles.onWood}`}
-                />
-              )}
-            </div>
             <StoryList
+              heading={{
+                id: 'histoires',
+                title: 'Histoires',
+                level: 3,
+                extra: canFilterFollowed && (
+                  <FollowedOnly
+                    checked={followed}
+                    onChange={(on) => setFilter('suivis', on ? 'oui' : undefined)}
+                    className={`paper-tag ${styles.onWood}`}
+                  />
+                ),
+              }}
               filters={{ serverId: server?.id, page: Number(params.get('page')) || 1, followed }}
               onPage={goToPage}
               empty={

@@ -1,21 +1,20 @@
-/* Une colonne de lecture : les histoires se parcourent de haut en bas, comme un journal. */
+/* Une grille, comme pour les personnages (#229) : une colonne sur téléphone, trois sur grand écran. */
 .list {
-  display: flex;
-  flex-direction: column;
-  gap: 1.25rem;
-  max-width: 46rem;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(20rem, 100%), 1fr));
+  gap: 1.75rem 1.25rem;
+  align-items: start;
 }
 
+/* Les histoires d'un même personnage restent ensemble, chacune dans sa case. */
 .group {
-  display: flex;
-  flex-direction: column;
-  gap: 0.75rem;
+  display: contents;
 }
 
 .more {
   align-self: flex-start;
+  justify-self: start;
   min-height: 2.75rem;
-  margin-left: 1.25rem;
   padding: 0 1rem;
   border: 1px dashed var(--medaillon-bord);
   border-radius: 4px;
@@ -26,16 +25,10 @@
   cursor: pointer;
 }
 
-/* La pagination garde la largeur de la liste. */
-.pagination {
-  max-width: 46rem;
-}
-
-/* Le nombre d'histoires, et le choix de l'ordre à côté. */
-.bar {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 0.5rem 1rem;
-  max-width: 46rem;
+/* Une liste vide le dit sous son titre. */
+.empty {
+  align-self: flex-start;
+  margin: 0;
+  padding: 0.375rem 0.75rem;
+  font-size: 0.9375rem;
 }
