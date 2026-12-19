@@ -55,14 +55,14 @@ def test_a_huge_number_in_an_address_is_not_found(me: TestClient, url: str) -> N
 
 
 # Une requête par test : après un refus de la base, la transaction de test est à annuler.
+# Le cercle a son propre plafond, plus bas (test_characters.py).
 @pytest.mark.parametrize(
     "request_",
     [
         lambda me, mine: me.patch(f"/characters/{mine}", json={"server_id": TOO_BIG}),
-        lambda me, mine: me.patch(f"/characters/{mine}", json={"level": TOO_BIG}),
         lambda me, mine: me.get("/stories", params={"character_id": TOO_BIG}),
     ],
-    ids=["dans un corps", "un niveau", "dans un filtre"],
+    ids=["dans un corps", "dans un filtre"],
 )
 def test_a_huge_number_says_so(me: TestClient, mine: int, request_) -> None:
     response = request_(me, mine)
