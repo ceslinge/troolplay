@@ -42,7 +42,8 @@ jobs:
       - run: uv run vulture
       - run: uv run alembic upgrade head
       - run: uv run alembic check
-      - run: uv run pytest
+      # Un fil par cœur, chacun avec sa propre base (#234).
+      - run: uv run pytest -n auto
 
   frontend:
     runs-on: ubuntu-latest

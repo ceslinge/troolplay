@@ -45,6 +45,19 @@ Pour devenir admin, une fois inscrit et l'adresse vérifiée : `cd backend && uv
 
 Après un `git pull`, relancer `uv run alembic upgrade head` (et `uv sync`, `npm install` si les dépendances ont changé).
 
+### Lancer les tests
+
+Depuis `backend/`, avec la base Postgres démarrée :
+
+```bash
+uv run pytest -n auto                 # tous les tests, un fil par cœur
+uv run pytest tests/test_stories.py   # un seul fichier, sans fils
+```
+
+Avec `-n auto`, chaque fil crée sa propre base (`troolplay_test_gw0`, `troolplay_test_gw1`…) sur le même serveur, la migre et la supprime à la fin : les données de développement ne sont pas touchées. Sans `-n`, les tests passent dans la base de développement, mais chaque test annule tout ce qu'il a écrit. Pour un seul fichier, mieux vaut ne pas mettre `-n` : préparer les bases prend quelques secondes.
+
+Côté frontend : `npm run lint`, `npm run dead-code`, `npm run duplicates` et `npm run build`, comme la CI.
+
 ### Ouvrir son site local à quelqu'un sur le même réseau
 
 `npm run dev -- --host` rend le site joignable sur `http://<ton-ip>:5173`. Ajouter alors cette adresse dans `.env`, sinon l'API refuse ce qui vient d'elle (protection contre le CSRF), puis relancer le backend :
