@@ -16,6 +16,11 @@ function positions(): Record<string, number> {
   }
 }
 
+/** Une place retenue pour cette page : on y revient, plutôt qu'à son ancre (useScrollToHash). */
+export function hasPlace(key: string): boolean {
+  return key in positions()
+}
+
 function remember(key: string, y: number) {
   const all = positions()
   delete all[key]

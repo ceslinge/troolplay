@@ -24,7 +24,7 @@ function TraceForm({ signer, initial = '', submitLabel, onSubmit, onDone, onCanc
   const id = useId()
   const field = useRef<HTMLTextAreaElement>(null)
   const [body, setBody] = useState(initial)
-  // Sans défiler : l'ancre de la section s'en charge déjà.
+  // Le curseur y attend ; l'ancre de la section se charge du défilement.
   useEffect(() => {
     if (focused) field.current?.focus({ preventScroll: true })
   }, [focused])

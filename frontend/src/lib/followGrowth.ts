@@ -1,4 +1,4 @@
-const STOP_EVENTS = ['wheel', 'touchstart', 'keydown'] as const
+export const STOP_EVENTS = ['wheel', 'touchstart', 'keydown'] as const
 
 /**
  * Viser un endroit d'une page qui grandit encore (les listes arrivent après elle) : go est rappelé
