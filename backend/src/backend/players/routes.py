@@ -24,6 +24,7 @@ from backend.errors import field_error
 from backend.fields import filled
 from backend.follows.models import FollowedPlayer
 from backend.ignores.filters import not_ignored
+from backend.ignores.models import IgnoredPlayer
 
 router = APIRouter(tags=["players"])
 
@@ -66,8 +67,9 @@ class PlayerSettingsOut(BaseModel):
 class PlayerOut(BaseModel):
     pseudo: str
     characters: list[CharacterSummary]
-    # Vrai seulement pour qui le suit (#136).
+    # Vrai seulement pour qui le suit (#136), ou l'ignore (#241).
     followed: bool = False
+    ignored: bool = False
 
 
 def player_of(character: Character) -> str | None:
@@ -119,7 +121,8 @@ def read_player(pseudo: str, session: SessionDep, viewer: OptionalUser) -> Playe
             Character.user_id == user.id,
             Character.public,
             Character.apart.is_(False),
-            not_ignored(viewer),
+            # Ignoré lui-même, on vient ici exprès : ses personnages restent affichés.
+            not_ignored(viewer, by_player=False),
         )
         .options(selectinload(Character.server))
         .order_by(Character.position, Character.id)
@@ -129,4 +132,6 @@ def read_player(pseudo: str, session: SessionDep, viewer: OptionalUser) -> Playe
         characters=[CharacterSummary.model_validate(c) for c in characters],
         followed=viewer is not None
         and session.get(FollowedPlayer, (viewer.id, user.id)) is not None,
+        ignored=viewer is not None
+        and session.get(IgnoredPlayer, (viewer.id, user.id)) is not None,
     )

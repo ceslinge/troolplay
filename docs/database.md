@@ -36,6 +36,7 @@ erDiagram
 | detached_replies | réponse que l'auteur de l'histoire d'origine a détachée (#107) | PK (origin_id, reply_id) | suit les deux |
 | character_links (après V1) | source considère cible comme… | PK (source_id, target_id), source différente de cible | suit les deux |
 | ignored_characters | personnage qu'un membre ignore | PK (user_id, character_id) | suit les deux |
+| ignored_players | joueur qu'un membre ignore par sa page (#241), privé | PK (user_id, player_id), pas soi-même | suit les deux comptes |
 | reports | signalement | une cible au plus (personnage, histoire, ou joueur pour son pseudo), copie du contenu | survit à tout |
 | moderation_actions | journal de modération | jamais modifié ni effacé par le site | survit à tout |
 | sessions | connexion ouverte | token_hash unique | suit le compte |
@@ -60,6 +61,7 @@ erDiagram
 - **email_tokens** : id, user_id, purpose, token_hash, expires_at, used_at, created_at
 - **moderation_actions** : id, actor_id, action, target_user_id, target_character_id, target_story_id, target_server_id, detail, reason, created_at
 - **ignored_characters** : user_id, character_id, created_at
+- **ignored_players** : user_id, player_id, created_at
 - **followed_characters** : user_id, character_id, created_at
 - **followed_players** : user_id, player_id, created_at
 - **kept_stories** : user_id, story_id, created_at

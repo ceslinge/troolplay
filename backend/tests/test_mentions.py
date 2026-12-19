@@ -73,7 +73,7 @@ def test_an_ignored_character_stays_plain_text_for_who_ignores_it(
         "/characters", json={"name": "Ysolde", "server_id": server.id}
     )
     story = write(me, mine, f"@[Nérée]({cited}) et @[Ysolde]({other.json()['id']}).")
-    me.put(f"/me/ignored/{cited}")
+    me.put(f"/me/ignored/characters/{cited}")
 
     assert names(me.get(f"/stories/{story['id']}").json()) == ["Ysolde"]
     assert sorted(names(stranger.get(f"/stories/{story['id']}").json())) == [
@@ -137,7 +137,7 @@ def test_stories_signed_by_an_ignored_character_are_not_listed_as_citing(
     me: TestClient, stranger: TestClient, mine: int, cited: int
 ) -> None:
     write(me, mine, f"Croisé @[Nérée]({cited}).")
-    stranger.put(f"/me/ignored/{mine}")
+    stranger.put(f"/me/ignored/characters/{mine}")
 
     assert stranger.get(f"/stories?mentioning={cited}").json()["items"] == []
 

@@ -20,14 +20,29 @@
   gap: 0.75rem;
 }
 
-.banner {
+/* Sous les boutons d'une fiche ignorée (#241). */
+.note {
+  margin: 0;
+  font-size: 0.875rem;
+  color: var(--encre-douce);
+}
+
+.choices {
   display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: 0.75rem 1rem;
-  padding: 0.75rem 1rem;
-  background: var(--papier-sombre);
-  border-left: 3px solid var(--bois-clair);
-  border-radius: 2px;
+  flex-direction: column;
+  gap: 0.375rem;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.choices legend {
+  margin-bottom: 0.25rem;
+  font-weight: 600;
+}
+
+.choices label {
+  display: flex;
+  align-items: baseline;
+  gap: 0.5rem;
 }

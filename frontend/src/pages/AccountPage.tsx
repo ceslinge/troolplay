@@ -2,7 +2,8 @@ import { useMutation, useQuery } from '@tanstack/react-query'
 import { type FormEvent, useState } from 'react'
 import { Link, Navigate, useLocation, useParams } from 'react-router'
 import { changePassword, deleteAccount } from '../api/accounts'
-import { fetchIgnored, fetchMyCharacters, MAX_CHARACTERS } from '../api/characters'
+import { fetchMyCharacters, MAX_CHARACTERS } from '../api/characters'
+import { fetchIgnored } from '../api/ignores'
 import { fetchFollowed, fetchKept } from '../api/follows'
 import CharacterCard from '../components/CharacterCard'
 import CharacterOrder from '../components/CharacterOrder'
@@ -176,7 +177,8 @@ function Library() {
     !followed.data.characters.length &&
     !followed.data.players.length &&
     !kept.data.length &&
-    !ignored.data.length
+    !ignored.data.characters.length &&
+    !ignored.data.players.length
   return (
     <>
       {empty && (

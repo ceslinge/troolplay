@@ -5,13 +5,12 @@ from datetime import UTC, datetime
 import pytest
 from fastapi.testclient import TestClient
 from sqlalchemy.orm import Session
+from support import PSEUDO, show_together
 
 from backend.characters.models import Character
 from backend.follows import routes as follows
 from backend.servers.models import GameServer
 from backend.stories.models import Story
-
-PSEUDO = "Joueur-de-test"
 
 
 def follow(client: TestClient, character_id: int) -> int:
@@ -20,21 +19,6 @@ def follow(client: TestClient, character_id: int) -> int:
 
 def followed(client: TestClient, character_id: int) -> str | None:
     return client.get(f"/characters/{character_id}").json()["followed"]
-
-
-def show_together(client: TestClient, on: bool = True) -> None:
-    body: dict = (
-        {"show_together": on, "pseudo": PSEUDO} if on else {"show_together": False}
-    )
-    assert client.patch("/me/player", json=body).status_code == 200
-
-
-@pytest.fixture
-def oswin(me: TestClient, server: GameServer) -> int:
-    """Un second personnage du même joueur."""
-    return me.post(
-        "/characters", json={"name": "Oswin", "server_id": server.id}
-    ).json()["id"]
 
 
 def test_following_a_character_is_known_to_me_alone(
@@ -70,11 +54,11 @@ def test_not_my_own_and_not_what_i_cannot_read(
 def test_following_and_ignoring_exclude_each_other(
     stranger: TestClient, mine: int
 ) -> None:
-    assert stranger.put(f"/me/ignored/{mine}").status_code == 204
+    assert stranger.put(f"/me/ignored/characters/{mine}").status_code == 204
     follow(stranger, mine)
-    assert stranger.get("/me/ignored").json()["items"] == []
+    assert stranger.get("/me/ignored").json()["characters"] == []
 
-    stranger.put(f"/me/ignored/{mine}")
+    stranger.put(f"/me/ignored/characters/{mine}")
     assert followed(stranger, mine) is None
     assert stranger.get("/me/followed").json()["characters"] == []
 
@@ -236,14 +220,14 @@ def test_an_ignored_character_is_never_followed(
     sous le bandeau qui le dit ignoré, et il quitte les marques et l'accueil."""
     show_together(me)
     stranger.put(f"/me/followed/players/{PSEUDO}")
-    stranger.put(f"/me/ignored/{mine}")
+    stranger.put(f"/me/ignored/characters/{mine}")
 
     sheet = stranger.get(f"/characters/{mine}").json()
-    assert sheet["ignored"] is True
+    assert sheet["ignored"] == "character"
     assert sheet["followed"] is None
     assert stranger.get("/me/marks").json()["characters"] == [oswin]
     assert [c["id"] for c in stranger.get("/me/feed").json()["characters"]] == [oswin]
 
     # Ne plus l'ignorer : le suivi par son joueur reprend.
-    stranger.delete(f"/me/ignored/{mine}")
+    stranger.delete(f"/me/ignored/characters/{mine}")
     assert followed(stranger, mine) == "player"

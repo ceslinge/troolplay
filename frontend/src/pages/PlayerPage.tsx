@@ -8,6 +8,7 @@ import PageTitle from '../components/PageTitle'
 import MoreMenu from '../components/MoreMenu'
 import ReportForm from '../components/ReportForm'
 import { FollowPlayerButton } from '../components/FollowControl'
+import { IgnorePlayerButton, IgnorePlayerForm } from '../components/IgnoreControl'
 import StatusPage from '../components/StatusPage'
 import Unreachable from '../components/Unreachable'
 import buttons from '../components/Button.module.css'
@@ -20,7 +21,7 @@ function PlayerPage() {
   const { pseudo = '' } = useParams()
   const me = useMe()
   const player = useQuery({ queryKey: ['player', pseudo], queryFn: () => fetchPlayer(pseudo), retry: false })
-  const [reporting, setReporting] = useState(false)
+  const [panel, setPanel] = useState<'report' | 'ignore' | null>(null)
 
   if (player.isPending) return null
   if (player.isError) {
@@ -46,15 +47,30 @@ function PlayerPage() {
       <PageTitle>{`Les personnages de ${player.data.pseudo}`}</PageTitle>
       <div className={styles.head}>
         <h1 className="paper-tag page-heading">Les personnages de {player.data.pseudo}</h1>
-        <FollowPlayerButton pseudo={player.data.pseudo} followed={player.data.followed} mine={mine} onWood />
+        {/* Ignoré, on ne propose pas de le suivre : « Ignoré » permet d'y revenir (#241). */}
+        {!player.data.ignored && (
+          <FollowPlayerButton pseudo={player.data.pseudo} followed={player.data.followed} mine={mine} onWood />
+        )}
+        <IgnorePlayerButton
+          pseudo={player.data.pseudo}
+          ignored={player.data.ignored}
+          mine={mine}
+          onAsk={() => setPanel('ignore')}
+        />
         <MoreMenu
           label={`Plus d'actions sur ${player.data.pseudo}`}
           onWood
-          items={[me.data && !mine && { label: 'Signaler ce pseudo', onSelect: () => setReporting(true) }]}
+          items={[me.data && !mine && { label: 'Signaler ce pseudo', onSelect: () => setPanel('report') }]}
         />
       </div>
       {/* Un pseudo déplacé se signale (#201) : l'équipe peut le retirer. */}
-      {reporting && <ReportForm target="player" pseudo={player.data.pseudo} onClose={() => setReporting(false)} />}
+      {panel === 'report' && <ReportForm target="player" pseudo={player.data.pseudo} onClose={() => setPanel(null)} />}
+      {panel === 'ignore' && <IgnorePlayerForm pseudo={player.data.pseudo} onClose={() => setPanel(null)} />}
+      {player.data.ignored && (
+        <p className={`paper-tag ${styles.note}`}>
+          Tu ignores {player.data.pseudo} : ses personnages n'apparaissent plus dans tes listes. Un clic sur « Ignoré » annule.
+        </p>
+      )}
       <p className="tally">{characters.length ? plural(characters.length, 'personnage') : 'Aucun personnage à montrer pour l’instant.'}</p>
       {/* Les cartes portent un titre de niveau 3 : la liste a le sien, pour qui navigue de titre en titre. */}
       <h2 className="visually-hidden">Ses personnages</h2>

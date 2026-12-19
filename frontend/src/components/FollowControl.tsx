@@ -19,19 +19,22 @@ type ToggleProps = {
   onClick: () => void
   /** Posé sur le bois, hors d'une feuille : un fond papier pour rester lisible. */
   onWood?: boolean
+  /** Ignorer (#241) : plus rare que suivre, sans cadre ; actif, un papier éteint plutôt que le bois. */
+  muted?: boolean
 }
 
-/** Un geste privé qui se défait d'un clic : suivre, garder. Actif, il se teinte du bois du panneau. */
-function Toggle({ on, busy, icon, label, done, undo, onClick, onWood = false }: ToggleProps) {
+/** Un geste privé qui se défait d'un clic : suivre, garder, ignorer. Actif, il se teinte du bois du panneau. */
+export function Toggle({ on, busy, icon, label, done, undo, onClick, onWood = false, muted = false }: ToggleProps) {
+  const look = muted ? (on ? styles.ignored : styles.quiet) : on ? styles.on : ''
   return (
     <button
       type="button"
-      className={`${styles.toggle} ${on ? styles.on : onWood ? styles.onWood : ''}`}
+      className={`${styles.toggle} ${look} ${onWood && !on ? styles.onWood : ''}`}
       disabled={busy}
       aria-busy={busy || undefined}
       onClick={onClick}
     >
-      <Icon name={on ? 'check' : icon} size={18} />
+      <Icon name={on && !muted ? 'check' : icon} size={18} />
       {on ? (
         <>
           {done}

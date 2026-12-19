@@ -75,8 +75,8 @@ export type Character = CharacterSummary & {
   updated_at: string
   /** Seulement pour le propriétaire (et la modération). */
   is_mine?: boolean
-  /** Vrai si je l'ignore : seul moi le sais (#112). */
-  ignored?: boolean
+  /** Pour moi seul : je l'ignore lui-même, ou par son joueur (#112, #241). */
+  ignored: 'character' | 'player' | null
   hidden?: boolean
   /** Le pseudo de son joueur, s'il montre ses personnages ensemble et pas celui-ci à part (#201). */
   player: string | null
@@ -215,13 +215,6 @@ export async function orderMyCharacters(ids: number[]): Promise<MyCharacter[]> {
 /** Pas plus de personnages par compte (le serveur le vérifie aussi). */
 export const MAX_CHARACTERS = 10
 
-
-/** Ignorer un personnage : il quitte mes listes, sans que personne le sache (#112). */
-export const ignoreCharacter = (id: number) => apiFetch<void>(`/me/ignored/${id}`, { method: 'PUT' })
-
-export const unignoreCharacter = (id: number) => apiFetch<void>(`/me/ignored/${id}`, { method: 'DELETE' })
-
-export const fetchIgnored = () => apiFetch<{ items: CharacterSummary[] }>('/me/ignored').then((r) => r.items)
 
 /** Ces noms sont-ils déjà portés sur ce serveur (#122) ? Oui ou non, jamais quelle fiche. */
 /** Les noms déjà portés (oui ou non), et la fiche qui porte déjà ce sceau (#170). */

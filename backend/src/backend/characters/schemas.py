@@ -91,8 +91,8 @@ class CharacterOut(CharacterSummary):
     inactive_note: str | None
     created_at: datetime
     updated_at: datetime
-    # Vrai seulement pour la personne qui l'ignore : personne d'autre ne le sait (#112).
-    ignored: bool = False
+    # Pour qui l'ignore, et lui seul : elle-même, ou par son joueur (#112, #241).
+    ignored: Literal["character", "player"] | None = None
     # Le pseudo de son joueur, s'il montre ses personnages ensemble et pas celui-ci à part (#201).
     player: str | None = None
     # Pour qui la suit, et lui seul : elle-même, ou par son joueur (#136).
